@@ -1,0 +1,4172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#111214" />
+<title>썸네일 메이커 — 1080×1920 무료 릴스 썸네일 스튜디오</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+<link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+<link rel="dns-prefetch" href="https://hangeul.pstatic.net" />
+<meta name="description" content="사진이나 영상을 올리면 1080×1920 인스타 릴스 썸네일을 워터마크 없이 무료로 만들어 주는 웹앱. 상업용 무료 폰트 30종, 1px 위치 조정, 딥스크림·에디토리얼·포인트 강조 프리셋." />
+<meta property="og:title" content="썸네일 메이커 — 1080×1920 무료 릴스 썸네일 스튜디오" />
+<meta property="og:description" content="사진·영상 한 장으로 9:16 릴스 썸네일을 완성하는 무료 웹앱. Made by @ryanive" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Crect width='38' height='38' rx='11' fill='%23111214'/%3E%3Crect x='7.5' y='8.5' width='23' height='21' rx='4' fill='none' stroke='%23fff' stroke-width='1.7'/%3E%3Crect x='11.5' y='18.5' width='15' height='3.2' rx='1.6' fill='%23fff'/%3E%3Crect x='11.5' y='23.4' width='9' height='2.4' rx='1.2' fill='%23FFD43B'/%3E%3C/svg%3E" />
+<style>
+:root{
+  color-scheme: light dark;
+  --ground:#F6F7F9;
+  --card:#FFFFFF;
+  --fill:#F1F3F5;
+  --fill-strong:#E5E8EC;
+  --line:rgba(0,0,0,.08);
+  --text:#111214;
+  --quiet:#666B73;
+  --faint:#989EA6;
+  --key:#111214;
+  --on-key:#FFFFFF;
+  --accent-ui:#FFD43B;
+  --track:rgba(0,0,0,.10);
+  --r-card:20px;
+  --r-in:12px;
+  --danger:#B45309;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#0F1013;
+    --card:#1A1C21;
+    --fill:rgb(255 255 255 / .07);
+    --fill-strong:rgb(255 255 255 / .14);
+    --line:rgba(255,255,255,.09);
+    --text:#F4F5F7;
+    --quiet:#B4B9C2;
+    --faint:#7C8290;
+    --key:#F4F5F7;
+    --on-key:#111214;
+    --track:rgba(255,255,255,.18);
+    --danger:#FBBF24;
+  }
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{
+  margin:0;padding:0;background:var(--ground);color:var(--text);
+  font-family:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;
+  overflow-x:clip;font-variant-numeric:tabular-nums;
+  -webkit-text-size-adjust:100%;
+}
+button,input,select,textarea{font-family:inherit}
+.app{max-width:1060px;margin:0 auto;padding:12px 14px calc(28px + env(safe-area-inset-bottom))}
+
+/* ───────────── top bar ───────────── */
+.topbar{display:flex;align-items:center;gap:10px;margin:2px 0 12px;min-width:0}
+.brand-mark{width:38px;height:38px;flex:0 0 auto;border-radius:11px;display:block}
+.brand-txt{min-width:0}
+.title{font-size:19px;font-weight:800;letter-spacing:-0.025em;margin:0;line-height:1.2}
+.subtitle{font-size:12px;color:var(--quiet);margin-top:2px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.left{display:flex;flex-direction:column;gap:10px;min-width:0}
+.editor{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:861px){
+  .layout{grid-template-columns:372px minmax(0,1fr);align-items:start}
+  .left{position:sticky;top:14px}
+  .left .canvas-box{height:min(56vh,560px)}
+}
+
+/* 모바일(≤ 860px) 전용 요소 — 데스크톱에서는 숨김 */
+.tabbar,.quick-tools{display:none}
+.wide-only{display:inline}
+@media (min-width:861px){ #posPanel{display:none} }
+
+.stage{background:#0B0B0F;border-radius:var(--r-card);padding:10px;display:flex;justify-content:center;overflow:hidden}
+.canvas-box{
+  position:relative;height:min(58vh,560px);min-height:300px;aspect-ratio:9/16;max-width:100%;
+  border-radius:12px;overflow:hidden;background:#000;touch-action:pan-y;
+  user-select:none;-webkit-user-select:none;
+}
+.canvas-box.unlocked{touch-action:none;cursor:grab}
+.canvas-box.unlocked.dragging{cursor:grabbing}
+.canvas-box canvas{width:100%;height:100%;display:block}
+.canvas-box.drag-over{box-shadow:inset 0 0 0 3px var(--accent-ui)}
+.guide-overlay{
+  position:absolute;left:7.4074%;right:7.4074%;top:12.5%;bottom:12.5%;
+  border:1.5px dashed rgba(255,255,255,.88);border-radius:3px;pointer-events:none;display:none;
+}
+.guide-overlay.show{display:block}
+.guide-overlay span{
+  position:absolute;left:-1px;top:-23px;background:rgba(0,0,0,.66);color:#fff;
+  font-size:10.5px;font-weight:700;line-height:1;padding:5px 8px;border-radius:999px;
+  white-space:nowrap;letter-spacing:.01em;
+}
+.badge-preset{
+  position:absolute;left:8px;top:8px;background:rgba(255,255,255,.94);color:#111214;
+  font-size:11px;font-weight:800;line-height:1;padding:6px 9px;border-radius:999px;
+  display:none;pointer-events:none;
+}
+.badge-preset.show{display:block}
+
+.f-load{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:8px;
+  background:rgba(10,10,14,.78);color:#fff;border-radius:12px;padding:9px 12px;
+  font-size:12.5px;font-weight:700;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.f-load[hidden]{display:none !important}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;flex:0 0 auto;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ .spinner{animation-duration:1.6s} }
+
+.stage-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;padding:0 4px;min-width:0}
+.stage-note{font-size:12px;font-weight:600;color:var(--quiet);white-space:nowrap}
+.switch-row{
+  appearance:none;border:0;background:transparent;color:var(--text);font-family:inherit;
+  font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:8px;
+  min-height:44px;padding:0 2px;cursor:pointer;text-align:left;
+}
+.switch-row:active{opacity:.7}
+.sw{width:44px;height:26px;border-radius:999px;background:var(--fill-strong);position:relative;flex:0 0 auto;transition:background .15s ease-out}
+.sw::after{
+  content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.25);
+  transition:transform .15s ease-out,background .15s ease-out;
+}
+[aria-checked="true"] .sw{background:var(--key)}
+[aria-checked="true"] .sw::after{transform:translateX(18px);background:var(--on-key)}
+
+.card{background:var(--card);border-radius:var(--r-card);padding:16px;min-width:0}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sec-title{font-size:15px;font-weight:800;letter-spacing:-0.01em;margin:0}
+.sec-note{font-size:12px;color:var(--quiet);font-weight:600;text-align:right}
+.hint{font-size:12px;line-height:1.5;color:var(--quiet);margin:8px 0 0}
+.hint.center{text-align:center}
+.hint.warn{color:var(--danger);font-weight:700}
+.em{background:rgba(253,215,134,.55);color:inherit;font-weight:800;border-radius:4px;padding:0 3px;font-style:normal}
+@media (prefers-color-scheme: dark){ .em{background:rgba(253,215,134,.28)} }
+
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field-label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;color:var(--quiet);margin-bottom:6px}
+.field-label .val{font-size:12.5px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px}
+.field-label .unit{font-size:12px;font-weight:600;color:var(--quiet)}
+.inp{
+  width:100%;appearance:none;-webkit-appearance:none;border:0;background:var(--fill);color:var(--text);
+  border-radius:var(--r-in);padding:12px 14px;font-family:inherit;font-size:15px;font-weight:500;
+  line-height:1.3;min-height:46px;outline:none;
+}
+.inp::placeholder{color:var(--faint)}
+.inp:focus{box-shadow:0 0 0 2px var(--key)}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--fill);border-radius:var(--r-in);padding:4px}
+.seg button{
+  appearance:none;border:0;background:transparent;color:var(--quiet);min-height:44px;border-radius:9px;
+  padding:6px 6px;font-family:inherit;font-size:13px;font-weight:700;line-height:1.25;cursor:pointer;
+  transition:transform .12s ease-out;
+}
+.seg button:active{transform:scale(.97)}
+.seg button.on{background:var(--key);color:var(--on-key)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  appearance:none;border:0;background:var(--fill);color:var(--text);border-radius:999px;min-height:44px;
+  padding:8px 14px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:transform .12s ease-out;
+}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--key);color:var(--on-key)}
+
+.btn{
+  appearance:none;-webkit-appearance:none;border:0;border-radius:var(--r-in);min-height:48px;padding:12px 16px;
+  font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  background:var(--fill);color:var(--text);text-decoration:none;
+  transition:transform .12s ease-out,opacity .12s ease-out;
+}
+.btn:active{transform:scale(.97)}
+.btn.key{background:var(--key);color:var(--on-key)}
+.btn.big{min-height:54px;font-size:16px;border-radius:14px}
+.btn.block{width:100%}
+.btn.small{min-height:44px;padding:9px 13px;font-size:13px;border-radius:10px}
+.btn.on{background:var(--key);color:var(--on-key)}
+.glyph{width:20px;height:20px;display:inline-block;flex:0 0 auto}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.row-btns{display:flex;gap:8px;align-items:stretch}
+.row-btns .btn.block{flex:1 1 auto}
+
+.range{appearance:none;-webkit-appearance:none;width:100%;height:44px;display:block;background:transparent;margin:0;cursor:pointer}
+.range:disabled{opacity:.35;cursor:default}
+.range::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--track)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--key);border:0;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.range::-moz-range-track{height:6px;border-radius:999px;background:var(--track)}
+.range::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--key)}
+.range.range-fill::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--key) 0,var(--key) var(--pct,90%),var(--track) var(--pct,90%),var(--track) 100%)}
+.range.range-fill::-moz-range-progress{height:6px;border-radius:999px;background:var(--key)}
+
+/* ───────────── presets ───────────── */
+.presets-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.preset-tile{
+  appearance:none;-webkit-appearance:none;border:0;background:var(--fill);color:var(--text);
+  border-radius:14px;padding:8px 8px 10px;cursor:pointer;font-family:inherit;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;min-height:44px;
+  box-shadow:inset 0 0 0 1.5px transparent;transition:transform .12s ease-out,box-shadow .15s ease-out;
+}
+.preset-tile:active{transform:scale(.97)}
+.preset-tile.on{box-shadow:inset 0 0 0 2px var(--key)}
+.pv{position:relative;width:100%;max-width:84px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;display:block;background:#2a2420}
+.pv::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 80% at 70% 20%,#c98a52 0%,transparent 55%),radial-gradient(100% 70% at 20% 60%,#5b4a6b 0%,transparent 60%),linear-gradient(#3b2f28,#1a1512)}
+.pv .l1,.pv .l2,.pv .sub{position:absolute;display:block;border-radius:2px}
+.pv-deep::after{content:'';position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,0))}
+.pv-deep .l1{left:10%;bottom:25%;width:64%;height:9%;background:#fff}
+.pv-deep .l2{left:10%;bottom:13%;width:46%;height:9%;background:#fff}
+.pv-editorial::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.22),rgba(0,0,0,0) 55%)}
+.pv-editorial .l1{left:10%;top:16%;width:70%;height:6%;background:#fffdf7}
+.pv-editorial .l2{left:10%;top:26%;width:48%;height:6%;background:#f2dca8}
+.pv-point::after{content:'';position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0))}
+.pv-point .l1{left:10%;bottom:31%;width:62%;height:10%;background:#fff}
+.pv-point .mk{position:absolute;left:40%;bottom:31%;width:32%;height:10%;background:#FFD43B;display:block;border-radius:2px}
+.pv-point .l2{left:10%;bottom:13%;width:58%;height:9%;background:#FFD43B;border-radius:999px}
+.preset-name{font-size:12.5px;font-weight:800;line-height:1.25;letter-spacing:-0.01em}
+.preset-desc{font-size:11px;font-weight:600;color:var(--quiet);line-height:1.3}
+
+/* ───────────── font picker buttons / typography ───────────── */
+.type-block{border-radius:14px;background:var(--fill);padding:12px 12px 4px;margin-bottom:10px}
+.type-block:last-child{margin-bottom:0}
+.type-k{font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--quiet);margin:0 2px 8px}
+.font-btn{
+  appearance:none;-webkit-appearance:none;border:0;width:100%;background:var(--card);color:var(--text);
+  border-radius:var(--r-in);min-height:56px;padding:10px 12px;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:12px;
+  box-shadow:inset 0 0 0 1.5px var(--line);transition:transform .12s ease-out;
+}
+.font-btn:active{transform:scale(.985)}
+.font-btn-k{font-size:11.5px;font-weight:700;color:var(--quiet);flex:0 0 auto}
+.font-btn-v{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.font-btn-v strong{font-size:15px;font-weight:800;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.font-btn-cat{font-size:11.5px;font-weight:600;color:var(--quiet);margin-top:1px}
+.font-btn .glyph{color:var(--quiet)}
+
+.ctrl{margin-bottom:10px}
+.ctrl:last-child{margin-bottom:10px}
+.ctrl .range{margin-top:-4px}
+.num{
+  appearance:textfield;-moz-appearance:textfield;-webkit-appearance:none;border:0;background:var(--fill);
+  width:66px;min-height:36px;border-radius:9px;padding:4px 8px;text-align:right;font-family:inherit;
+  font-size:13px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;outline:none;
+}
+.num:focus{box-shadow:0 0 0 2px var(--key)}
+.num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.step-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:-2px}
+.step{
+  appearance:none;border:0;background:var(--card);color:var(--text);border-radius:10px;min-height:44px;
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 0 0 1.5px var(--line);transition:transform .1s ease-out;
+}
+.step:active{transform:scale(.96);background:var(--fill-strong)}
+.step:disabled,.num:disabled,.range:disabled{opacity:.35;pointer-events:none}
+
+.sel-wrap{position:relative}
+.sel{
+  appearance:none;-webkit-appearance:none;width:100%;border:0;background:var(--fill);color:var(--text);
+  border-radius:var(--r-in);padding:12px 40px 12px 14px;font-family:inherit;font-size:14.5px;font-weight:600;
+  min-height:46px;outline:none;
+}
+.sel:focus{box-shadow:0 0 0 2px var(--key)}
+.sel-wrap .glyph{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--quiet)}
+
+.swatches{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.swatch{
+  appearance:none;border:0;background:var(--fill);color:var(--text);border-radius:999px;padding:5px 12px 5px 6px;
+  min-height:44px;display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:12.5px;
+  font-weight:600;cursor:pointer;transition:transform .12s ease-out;white-space:nowrap;
+}
+.swatch:active{transform:scale(.97)}
+.swatch .dot{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.14);flex:0 0 auto}
+.swatch.on{background:var(--key);color:var(--on-key)}
+.swatch.on .dot{box-shadow:0 0 0 2px var(--on-key)}
+.swatch-pick{
+  display:inline-flex;align-items:center;gap:7px;background:var(--fill);color:var(--text);border-radius:999px;
+  padding:5px 12px 5px 6px;min-height:44px;font-size:12.5px;font-weight:600;cursor:pointer;
+}
+.swatch-pick:active{transform:scale(.97)}
+.swatch-pick input[type="color"]{
+  -webkit-appearance:none;appearance:none;border:0;padding:0;width:26px;height:26px;border-radius:50%;
+  overflow:hidden;background:none;cursor:pointer;flex:0 0 auto;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.14);
+}
+.swatch-pick input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+.swatch-pick input[type="color"]::-webkit-color-swatch{border:0;border-radius:50%}
+
+/* ───────────── card sub-blocks / unified sections ───────────── */
+.sub-block{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);min-width:0}
+.sub-block:first-of-type{margin-top:0;padding-top:0;border-top:0}
+.block-k{font-size:12px;font-weight:800;letter-spacing:.01em;color:var(--quiet);margin:0 2px 8px;line-height:1.35}
+.block-note{font-weight:600;margin-left:6px;opacity:.86;letter-spacing:0}
+.type-block .block-note{font-size:11.5px}
+.type-block .btn{background:var(--card)}
+.type-block .btn.on{background:var(--key);color:var(--on-key)}
+
+/* ───────────── subtitle (collapsible) ───────────── */
+.sub-add-btn{margin-top:2px}
+.sub-add-btn::before{content:'';display:none}
+.sub-panel{margin-top:10px;border-radius:14px;background:var(--fill);padding:12px;min-width:0}
+.sub-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.sub-head .btn{background:var(--card)}
+.sub-head .btn:active{background:var(--fill-strong)}
+.sub-panel .type-block{background:var(--card)}
+.sub-panel > .field .inp,.sub-panel .two-col .inp{background:var(--card)}
+.sub-panel .type-block:last-child{margin-bottom:0}
+.dot.dot-auto{background:linear-gradient(135deg,#FFFFFF 0 48%,#111214 52% 100%)}
+
+/* ───────────── accent color picker + favorites ───────────── */
+.color-pick-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;min-width:0}
+.hex-wrap{
+  display:inline-flex;align-items:center;gap:3px;background:var(--fill);border-radius:var(--r-in);
+  padding:0 10px;min-height:44px;flex:0 0 auto;
+}
+.hex-wrap:focus-within{box-shadow:0 0 0 2px var(--key)}
+.hex-hash{font-size:14px;font-weight:800;color:var(--quiet);line-height:1}
+.hex-wrap .hex-inp{
+  width:72px;min-height:36px;padding:4px 2px;background:transparent;border-radius:0;
+  font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums;
+}
+.hex-wrap .hex-inp:focus{box-shadow:none}
+.hex-wrap .hex-inp::placeholder{text-transform:uppercase;letter-spacing:.04em}
+.fav-save-btn{white-space:nowrap;flex:0 0 auto}
+.fav-box{margin-top:12px;border-radius:14px;background:var(--fill);padding:10px 12px 12px;min-width:0}
+.fav-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:var(--text);margin-bottom:8px;line-height:1.35}
+.fav-note{font-size:11px;font-weight:600;color:var(--quiet)}
+.fav-swatches{display:flex;flex-wrap:wrap;gap:11px 10px;align-items:center;min-width:0}
+.fav-swatches > .hint{margin:0}
+.fav-item{position:relative;display:inline-flex;max-width:100%}
+.fav-chip{
+  appearance:none;-webkit-appearance:none;border:0;background:var(--card);color:var(--text);border-radius:999px;
+  padding:5px 13px 5px 6px;min-height:44px;display:inline-flex;align-items:center;gap:7px;
+  font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.02em;cursor:pointer;white-space:nowrap;
+  box-shadow:inset 0 0 0 1.5px var(--line);transition:transform .12s ease-out,box-shadow .15s ease-out;
+  touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+}
+.fav-chip:active{transform:scale(.97)}
+.fav-chip .dot{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.14);flex:0 0 auto}
+.fav-chip.on{box-shadow:inset 0 0 0 2px var(--key)}
+.fav-x{
+  appearance:none;-webkit-appearance:none;border:0;position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;
+  background:var(--key);color:var(--on-key);font-family:inherit;font-size:14px;font-weight:800;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 1px;
+  box-shadow:0 1px 4px rgba(0,0,0,.28);
+}
+.fav-x:active{transform:scale(.92)}
+
+/* ───────────── layout buttons + generator details ───────────── */
+.layout-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+.layout-btns .btn{width:100%}
+.gen-details{margin-top:12px;border-radius:14px;background:var(--fill);min-width:0}
+.gen-details summary{
+  list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:8px;
+  padding:12px 14px;font-size:14px;font-weight:800;letter-spacing:-0.01em;line-height:1.3;
+}
+.gen-details summary::-webkit-details-marker{display:none}
+.gen-details summary .sum-note{font-size:11.5px;font-weight:600;color:var(--quiet);margin-left:auto;text-align:right}
+.gen-details summary::after{content:'＋';font-size:15px;font-weight:800;color:var(--quiet);flex:0 0 auto;margin-left:2px}
+.gen-details[open] summary::after{content:'−'}
+.gen-body{padding:0 12px 12px}
+
+/* ───────────── guide line box ───────────── */
+.guide-box{margin-top:12px;padding:4px 2px 0;min-width:0}
+.guide-box .hint{margin-top:-4px}
+
+/* ───────────── scrim presets ───────────── */
+.scrim-box{background:var(--fill);border-radius:14px;padding:12px 12px 11px;margin-top:12px;min-width:0}
+.scrim-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;min-width:0}
+.scrim-head .scrim-title{font-size:13.5px;font-weight:800;letter-spacing:-0.01em;color:var(--text)}
+.scrim-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.scrim-preset{
+  appearance:none;-webkit-appearance:none;border:0;border-radius:12px;min-height:56px;padding:7px 6px;
+  background:var(--card);color:var(--text);font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;
+  box-shadow:inset 0 0 0 1.5px var(--track);
+  transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out;
+}
+.scrim-preset:active{transform:scale(.97)}
+.scrim-preset .p-num{font-size:18px;font-weight:800;letter-spacing:-0.01em;font-variant-numeric:tabular-nums}
+.scrim-preset .p-tag{font-size:10.5px;font-weight:700;color:var(--quiet);white-space:nowrap}
+.scrim-preset.on{background:var(--key);color:var(--on-key);box-shadow:none}
+.scrim-preset.on .p-tag{color:var(--on-key);opacity:.8}
+.scrim-box .ctrl{margin-bottom:4px}
+.scrim-box .hint{margin-top:2px}
+
+.pos-fields{border:0;padding:0;margin:0;min-width:0}
+.pos-fields:disabled .ctrl,.pos-fields:disabled .seg,.pos-fields:disabled .btn{opacity:.4}
+.pos-fields:disabled .ctrl *,.pos-fields:disabled .seg *,.pos-fields:disabled .btn{pointer-events:none}
+.pos-fields:disabled .field-label{opacity:.55}
+
+/* ───────────── photo & video ───────────── */
+.drop-hint{margin-top:8px}
+.video-panel{margin-top:12px;border-radius:14px;background:var(--fill);padding:12px;min-width:0}
+.video-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.video-title{font-size:13px;font-weight:800;letter-spacing:-0.01em}
+.video-status{font-size:11.5px;font-weight:600;color:var(--quiet);text-align:right;line-height:1.35}
+.video-status.warn{color:var(--danger)}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.frame-thumb{
+  appearance:none;-webkit-appearance:none;border:0;padding:0;background:#111;border-radius:10px;overflow:hidden;
+  cursor:pointer;position:relative;aspect-ratio:9/16;min-width:0;box-shadow:inset 0 0 0 2px transparent;
+  transition:transform .12s ease-out;
+}
+.frame-thumb:active{transform:scale(.97)}
+.frame-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.frame-thumb .ft-time{
+  position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;
+  font-size:10.5px;font-weight:800;line-height:1;padding:4px 7px;font-variant-numeric:tabular-nums;
+}
+.frame-thumb .ft-rank{
+  position:absolute;right:5px;top:5px;background:rgba(255,255,255,.92);color:#111;border-radius:999px;
+  font-size:10px;font-weight:800;line-height:1;padding:4px 6px;
+}
+.frame-thumb.on{box-shadow:inset 0 0 0 3px var(--accent-ui)}
+.frame-thumb.on::after{content:'';position:absolute;inset:0;background:rgba(255,212,59,.14)}
+.scrub-box{margin-top:12px}
+.scrub-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--quiet)}
+.scrub-top .val{color:var(--text);font-weight:800}
+.scrub-row{display:flex;align-items:center;gap:10px;margin-top:2px}
+.scrub-canvas{width:64px;height:114px;border-radius:8px;background:#000;flex:0 0 auto;display:block;object-fit:cover;border:1px solid var(--line)}
+.scrub-side{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.scrub-side .btn{width:100%}
+.video-host{position:fixed;right:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
+.video-host video{width:2px;height:2px;object-fit:cover;display:block}
+
+/* ───────────── suggestions ───────────── */
+.sugg-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.sugg{
+  appearance:none;border:0;width:100%;background:var(--fill);color:var(--text);border-radius:var(--r-in);
+  padding:11px 12px;min-height:56px;font-family:inherit;font-size:14.5px;font-weight:700;line-height:1.35;
+  text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;transition:transform .12s ease-out;
+}
+.sugg:active{transform:scale(.98)}
+.sugg-line{display:block}
+.sugg mark{background:rgba(253,215,134,.6);color:inherit;border-radius:4px;padding:0 3px;font-weight:800}
+
+/* ───────────── font picker sheet ───────────── */
+.sheet-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:70;display:flex;align-items:flex-end;justify-content:center;
+  padding:0;
+}
+@media (min-width:700px){ .sheet-backdrop{align-items:center;padding:24px} }
+.sheet{
+  background:var(--card);color:var(--text);width:100%;max-width:560px;max-height:88vh;max-height:88dvh;
+  border-radius:22px 22px 0 0;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -10px 40px rgba(0,0,0,.25);
+}
+@media (min-width:700px){ .sheet{border-radius:22px;padding-bottom:0;max-height:80vh} }
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 8px;flex:0 0 auto}
+.sheet-head h2{font-size:16px;font-weight:800;margin:0;letter-spacing:-0.01em}
+.sheet-close{appearance:none;border:0;background:var(--fill);color:var(--text);border-radius:999px;min-height:44px;padding:0 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.sheet-search{padding:0 16px 8px;flex:0 0 auto}
+.sheet-input{
+  width:100%;appearance:none;-webkit-appearance:none;border:0;background:var(--fill);color:var(--text);
+  border-radius:var(--r-in);padding:11px 13px;font-family:inherit;font-size:16px;font-weight:500;min-height:46px;outline:none;
+}
+.sheet-input:focus{box-shadow:0 0 0 2px var(--key)}
+.sheet-cats{padding:0 16px 8px;flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sheet-cats::-webkit-scrollbar{display:none}
+.sheet-cats .chip{flex:0 0 auto;font-size:12.5px;padding:8px 11px}
+.sheet-list{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 12px 12px;min-height:120px}
+.font-row{display:flex;align-items:center;gap:2px;min-width:0}
+.font-opt{
+  appearance:none;border:0;flex:1 1 auto;min-width:0;background:transparent;color:var(--text);border-radius:12px;
+  padding:10px 10px;min-height:52px;font-family:inherit;cursor:pointer;text-align:left;
+  display:flex;align-items:center;gap:10px;transition:background .12s ease-out;
+}
+.font-opt:active{background:var(--fill)}
+.font-opt.on{background:var(--fill);box-shadow:inset 0 0 0 2px var(--key)}
+.font-opt-idx{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--fill);color:var(--quiet);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.font-opt.on .font-opt-idx{background:var(--key);color:var(--on-key)}
+.font-opt-tx{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.font-opt-tx strong{font-size:14.5px;font-weight:800;letter-spacing:-0.01em}
+.font-opt-meta{font-size:11.5px;font-weight:600;color:var(--quiet);margin-top:1px}
+.font-opt-check{font-size:12px;font-weight:800;color:var(--key);flex:0 0 auto}
+.font-opt-del{
+  appearance:none;border:0;background:transparent;color:var(--danger);font-family:inherit;font-size:12px;font-weight:700;
+  min-height:40px;padding:0 8px;cursor:pointer;flex:0 0 auto;
+}
+.sheet-foot{flex:0 0 auto;padding:10px 16px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.sheet-foot .btn{width:100%}
+.sheet-note{font-size:11.5px;color:var(--quiet);line-height:1.45;margin:0}
+
+/* drag-over on stage while dragging files over the page */
+.stage.drag-over{box-shadow:0 0 0 3px var(--accent-ui)}
+
+/* ───────────── toast & footer ───────────── */
+.toast{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+  opacity:0;pointer-events:none;background:var(--key);color:var(--on-key);font-size:13px;font-weight:700;
+  line-height:1.35;padding:10px 16px;border-radius:999px;max-width:calc(100vw - 32px);text-align:center;
+  z-index:90;transition:opacity .18s ease-out,transform .18s ease-out;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.credit{margin:22px 0 0;padding:14px 0 4px;text-align:center;font-size:12px;color:var(--quiet);line-height:1.55}
+.credit .credit-line{margin:0;text-wrap:balance}
+.credit .credit-line + .credit-line{margin-top:4px}
+.credit a{
+  color:var(--text);font-weight:800;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;
+  text-decoration-color:var(--faint);border-radius:4px;
+  transition:color .15s ease-out,text-decoration-color .15s ease-out;
+}
+.credit a:hover,.credit a:active{text-decoration-color:var(--text)}
+.credit a:focus-visible{outline:2px solid var(--accent-ui);outline-offset:2px}
+
+/* ───────────── mobile (≤ 860px): 상단 컴팩트 Sticky 프리뷰 + 탭 바 ───────────── */
+@media (max-width:860px){
+  .layout{align-items:start}
+  .app{padding-top:10px}
+  .topbar{margin:0 0 8px;gap:9px}
+  .brand-mark{width:32px;height:32px;border-radius:9px}
+  .title{font-size:17px}
+  .subtitle{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .left{
+    position:sticky;top:0;z-index:40;
+    margin:-10px -14px 0;padding:6px 14px 8px;
+    background:var(--ground);border-radius:0 0 18px 18px;
+    box-shadow:0 1px 0 var(--line),0 16px 22px -18px rgba(0,0,0,.5);
+    gap:8px;
+  }
+  .left > .stage-tools,.left > #saveBtn,.left > .hint.center{display:none}
+  /* 컴팩트 프리뷰에서는 프리셋 배지(좌상단)가 3:4 가이드 라벨과 겹치므로 숨김 — 프리셋 피드백은 토스트·탭 타일로 충분 */
+  .badge-preset,.badge-preset.show{display:none}
+  .stage{padding:6px;position:relative}
+  .canvas-box{
+    height:min(44vh, calc((100vw - 172px) * 16 / 9), 420px);
+    height:min(44dvh, calc((100vw - 172px) * 16 / 9), 420px);
+    min-height:200px;border-radius:10px;
+  }
+
+  .quick-tools{display:flex;position:absolute;right:6px;top:6px;z-index:3;flex-direction:column;gap:6px}
+  .quick-btn{
+    appearance:none;-webkit-appearance:none;border:0;width:58px;min-height:48px;border-radius:12px;padding:5px 2px;
+    background:rgba(255,255,255,.15);color:#FFFFFF;font-family:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:10.5px;font-weight:800;line-height:1.1;letter-spacing:-0.01em;white-space:nowrap;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+    transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out;
+  }
+  .quick-btn:active{transform:scale(.95)}
+  .quick-btn .q-glyph{width:17px;height:17px;display:block}
+  .quick-btn[aria-pressed="true"]{background:#FFD43B;color:#111214;box-shadow:none}
+  .quick-btn.key{background:rgba(255,255,255,.95);color:#111214;box-shadow:none}
+
+  .tabbar{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+    background:var(--fill);border-radius:14px;padding:4px;
+  }
+  .tab-btn{
+    appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--quiet);
+    min-height:44px;border-radius:10px;padding:4px 2px;cursor:pointer;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    font-size:12px;font-weight:800;letter-spacing:-0.02em;line-height:1.1;white-space:nowrap;min-width:0;
+    transition:background .15s ease-out,color .15s ease-out,transform .12s ease-out;
+  }
+  .tab-btn span{font-size:13px;line-height:1}
+  .tab-btn:active{transform:scale(.97)}
+  .tab-btn.on{background:var(--key);color:var(--on-key)}
+
+  .wide-only{display:none}
+  .editor{gap:10px}
+  .editor > .tab-panel{display:none}
+  .editor > .tab-panel.tab-active{display:block}
+  #posPanel .pos-block{margin-bottom:0}
+  #posPanel .pos-block > .type-k{display:none}
+}
+
+@media (max-width:400px){
+  .color-pick-row{gap:6px}
+  .fav-save-btn{padding:9px 11px;font-size:12.5px}
+  .layout-btns{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:349px){
+  .two-col{grid-template-columns:minmax(0,1fr)}
+  .presets-grid{grid-template-columns:minmax(0,1fr)}
+  .preset-tile{flex-direction:row;text-align:left;padding:8px 10px}
+  .pv{width:42px;flex:0 0 auto}
+  .step-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition-duration:.001ms !important;animation-duration:.001ms !important}
+  .spinner{animation-duration:1.6s !important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="glyph-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></symbol>
+  <symbol id="glyph-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5"/><path d="m7.5 9.5 4.5-4.5 4.5 4.5"/><path d="M5 19h14"/></symbol>
+  <symbol id="glyph-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="glyph-guide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="2.5" stroke-dasharray="3 2.6"/></symbol>
+</svg>
+
+<noscript><p style="margin:16px;text-align:center;font-weight:700">이 썸네일 메이커는 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<div class="app">
+  <header class="topbar">
+    <svg class="brand-mark" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#111214"/><rect x="7.5" y="8.5" width="23" height="21" rx="4" fill="none" stroke="#fff" stroke-width="1.7"/><rect x="11.5" y="18.5" width="15" height="3.2" rx="1.6" fill="#fff"/><rect x="11.5" y="23.4" width="9" height="2.4" rx="1.2" fill="#FFD43B"/></svg>
+    <div class="brand-txt">
+      <h1 class="title">썸네일 메이커</h1>
+      <div class="subtitle">1080×1920 · 9:16 릴스 썸네일 스튜디오 · 설정은 이 브라우저에 자동 저장</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ───────────── left: preview ───────────── -->
+    <div class="left">
+      <div class="stage" id="stage">
+        <div class="canvas-box" id="canvasBox">
+          <canvas id="preview" aria-label="썸네일 9:16 미리보기"></canvas>
+          <div class="guide-overlay" id="guideOverlay" aria-hidden="true"><span>3:4 피드 안전영역</span></div>
+          <div class="badge-preset show" id="presetBadge">딥스크림 하단형</div>
+          <div class="f-load" id="fontLoading" hidden role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="fontLoadingText">글꼴 불러오는 중…</span>
+          </div>
+        </div>
+        <!-- 모바일 전용 빠른 버튼: 3:4 가이드 토글 · JPG 저장 -->
+        <div class="quick-tools" id="quickTools">
+          <button type="button" class="quick-btn" id="guideQuickBtn" aria-pressed="true" aria-label="3:4 피드 안전영역 가이드선 켜기·끄기">
+            <svg class="q-glyph" aria-hidden="true"><use href="#glyph-guide"></use></svg>
+            <span>3:4</span>
+          </button>
+          <button type="button" class="quick-btn key" id="saveQuickBtn" aria-label="JPG 저장 (1080×1920)">
+            <svg class="q-glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+            <span>JPG 저장</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 모바일 전용: 프리뷰 바로 아래 탭 바 -->
+      <div class="tabbar" id="tabbar" role="tablist" aria-label="편집 패널">
+        <button type="button" class="tab-btn on" id="tab-bg" role="tab" data-tab="bg" aria-selected="true" aria-controls="bgPanel" tabindex="0"><span aria-hidden="true">🖼️</span>배경</button>
+        <button type="button" class="tab-btn" id="tab-type" role="tab" data-tab="type" aria-selected="false" aria-controls="typePanel" tabindex="-1"><span aria-hidden="true">✍️</span>문구·폰트</button>
+        <button type="button" class="tab-btn" id="tab-pos" role="tab" data-tab="pos" aria-selected="false" aria-controls="posPanel" tabindex="-1"><span aria-hidden="true">📐</span>위치</button>
+        <button type="button" class="tab-btn" id="tab-style" role="tab" data-tab="style" aria-selected="false" aria-controls="stylePanel" tabindex="-1"><span aria-hidden="true">🎨</span>색상</button>
+      </div>
+
+      <div class="stage-tools">
+        <span class="stage-note" id="posQuickNote">🔓 위치 이동 가능</span>
+      </div>
+
+      <button type="button" class="btn key big block" id="saveBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+        <span id="saveLabel">JPG 저장 (1080×1920)</span>
+      </button>
+      <p class="hint center">워터마크 없이 저장돼요 · 사진은 기기 밖으로 전송되지 않아요</p>
+    </div>
+
+    <!-- ───────────── right: editor ───────────── -->
+    <div class="editor">
+
+      <!-- ═════════ 1. 배경 · 스크림 ═════════ -->
+      <section class="card tab-panel tab-active" id="bgPanel" role="tabpanel" aria-labelledby="bgTitle">
+        <div class="sec-head">
+          <h2 class="sec-title" id="bgTitle">배경 · 스크림</h2>
+          <span class="sec-note" id="photoMeta">기본 샘플 배경</span>
+        </div>
+
+        <!-- 스타일 프리셋 -->
+        <div class="sub-block">
+          <div class="block-k">스타일 프리셋 <span class="block-note">탭하면 폰트·배치가 한 번에 바뀌어요</span></div>
+          <div class="presets-grid" id="presets" role="group" aria-label="스타일 프리셋 3종">
+            <button type="button" class="preset-tile on" data-preset="deep" aria-pressed="true">
+              <span class="pv pv-deep" aria-hidden="true"><span class="l1"></span><span class="l2"></span></span>
+              <span class="preset-name">딥스크림<br>하단형</span>
+              <span class="preset-desc">3:4 안전영역 · 하단 딥스크림</span>
+            </button>
+            <button type="button" class="preset-tile" data-preset="editorial" aria-pressed="false">
+              <span class="pv pv-editorial" aria-hidden="true"><span class="l1"></span><span class="l2"></span></span>
+              <span class="preset-name">클린<br>에디토리얼형</span>
+              <span class="preset-desc">스크림 최소 · 여백과 명조</span>
+            </button>
+            <button type="button" class="preset-tile" data-preset="point" aria-pressed="false">
+              <span class="pv pv-point" aria-hidden="true"><span class="l1"></span><span class="mk"></span><span class="l2"></span></span>
+              <span class="preset-name">포인트<br>강조형</span>
+              <span class="preset-desc">키워드 형광 강조 · 라벨</span>
+            </button>
+          </div>
+          <p class="hint" id="presetHint">딥스크림 하단형: 검증된 3:4 피드 안전영역 배치에 하단 딥스크림 90%를 깔아 어떤 사진에서도 글자가 또렷해요.</p>
+        </div>
+
+        <!-- 사진 · 영상 -->
+        <div class="sub-block">
+          <div class="block-k">사진 · 영상</div>
+          <div class="row-btns">
+            <label class="btn block" for="photoInput" id="photoLabel">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+              <span id="photoLabelText">사진 · 영상 업로드</span>
+            </label>
+            <button type="button" class="btn small" id="photoRemoveBtn" hidden>빼기</button>
+          </div>
+          <input id="photoInput" type="file" accept="image/*,video/*" class="sr-only" />
+          <p class="hint" id="photoHint">사진을 올리지 않아도 샘플 배경으로 미리 볼 수 있어요. 사진 또는 영상(MP4 · MOV · WebM)을 올리거나 미리보기로 끌어다 놓으세요.</p>
+
+          <!-- 영상 프레임 추천 -->
+          <div class="video-panel" id="videoPanel" hidden>
+            <div class="video-head">
+              <span class="video-title">영상 장면 추천</span>
+              <span class="video-status" id="videoStatus" role="status" aria-live="polite">영상 불러오는 중…</span>
+            </div>
+            <div class="frames" id="frameStrip"></div>
+            <div class="scrub-box" id="scrubBox" hidden>
+              <div class="scrub-top">
+                <span>타임라인에서 직접 고르기</span>
+                <span class="val" id="scrubTime">0.0초</span>
+              </div>
+              <input class="range" id="scrubRange" type="range" min="0" max="10" step="0.05" value="0" aria-label="영상 타임라인" />
+              <div class="scrub-row">
+                <canvas class="scrub-canvas" id="scrubCanvas" width="128" height="228" aria-label="선택한 장면 미리보기"></canvas>
+                <div class="scrub-side">
+                  <button type="button" class="btn small key" id="scrubApplyBtn">이 장면으로 배경 적용</button>
+                  <p class="hint" style="margin:0" id="scrubHint">슬라이더를 움직이면 그 초수의 장면을 미리 보여줘요.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:12px">
+            <div class="field-label"><label for="zoomRange">사진 확대</label><span class="val" id="zoomVal">100%</span></div>
+            <input class="range" id="zoomRange" type="range" min="100" max="300" step="5" value="100" />
+          </div>
+          <div class="two-col">
+            <div class="field" style="margin-bottom:0">
+              <div class="field-label"><label for="panXRange">좌우 위치</label><span class="val" id="panXVal">0</span></div>
+              <input class="range" id="panXRange" type="range" min="-100" max="100" step="2" value="0" />
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <div class="field-label"><label for="panYRange">상하 위치</label><span class="val" id="panYVal">0</span></div>
+              <input class="range" id="panYRange" type="range" min="-100" max="100" step="2" value="0" />
+            </div>
+          </div>
+          <button type="button" class="btn small" id="photoResetBtn" style="margin-top:10px">사진 위치 초기화</button>
+        </div>
+
+        <!-- 스크림 -->
+        <div class="scrim-box" id="scrimBox">
+          <div class="scrim-head">
+            <span class="scrim-title">하단 스크림 오퍼시티</span>
+            <span class="val" id="scrimVal" style="font-size:15px;font-weight:800">90%</span>
+          </div>
+          <div class="scrim-presets" id="scrimPresets" role="group" aria-label="스크림 오퍼시티 프리셋">
+            <button type="button" class="scrim-preset" data-scrim="0" aria-pressed="false">
+              <span class="p-num">0%</span>
+              <span class="p-tag">스크림 없음</span>
+            </button>
+            <button type="button" class="scrim-preset" data-scrim="80" aria-pressed="false">
+              <span class="p-num">80%</span>
+              <span class="p-tag">조금 옅게</span>
+            </button>
+            <button type="button" class="scrim-preset on" data-scrim="90" aria-pressed="true">
+              <span class="p-num">90%</span>
+              <span class="p-tag">기본 · 딥</span>
+            </button>
+          </div>
+          <div class="ctrl" data-num="scrim_strength">
+            <input class="range range-fill" type="range" aria-label="하단 스크림 오퍼시티 슬라이더" style="--pct:90%" />
+            <div class="step-row"></div>
+          </div>
+          <p class="hint" id="scrimHint">0% · 80% · 90% 버튼 또는 슬라이더로 0~100% 조절. 90%는 Y1000→1680 ease-out 곡선으로 0→90%, Y1680→1920은 90→95%로 깊어져요. Y960 위는 원본 그대로 보존되고, 밝은 사진에선 글자 뒤 밴드를 자동으로 한 겹 더 깔아요.</p>
+        </div>
+
+        <!-- 3:4 가이드선 -->
+        <div class="guide-box">
+          <button type="button" class="switch-row" id="guideSwitch" role="switch" aria-checked="true">
+            <span class="sw" aria-hidden="true"></span>
+            <span>3:4 피드 안전영역 가이드선</span>
+          </button>
+          <p class="hint">9:16 미리보기 위에만 보이는 점선이에요. 저장되는 JPG에는 들어가지 않아요.</p>
+        </div>
+      </section>
+
+      <!-- ═════════ 2. 문구 · 폰트 · 배치 ═════════ -->
+      <section class="card tab-panel" id="typePanel" role="tabpanel" aria-labelledby="typeTitle">
+        <div class="sec-head">
+          <h2 class="sec-title" id="typeTitle">문구 · 폰트<span class="wide-only"> · 배치</span></h2>
+          <span class="sec-note">*별표*로 강조 단어 표시</span>
+        </div>
+
+        <!-- 메인 문구 -->
+        <div class="field">
+          <label class="field-label" for="hookLine1"><span>메인 문구 1줄</span></label>
+          <input class="inp" id="hookLine1" type="text" autocomplete="off" placeholder="예: 이번 주 꼭 저장할" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="hookLine2"><span>메인 문구 2줄 <span style="opacity:.7">(비워도 돼요)</span></span></label>
+          <input class="inp" id="hookLine2" type="text" autocomplete="off" placeholder="예: *포인트* 정리" />
+        </div>
+        <p class="hint" style="margin-top:-4px;margin-bottom:12px"><b class="em">*강조할 단어*</b>처럼 별표로 감싸면 강조 색이 적용돼요. 예: <b class="em">*포인트*</b> 정리</p>
+
+        <!-- 소제목: 기본 숨김, + 소제목 추가 로만 열기 -->
+        <button type="button" class="btn block sub-add-btn" id="subAddBtn" aria-expanded="false" aria-controls="subPanel">+ 소제목 추가</button>
+        <div class="sub-panel" id="subPanel" hidden>
+          <div class="sub-head">
+            <div class="block-k" style="margin:0">소제목 <span class="block-note">지역 · 가게명 라벨</span></div>
+            <button type="button" class="btn small" id="subRemoveBtn">× 소제목 제거</button>
+          </div>
+
+          <div class="seg" id="segRegion" role="group" aria-label="국내 · 해외" style="margin-top:10px">
+            <button type="button" data-region="dom" class="on" aria-pressed="true">국내</button>
+            <button type="button" data-region="ovs" aria-pressed="false">해외</button>
+          </div>
+          <div class="two-col" style="margin-top:12px">
+            <div class="field" style="margin-bottom:0">
+              <label class="field-label" for="subRegion"><span id="subRegionLabel">지역</span></label>
+              <input class="inp" id="subRegion" type="text" autocomplete="off" placeholder="예: 성수동" />
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="field-label" for="subPlace"><span id="subPlaceLabel">가게명 · 장소</span></label>
+              <input class="inp" id="subPlace" type="text" autocomplete="off" placeholder="예: 카페" />
+            </div>
+          </div>
+          <button type="button" class="switch-row" id="ovsAccentSwitch" role="switch" aria-checked="true" style="margin-top:8px">
+            <span class="sw" aria-hidden="true"></span>
+            <span>영문 도시명에 포인트 컬러</span>
+          </button>
+          <p class="hint" id="subFormatHint">표시: 서울 · 카페</p>
+
+          <div class="type-block" style="margin-top:12px">
+            <div class="type-k">소제목 폰트 · 크기 · 자간 · 행간</div>
+            <button type="button" class="font-btn" id="subFontBtn" aria-haspopup="dialog">
+              <span class="font-btn-k">폰트</span>
+              <span class="font-btn-v"><strong id="subFontName">프리텐다드 Pretendard</strong><span class="font-btn-cat" id="subFontCat">고딕 · 모던</span></span>
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+            </button>
+            <div class="field">
+              <label class="field-label" for="subWeight"><span>굵기</span></label>
+              <div class="sel-wrap">
+                <select class="sel" id="subWeight"></select>
+                <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+              </div>
+            </div>
+            <div class="ctrl" data-num="sub_size">
+              <div class="field-label"><label>크기</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="소제목 크기"><span class="unit">px</span></span></div>
+              <input class="range" type="range" aria-label="소제목 크기 슬라이더" />
+              <div class="step-row"></div>
+            </div>
+            <div class="ctrl" data-num="sub_track">
+              <div class="field-label"><label>자간</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="소제목 자간"><span class="unit">px</span></span></div>
+              <input class="range" type="range" aria-label="소제목 자간 슬라이더" />
+              <div class="step-row"></div>
+            </div>
+            <div class="ctrl" data-num="sub_lh">
+              <div class="field-label"><label>행간</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="소제목 행간"><span class="unit">배</span></span></div>
+              <input class="range" type="range" aria-label="소제목 행간 슬라이더" />
+              <div class="step-row"></div>
+            </div>
+
+            <div class="field">
+              <span class="field-label"><span>소제목 색상</span></span>
+              <div class="swatches" id="subColorSwatches">
+                <button type="button" class="swatch" data-subcolor="auto"><span class="dot dot-auto" aria-hidden="true"></span>본문 색 따르기</button>
+                <button type="button" class="swatch" data-subcolor="#FFFFFF"><span class="dot" style="--c:#FFFFFF"></span>화이트</button>
+                <button type="button" class="swatch" data-subcolor="#FFF4DC"><span class="dot" style="--c:#FFF4DC"></span>크림</button>
+                <button type="button" class="swatch" data-subcolor="#FFD43B"><span class="dot" style="--c:#FFD43B"></span>옐로</button>
+                <button type="button" class="swatch" data-subcolor="#111214"><span class="dot" style="--c:#111214"></span>블랙</button>
+                <label class="swatch-pick">
+                  <input type="color" id="subColorCustom" value="#FFFFFF" aria-label="소제목 색상 직접 선택" />
+                  <span>직접</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label"><span>소제목 배치</span></span>
+              <div class="seg" id="segSubLayout" role="group" aria-label="소제목 배치">
+                <button type="button" data-sublayout="below" class="on" aria-pressed="true">본문 아래</button>
+                <button type="button" data-sublayout="above" aria-pressed="false">본문 위</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label"><span>소제목 스타일</span></span>
+              <div class="seg" id="segSubStyle" role="group" aria-label="소제목 스타일">
+                <button type="button" data-substyle="plain" class="on" aria-pressed="true">일반 텍스트</button>
+                <button type="button" data-substyle="pill" aria-pressed="false">포인트 라벨(알약)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 메인 카피 타이포그래피 -->
+        <div class="type-block" style="margin-top:12px">
+          <div class="type-k">메인 카피 폰트 · 크기 · 자간 · 행간 <span class="block-note">상업용 무료 30종 + 내 폰트</span></div>
+          <button type="button" class="font-btn" id="mainFontBtn" aria-haspopup="dialog">
+            <span class="font-btn-k">폰트</span>
+            <span class="font-btn-v"><strong id="mainFontName">프리텐다드 Pretendard</strong><span class="font-btn-cat" id="mainFontCat">고딕 · 모던</span></span>
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </button>
+          <div class="field">
+            <label class="field-label" for="mainWeight"><span>굵기</span></label>
+            <div class="sel-wrap">
+              <select class="sel" id="mainWeight"></select>
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+            </div>
+          </div>
+          <div class="ctrl" data-num="main_size">
+            <div class="field-label"><label>크기</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="메인 카피 크기"><span class="unit">px</span></span></div>
+            <input class="range" type="range" aria-label="메인 카피 크기 슬라이더" />
+            <div class="step-row"></div>
+          </div>
+          <div class="ctrl" data-num="main_track">
+            <div class="field-label"><label>자간</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="메인 카피 자간"><span class="unit">px</span></span></div>
+            <input class="range" type="range" aria-label="메인 카피 자간 슬라이더" />
+            <div class="step-row"></div>
+          </div>
+          <div class="ctrl" data-num="main_lh">
+            <div class="field-label"><label>행간</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="메인 카피 행간"><span class="unit">배</span></span></div>
+            <input class="range" type="range" aria-label="메인 카피 행간 슬라이더" />
+            <div class="step-row"></div>
+          </div>
+        </div>
+
+        <!-- 정렬 · 위치 · 잠금 -->
+        <div class="type-block pos-block" id="posBlock">
+          <div class="type-k">정렬 · 위치 <span class="block-note">1px 미세 조정 · 드래그 가능</span></div>
+          <button type="button" class="btn block" id="lockBtn" aria-pressed="false">
+            <span id="lockLabel">🔓 위치 이동</span>
+          </button>
+          <p class="hint" id="lockHint">미리보기를 드래그하거나 X·Y 좌표를 1px 단위로 옮길 수 있어요. 마음에 드는 자리를 찾으면 위치를 잠가 두세요.</p>
+          <fieldset class="pos-fields" id="posFields" style="margin-top:12px">
+            <div class="field">
+              <span class="field-label"><span>텍스트 정렬</span></span>
+              <div class="seg" id="segAlign" role="group" aria-label="텍스트 정렬">
+                <button type="button" data-align="left" class="on" aria-pressed="true">좌측</button>
+                <button type="button" data-align="center" aria-pressed="false">중앙</button>
+                <button type="button" data-align="right" aria-pressed="false">우측</button>
+              </div>
+            </div>
+            <div class="ctrl" data-num="pos_x">
+              <div class="field-label"><label>X 좌표 <span id="posXBase">(좌측 기준)</span></label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="텍스트 X 좌표"><span class="unit">px</span></span></div>
+              <input class="range" type="range" aria-label="텍스트 X 좌표 슬라이더" />
+              <div class="step-row"></div>
+            </div>
+            <div class="ctrl" data-num="pos_y">
+              <div class="field-label"><label>Y 좌표 (블록 하단 기준)</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="텍스트 Y 좌표"><span class="unit">px</span></span></div>
+              <input class="range" type="range" aria-label="텍스트 Y 좌표 슬라이더" />
+              <div class="step-row"></div>
+            </div>
+            <div class="layout-btns">
+              <button type="button" class="btn small" id="randomLayoutBtn">🎲 랜덤 배치</button>
+              <button type="button" class="btn small" id="posResetBtn">기본 위치로 리셋</button>
+            </div>
+            <p class="hint">🎲 랜덤 배치는 위치·크기·정렬을 안전한 여백 안에서 다시 섞어요. 🔒 잠금 중에는 정렬·위치·랜덤 배치가 잠겨요.</p>
+          </fieldset>
+        </div>
+
+        <!-- 문구 자동 추천 -->
+        <details class="gen-details" id="genDetails">
+          <summary><span>✨ 문구 자동 추천</span><span class="sum-note">탭하면 카피에 들어가요</span></summary>
+          <div class="gen-body">
+            <div class="two-col">
+              <div class="field" style="margin-bottom:0">
+                <label class="field-label" for="genRegion"><span>지역 · 동네</span></label>
+                <input class="inp" id="genRegion" type="text" autocomplete="off" placeholder="예: 성수동" />
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label class="field-label" for="genPlace"><span>상호 · 장소</span></label>
+                <input class="inp" id="genPlace" type="text" autocomplete="off" placeholder="예: 카페" />
+              </div>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <span class="field-label">분위기 · 카테고리</span>
+              <div class="chips" id="genCats" role="group" aria-label="분위기 카테고리">
+                <button type="button" class="chip" data-cat="food" aria-pressed="false">맛집</button>
+                <button type="button" class="chip" data-cat="date" aria-pressed="true">데이트</button>
+                <button type="button" class="chip" data-cat="cafe" aria-pressed="false">카페</button>
+                <button type="button" class="chip" data-cat="space" aria-pressed="false">공간</button>
+                <button type="button" class="chip" data-cat="travel" aria-pressed="false">여행·해외</button>
+              </div>
+            </div>
+            <button type="button" class="btn key block" id="genBtn">문구 자동 추천</button>
+            <div class="sugg-list" id="genResults" hidden></div>
+            <p class="hint" id="genHint">버튼을 누르면 짧고 유머러스한 2줄 훅을 4개 골라 드려요. 별표는 강조 표시예요.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ═════════ 모바일 전용: 위치 패널 (posBlock 이 여기로 옮겨져요) ═════════ -->
+      <section class="card tab-panel" id="posPanel" role="tabpanel" aria-labelledby="posTitle">
+        <div class="sec-head">
+          <h2 class="sec-title" id="posTitle">위치 · 정렬</h2>
+          <span class="sec-note">드래그 · 1px 미세 조정</span>
+        </div>
+      </section>
+
+      <!-- ═════════ 3. 색상 · 강조 · 그림자 ═════════ -->
+      <section class="card tab-panel" id="stylePanel" role="tabpanel" aria-labelledby="styleTitle">
+        <div class="sec-head">
+          <h2 class="sec-title" id="styleTitle">색상 · 강조 · 그림자</h2>
+          <span class="sec-note">강조는 *별표* 단어에 적용</span>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>기본 글자색</span><span class="val" id="textColorHex">#FFFFFF</span></div>
+          <div class="swatches" id="textSwatches">
+            <button type="button" class="swatch" data-color="#FFFFFF"><span class="dot" style="--c:#FFFFFF"></span>화이트</button>
+            <button type="button" class="swatch" data-color="#FFF4DC"><span class="dot" style="--c:#FFF4DC"></span>크림</button>
+            <button type="button" class="swatch" data-color="#111214"><span class="dot" style="--c:#111214"></span>블랙</button>
+            <button type="button" class="swatch" data-color="#FFD43B"><span class="dot" style="--c:#FFD43B"></span>포인트 옐로</button>
+            <label class="swatch-pick">
+              <input type="color" id="textColorCustom" value="#FFFFFF" aria-label="기본 글자색 직접 선택" />
+              <span>직접</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field accent-field" style="margin-top:12px">
+          <div class="field-label"><span>강조 글자색 · 하이라이트</span><span class="val" id="accentColorHex">#FFFFFF</span></div>
+          <div class="swatches" id="accentSwatches">
+            <button type="button" class="swatch" data-color="#FFFFFF"><span class="dot" style="--c:#FFFFFF"></span>올화이트</button>
+            <button type="button" class="swatch" data-color="#FFD43B"><span class="dot" style="--c:#FFD43B"></span>포인트 옐로</button>
+            <button type="button" class="swatch" data-color="#FDD786"><span class="dot" style="--c:#FDD786"></span>크림</button>
+            <button type="button" class="swatch" data-color="#93C5FD"><span class="dot" style="--c:#93C5FD"></span>블루</button>
+            <button type="button" class="swatch" data-color="#FCA5A5"><span class="dot" style="--c:#FCA5A5"></span>코랄</button>
+          </div>
+
+          <div class="color-pick-row">
+            <label class="swatch-pick">
+              <input type="color" id="accentColorCustom" value="#FFFFFF" aria-label="강조 글자색 직접 선택" />
+              <span>직접</span>
+            </label>
+            <div class="hex-wrap">
+              <span class="hex-hash" aria-hidden="true">#</span>
+              <input class="inp hex-inp" id="accentHexInput" type="text" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FFD43B" aria-label="강조 글자색 HEX 코드 (샵 없이 6자리)" />
+            </div>
+            <button type="button" class="btn small fav-save-btn" id="accentFavSaveBtn">★ 즐겨찾기 저장</button>
+          </div>
+          <p class="hint warn" id="accentHexWarn" hidden>HEX는 # 없이 6자리(예: FFD43B)로 입력해 주세요.</p>
+
+          <div class="fav-box">
+            <div class="fav-head">
+              <span>★ 내 즐겨찾기 강조색</span>
+              <span class="fav-note">탭하면 적용 · 길게 누르거나 ×로 삭제</span>
+            </div>
+            <div class="fav-swatches" id="accentFavList"></div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:12px">
+          <span class="field-label"><span>강조 표현</span></span>
+          <div class="seg" id="segAccentStyle" role="group" aria-label="강조 표현">
+            <button type="button" data-accentstyle="color" class="on" aria-pressed="true">컬러만</button>
+            <button type="button" data-accentstyle="marker" aria-pressed="false">형광 하이라이트</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:12px">
+          <div class="field-label"><span>텍스트 소프트 그림자</span><span class="val" id="shadowState">ON</span></div>
+          <button type="button" class="switch-row" id="shadowSwitch" role="switch" aria-checked="true" style="margin-top:-6px">
+            <span class="sw" aria-hidden="true"></span>
+            <span>글자를 따라 퍼지는 소프트 그림자</span>
+          </button>
+          <div class="ctrl" data-num="shadow_strength" style="margin-top:2px">
+            <div class="field-label"><label>그림자 강도</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="그림자 강도"><span class="unit">%</span></span></div>
+            <input class="range" type="range" aria-label="그림자 강도 슬라이더" />
+            <div class="step-row"></div>
+          </div>
+          <p class="hint" id="shadowHint">순수 검정, 번짐 약 26px, 거리 0의 확산 그림자예요. 외곽선·진한 드롭섀도우는 쓰지 않아요.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="credit">
+    <p class="credit-line">사진과 설정은 기기 안에서만 처리돼요</p>
+    <p class="credit-line">© 2026 ryanive. All rights reserved. · 도움이 됐다면 <a href="https://www.instagram.com/ryanive/" target="_blank" rel="noopener noreferrer">@ryanive 팔로우!</a></p>
+  </footer>
+</div>
+
+<!-- 폰트 선택 시트 -->
+<div class="sheet-backdrop" id="pickerBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="sheet-head">
+      <h2 id="pickerTitle">폰트 선택</h2>
+      <button type="button" class="sheet-close" id="pickerClose">닫기</button>
+    </div>
+    <div class="sheet-search">
+      <label class="sr-only" for="pickerSearch">폰트 이름 검색</label>
+      <input class="sheet-input" id="pickerSearch" type="search" placeholder="폰트 이름으로 검색 (예: 명조, 손글씨, G마켓)" autocomplete="off" enterkeyhint="search" />
+    </div>
+    <div class="sheet-cats" id="pickerCats" role="tablist" aria-label="폰트 카테고리"></div>
+    <div class="sheet-list" id="pickerList" role="listbox" aria-label="폰트 목록"></div>
+    <div class="sheet-foot">
+      <button type="button" class="btn key" id="pickerUploadBtn">＋ 내 폰트 파일 추가 (.ttf .otf .woff .woff2)</button>
+      <p class="sheet-note">모든 기본 폰트는 상업적으로 이용할 수 있는 무료 웹폰트예요. 선택한 폰트만 그때그때 불러와요. 내 폰트는 3MB 이하 파일이면 다음 접속에도 유지돼요.</p>
+    </div>
+  </div>
+</div>
+<input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" class="sr-only" />
+
+<div class="video-host" id="videoHost" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  /* ───────────── 폰트 카탈로그 (상업적 이용 가능한 무료 웹폰트 30종) ─────────────
+     모든 URL은 눈누(noonnu.cc) · jsDelivr · Google Fonts에서 HTTP 200을 확인한 공개 주소입니다.
+     · faces: { w: 굵기(숫자 또는 '100 900' 가변 범위), url, fmt }
+     · google: Google Fonts CSS2 요청 파라미터 (선택 시에만 스타일시트를 동적으로 붙입니다)
+     · 선택한 폰트만 document.fonts.load()로 온디맨드 로드합니다 (기본 Pretendard만 초기 로드) */
+  var FONT_CATS = [
+    { id: 'gothic',  label: '고딕 · 모던' },
+    { id: 'serif',   label: '명조 · 에디토리얼' },
+    { id: 'display', label: '제목 · 임팩트' },
+    { id: 'hand',    label: '손글씨 · 감성' },
+    { id: 'user',    label: '내 폰트' }
+  ];
+
+  var PN = 'https://cdn.jsdelivr.net/gh/projectnoonnu/';
+  var FONTS = [
+    /* ── 고딕 · 모던 (9) ── */
+    { id:'pretendard', name:'프리텐다드 Pretendard', cat:'gothic', by:'길형진', license:'SIL OFL 1.1', variable:true,
+      faces:[{ w:'100 900', url:'https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030106@font-variable-694/variable-694/PretendardVariable.woff2', fmt:'woff2' }],
+      weights:[400,500,600,700,800,900] },
+    { id:'suit', name:'수트 SUIT', cat:'gothic', by:'sun-typeface', license:'SIL OFL 1.1', variable:true,
+      faces:[{ w:'100 900', url:'https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030106@font-variable-845/variable-845/SUIT-Variable.woff2', fmt:'woff2' }],
+      weights:[400,500,600,700,800,900] },
+    { id:'wanted', name:'Wanted Sans', cat:'gothic', by:'Wanted Lab', license:'SIL OFL 1.1', variable:true,
+      faces:[{ w:'100 900', url:'https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030107@font-variable-1269/variable-1269/WantedSansVariable.woff2', fmt:'woff2' }],
+      weights:[400,500,600,700,800,900] },
+    { id:'paperlogy', name:'페이퍼로지 PAPERLOGY', cat:'gothic', by:'페이퍼로지', license:'상업용 무료',
+      faces:[
+        { w:400, url: PN + '2408-3@1.0/Paperlogy-4Regular.woff2', fmt:'woff2' },
+        { w:500, url: PN + '2408-3@1.0/Paperlogy-5Medium.woff2', fmt:'woff2' },
+        { w:600, url: PN + '2408-3@1.0/Paperlogy-6SemiBold.woff2', fmt:'woff2' },
+        { w:700, url: PN + '2408-3@1.0/Paperlogy-7Bold.woff2', fmt:'woff2' },
+        { w:800, url: PN + '2408-3@1.0/Paperlogy-8ExtraBold.woff2', fmt:'woff2' },
+        { w:900, url: PN + '2408-3@1.0/Paperlogy-9Black.woff2', fmt:'woff2' }
+      ], weights:[400,500,600,700,800,900] },
+    { id:'score', name:'에스코어 드림 SCoreDream', cat:'gothic', by:'에스코어', license:'상업용 무료',
+      faces:[
+        { w:400, url: PN + 'noonfonts_six@1.2/S-CoreDream-4Regular.woff', fmt:'woff' },
+        { w:500, url: PN + 'noonfonts_six@1.2/S-CoreDream-5Medium.woff', fmt:'woff' },
+        { w:600, url: PN + 'noonfonts_six@1.2/S-CoreDream-6Bold.woff', fmt:'woff' },
+        { w:700, url: PN + 'noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff', fmt:'woff' },
+        { w:800, url: PN + 'noonfonts_six@1.2/S-CoreDream-8Heavy.woff', fmt:'woff' },
+        { w:900, url: PN + 'noonfonts_six@1.2/S-CoreDream-9Black.woff', fmt:'woff' }
+      ], weights:[400,500,600,700,800,900] },
+    { id:'gmarket', name:'G마켓 산스 Gmarket Sans', cat:'gothic', by:'G마켓', license:'상업용 무료',
+      faces:[
+        { w:300, url: PN + 'noonfonts_2001@1.1/GmarketSansLight.woff', fmt:'woff' },
+        { w:500, url: PN + 'noonfonts_2001@1.1/GmarketSansMedium.woff', fmt:'woff' },
+        { w:700, url: PN + 'noonfonts_2001@1.1/GmarketSansBold.woff', fmt:'woff' }
+      ], weights:[300,500,700] },
+    { id:'freesentation', name:'프리젠테이션 Freesentation', cat:'gothic', by:'Freesentation', license:'상업용 무료', variable:true,
+      faces:[{ w:'100 900', url:'https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030111@font-variable-1369/variable-1369/FreesentationVF.woff2', fmt:'woff2' }],
+      weights:[400,500,600,700,800,900] },
+    { id:'aggro', name:'어그로체 SB Aggro', cat:'gothic', by:'Sandbox Network', license:'상업용 무료',
+      faces:[
+        { w:300, url: PN + 'noonfonts_2108@1.1/SBAggroL.woff', fmt:'woff' },
+        { w:500, url: PN + 'noonfonts_2108@1.1/SBAggroM.woff', fmt:'woff' },
+        { w:700, url: PN + 'noonfonts_2108@1.1/SBAggroB.woff', fmt:'woff' }
+      ], weights:[300,500,700] },
+    { id:'noto_sans', name:'Noto Sans KR', cat:'gothic', by:'Google', license:'SIL OFL 1.1',
+      google:'Noto+Sans+KR:wght@100..900', cssFamily:'Noto Sans KR', weights:[400,500,600,700,800,900] },
+
+    /* ── 명조 · 에디토리얼 (7) ── */
+    { id:'maruburi', name:'마루 부리 MaruBuri', cat:'serif', by:'네이버', license:'SIL OFL 1.1',
+      faces:[
+        { w:300, url:'https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff2', fmt:'woff2' },
+        { w:400, url:'https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2', fmt:'woff2' },
+        { w:600, url:'https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2', fmt:'woff2' },
+        { w:700, url:'https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2', fmt:'woff2' }
+      ], weights:[300,400,600,700] },
+    { id:'ridi', name:'리디바탕 RIDIBatang', cat:'serif', by:'리디', license:'상업용 무료',
+      faces:[{ w:400, url: PN + 'noonfonts_twelve@1.0/RIDIBatang.woff', fmt:'woff' }], weights:[400] },
+    { id:'chosun', name:'조선일보명조', cat:'serif', by:'조선일보', license:'상업용 무료',
+      faces:[{ w:400, url: PN + 'noonfonts_one@1.0/Chosunilbo_myungjo.woff', fmt:'woff' }], weights:[400] },
+    { id:'noto_serif', name:'Noto Serif KR', cat:'serif', by:'Google', license:'SIL OFL 1.1',
+      google:'Noto+Serif+KR:wght@200..900', cssFamily:'Noto Serif KR', weights:[400,500,600,700,800,900] },
+    { id:'gowun', name:'고운바탕 Gowun Batang', cat:'serif', by:'양은지', license:'SIL OFL 1.1',
+      faces:[
+        { w:400, url: PN + 'noonfonts_2108@1.1/GowunBatang-Regular.woff', fmt:'woff' },
+        { w:700, url: PN + 'noonfonts_2108@1.1/GowunBatang-Bold.woff', fmt:'woff' }
+      ], weights:[400,700] },
+    { id:'hahmlet', name:'함렛 Hahmlet', cat:'serif', by:'네이버', license:'SIL OFL 1.1', variable:true,
+      faces:[{ w:'100 900', url:'https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030108@font-variable-757/variable-757/Hahmlet-Variable.woff2', fmt:'woff2' }],
+      weights:[400,500,600,700,800,900] },
+    { id:'jeju_myeongjo', name:'제주명조', cat:'serif', by:'제주특별자치도', license:'상업용 무료',
+      faces:[{ w:400, url:'https://cdn.jsdelivr.net/gh/Project-Noonnu/2611021659@webfont-50/webfont-50/JejuMyeongjo-Regular.woff2', fmt:'woff2' }], weights:[400] },
+
+    /* ── 제목 · 임팩트 (8) ── */
+    { id:'blackhan', name:'검은고딕 Black Han Sans', cat:'display', by:'Google', license:'SIL OFL 1.1',
+      google:'Black+Han+Sans', cssFamily:'Black Han Sans', weights:[400] },
+    { id:'dangam', name:'창원단감아삭체', cat:'display', by:'창원시', license:'상업용 무료',
+      faces:[{ w:700, url: PN + 'noonfonts_2108@1.1/CWDangamAsac-Bold.woff', fmt:'woff' }], weights:[700] },
+    { id:'nexon', name:'넥슨 Lv.2 고딕', cat:'display', by:'넥슨', license:'상업용 무료',
+      faces:[
+        { w:400, url: PN + 'noonfonts_20-04@2.1/NEXON%20Lv2%20Gothic.woff', fmt:'woff' },
+        { w:700, url: PN + 'noonfonts_20-04@2.1/NEXON%20Lv2%20Gothic%20Bold.woff', fmt:'woff' }
+      ], weights:[400,700] },
+    { id:'yanolja', name:'야놀자 야체', cat:'display', by:'야놀자', license:'상업용 무료',
+      faces:[{ w:400, url: PN + 'noonfonts_two@1.0/YanoljaYacheR.woff', fmt:'woff' }], weights:[400] },
+    { id:'cafe24', name:'카페24 써라운드', cat:'display', by:'카페24', license:'상업용 무료',
+      faces:[{ w:400, url: PN + 'noonfonts_2105_2@1.0/Cafe24Ssurround.woff', fmt:'woff' }], weights:[400] },
+    { id:'dunggeunmo', name:'둥근모꼴+ Fixedsys', cat:'display', by:'둥근모꼴', license:'상업용 무료',
+      faces:[{ w:400, url: PN + 'noonfonts_six@1.2/DungGeunMo.woff', fmt:'woff' }], weights:[400] },
+    { id:'jua', name:'주아체 (배민 주아)', cat:'display', by:'우아한형제들', license:'상업용 무료',
+      faces:[{ w:400, url: PN + 'noonfonts_one@1.0/BMJUA.woff', fmt:'woff' }], weights:[400] },
+    { id:'dohyeon', name:'도현체 (배민 도현)', cat:'display', by:'우아한형제들', license:'상업용 무료',
+      faces:[{ w:400, url: PN + 'noonfonts_one@1.0/BMDOHYEON.woff', fmt:'woff' }], weights:[400] },
+
+    /* ── 손글씨 · 감성 (6) ── */
+    { id:'nanum_pen', name:'나눔손글씨 펜', cat:'hand', by:'네이버', license:'SIL OFL 1.1',
+      google:'Nanum+Pen+Script', cssFamily:'Nanum Pen Script', weights:[400] },
+    { id:'nanum_brush', name:'나눔손글씨 붓', cat:'hand', by:'네이버', license:'SIL OFL 1.1',
+      google:'Nanum+Brush+Script', cssFamily:'Nanum Brush Script', weights:[400] },
+    { id:'gaegu', name:'개구 Gaegu', cat:'hand', by:'Google', license:'SIL OFL 1.1',
+      google:'Gaegu:wght@300;400;700', cssFamily:'Gaegu', weights:[300,400,700] },
+    { id:'ryuttung', name:'온글잎 류뚱체', cat:'hand', by:'온글잎', license:'상업용 무료',
+      faces:[{ w:400, url: PN + '2405-2@1.0/Ownglyph_ryuttung-Rg.woff2', fmt:'woff2' }], weights:[400] },
+    { id:'uiyeun', name:'온글잎 의연체', cat:'hand', by:'온글잎', license:'상업용 무료',
+      faces:[{ w:400, url: PN + 'noonfonts_2105@1.1/Uiyeun.woff', fmt:'woff' }], weights:[400] },
+    { id:'parkdahyun', name:'온글잎 박다현체', cat:'hand', by:'온글잎', license:'상업용 무료',
+      faces:[{ w:400, url: PN + '2411-3@1.0/Ownglyph_ParkDaHyun.woff2', fmt:'woff2' }], weights:[400] }
+  ];
+
+  var WEIGHT_NAMES = { 100:'Thin', 200:'ExtraLight', 300:'Light', 400:'Regular', 500:'Medium', 600:'SemiBold', 700:'Bold', 800:'ExtraBold', 900:'Black' };
+
+(function(){
+  'use strict';
+
+  var W = 1080, H = 1920;
+  var SAFE = { x: 80, y: 240, w: 920, h: 1440 };
+  var X_MIN = 0, X_MAX = 1080, Y_MIN = 240, Y_MAX = 1860;
+  var ALIGN_X = { left: 80, center: 540, right: 1000 };
+  var DEFAULT_ALIGN = 'left';
+  var DEFAULT_Y = 1580;
+  var SAMPLE_TEXT = '가나다라마바사 아자차카타파하 ABC abc 123';
+  var PFX = 'tm.';
+  var PFX_FONT = 'tm.userfont.';
+  var PFX_FAVS = 'tm.accent_favs';
+  var FAV_LIMIT = 12;
+  var USER_FONT_LIMIT = 3 * 1024 * 1024; // 3MB
+
+  // 하단 스크림: Y1000→1680 Hermite ease-out 0→90%, Y1680→1920 smoothstep 90→95%, Y<=1000은 0%
+  var SCRIM_SPEC = { y0: 1000, yk: 1680, y1: 1920, akPct: 90, a1Pct: 95, easeM0: 0.6, maxPct: 100, defaultPct: 90 };
+  // 적응형 밴드: 밝은 사진에서 스크림 위에 한 겹 더 (스크림이 켜져 있을 때만)
+  var ADAPTIVE_BAND = { target: 42, cap: 0.82, zone: [80, 1250, 1000, 1500], rect: [0, 1150, 1080, 1620], blur: 80, zeroAbove: 960, fullFrom: 1120 };
+  var SOFT_SHADOW = { color: '#000000', blur: 26, offsetX: 0, offsetY: 0 };
+
+  var STYLE_KEYS = ['main_family','main_weight','main_size','main_lh','main_track','sub_family','sub_weight','sub_size','sub_lh','sub_track','text_color','accent_color','accent_style','sub_style','text_shadow','shadow_strength','scrim_strength','text_align','pos_x','pos_y'];
+
+  var PRESETS = {
+    deep: {
+      label: '딥스크림 하단형',
+      hint: '딥스크림 하단형: 검증된 3:4 피드 안전영역 배치에 하단 딥스크림 90%를 깔아 어떤 사진에서도 글자가 또렷해요.',
+      main_family: 'pretendard', main_weight: '800', main_size: '76', main_lh: '1.16', main_track: '0',
+      sub_family: 'pretendard', sub_weight: '600', sub_size: '34', sub_lh: '1.30', sub_track: '0',
+      text_color: '#FFFFFF', accent_color: '#FFFFFF', accent_style: 'color', sub_style: 'plain',
+      text_shadow: '1', shadow_strength: '62', scrim_strength: '90',
+      text_align: 'left', pos_x: '80', pos_y: '1580'
+    },
+    editorial: {
+      label: '클린 에디토리얼형',
+      hint: '클린 에디토리얼형: 스크림 없이 상단 여백에 마루 부리 명조를 배치한 잡지 표지 스타일이에요. 사진의 숨을 살려요.',
+      main_family: 'maruburi', main_weight: '600', main_size: '66', main_lh: '1.30', main_track: '0',
+      sub_family: 'maruburi', sub_weight: '400', sub_size: '26', sub_lh: '1.40', sub_track: '1',
+      text_color: '#FFFDF7', accent_color: '#F2DCA8', accent_style: 'color', sub_style: 'plain',
+      text_shadow: '1', shadow_strength: '32', scrim_strength: '0',
+      text_align: 'left', pos_x: '84', pos_y: '640'
+    },
+    point: {
+      label: '포인트 강조형',
+      hint: '포인트 강조형: 핵심 키워드는 형광펜처럼 강조하고 서브 라벨은 포인트 컬러 알약으로 빼서 한눈에 꽂혀요.',
+      main_family: 'pretendard', main_weight: '900', main_size: '78', main_lh: '1.14', main_track: '-1',
+      sub_family: 'pretendard', sub_weight: '800', sub_size: '32', sub_lh: '1.30', sub_track: '0',
+      text_color: '#FFFFFF', accent_color: '#FFD43B', accent_style: 'marker', sub_style: 'pill',
+      text_shadow: '1', shadow_strength: '72', scrim_strength: '80',
+      text_align: 'left', pos_x: '80', pos_y: '1600'
+    }
+  };
+
+  var DEFAULTS = {
+    hook_line1: '이번 주 꼭 저장할',
+    hook_line2: '*포인트* 정리',
+    sub_enabled: '0',
+    sub_layout: 'below',
+    sub_color: '',
+    sub_region: '서울',
+    sub_place: '카페',
+    is_overseas: '0',
+    overseas_city_accent: '1',
+    dom_region: '서울',
+    dom_place: '카페',
+    ovs_city: 'OSAKA',
+    ovs_place: '카페',
+    style_preset: 'deep',
+    guide_on: '1',
+    pos_locked: '0',
+    photo_zoom: '100',
+    photo_x: '0',
+    photo_y: '0'
+  };
+  STYLE_KEYS.forEach(function(k){ DEFAULTS[k] = PRESETS.deep[k]; });
+
+  var NUM = {
+    main_size:  { min:30,  max:160,  step:1,    dec:0, def:76,   steps:[-10,-1,1,10],      style:true, font:true },
+    main_track: { min:-6,  max:20,   step:0.5,  dec:1, def:0,    steps:[-1,-0.5,0.5,1],    style:true },
+    main_lh:    { min:1.0, max:1.8,  step:0.01, dec:2, def:1.16, steps:[-0.1,-0.05,0.05,0.1], style:true },
+    sub_size:   { min:16,  max:90,   step:1,    dec:0, def:34,   steps:[-10,-1,1,10],      style:true, font:true },
+    sub_track:  { min:-6,  max:20,   step:0.5,  dec:1, def:0,    steps:[-1,-0.5,0.5,1],    style:true },
+    sub_lh:     { min:1.0, max:1.8,  step:0.01, dec:2, def:1.30, steps:[-0.1,-0.05,0.05,0.1], style:true },
+    shadow_strength: { min:0, max:100, step:1, dec:0, def:62, steps:[-10,-1,1,10], style:true },
+    scrim_strength:  { min:0, max:100, step:1, dec:0, def:90, steps:[-10,-1,1,10], style:true },
+    pos_x:      { min:X_MIN, max:X_MAX, step:1, dec:0, def:80, steps:[-10,-1,1,10] },
+    pos_y:      { min:Y_MIN, max:Y_MAX, step:1, dec:0, def:1580, steps:[-10,-1,1,10] }
+  };
+
+  /* ───────────── helpers ───────────── */
+
+  function $(id){ return document.getElementById(id); }
+  function getRaw(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function put(k, v){ try { localStorage.setItem(k, String(v)); } catch(e){} }
+  function removeKey(k){ try { localStorage.removeItem(k); } catch(e){} }
+  function truthy(v){ v = String(v == null ? '' : v).trim().toLowerCase(); return v === '1' || v === 'true' || v === 'yes' || v === 'on'; }
+  function alignKey(v){ return (v === 'center' || v === 'right') ? v : 'left'; }
+  function alignDefaultX(v){ return ALIGN_X[alignKey(v)]; }
+  function clampNum(v, min, max, def){ var n = parseFloat(v); if(!isFinite(n)) n = def; return Math.min(max, Math.max(min, n)); }
+  function numVal(v, def, min, max){ return Math.round(clampNum(v, min, max, def)); }
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function delay(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+  function normHex(v, def){
+    v = String(v == null ? '' : v).trim();
+    if(/^#[0-9a-fA-F]{6}$/.test(v)) return v.toUpperCase();
+    if(/^#[0-9a-fA-F]{3}$/.test(v)) return ('#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]).toUpperCase();
+    return def;
+  }
+  function randInt(min, max){ return min + Math.floor(Math.random() * (max - min + 1)); }
+
+  function luminance(hex){
+    var h = normHex(hex, '#FFFFFF');
+    var r = parseInt(h.substr(1,2),16) / 255;
+    var g = parseInt(h.substr(3,2),16) / 255;
+    var b = parseInt(h.substr(5,2),16) / 255;
+    function f(c){ return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function contrastText(hex){ return luminance(hex) > 0.45 ? '#111214' : '#FFFFFF'; }
+  function fmtMB(bytes){ return (bytes / 1048576).toFixed(bytes >= 10485760 ? 0 : 1) + 'MB'; }
+  function isIOS(){ return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+
+  /* ───────────── runtime state ───────────── */
+
+  var state;
+  var photoImg = null, photoName = '', photoSig = 0, photoIsVideoFrame = false;
+  var adaptiveCacheKey = '', adaptiveCacheExtra = 0;
+  var pendingFontLoads = 0;
+  var exporting = false;
+  var genCat = 'date';
+  var lastSuggestions = [];
+  var rafId = 0;
+  var dragState = null;
+  var toastTimer = 0;
+  var fontTextTimer = 0;
+  var noiseCanvas = null;
+  var sceneCanvas = null, sceneCtx = null, textCanvas = null, textCtx = null;
+  var shadowCanvas = null, shadowCtx = null, analysisCanvas = null, analysisCtx = null;
+  var scrimCacheCanvas = null, scrimCacheData = null, scrimCacheKey = '', canFilterBlur = null;
+  var fontLoaded = {}; // fontId -> { all:true } | { 400:true, ... }
+  var userFonts = [];
+  var videoEl = null, videoUrl = '', videoReady = false, videoToken = 0;
+  var videoCandidates = [], activeFrameTime = null;
+  var videoSeekQueue = Promise.resolve();
+  var videoAnalysisCanvas = null, videoThumbCanvas = null, videoFullCanvas = null;
+  var scrubTimer = 0, scrubTime = 0;
+  var pickerRole = 'main', pickerCat = 'all', pickerQuery = '';
+  var accentFavs = [];
+  var firstRunFlag = false;
+  var favLongPressTimer = 0, favLongPressFired = false;
+
+  /* ───────────── fonts ───────────── */
+
+  function findFont(id){
+    for(var i = 0; i < FONTS.length; i++){ if(FONTS[i].id === id) return FONTS[i]; }
+    for(var j = 0; j < userFonts.length; j++){ if(userFonts[j].id === id) return userFonts[j]; }
+    return null;
+  }
+  function fontNameOf(id){ var f = findFont(id); return f ? f.name : ''; }
+  function catLabelOf(f){
+    if(!f) return '';
+    if(f.user) return '내 폰트';
+    for(var i = 0; i < FONT_CATS.length; i++){ if(FONT_CATS[i].id === f.cat) return FONT_CATS[i].label; }
+    return '';
+  }
+  function cssFamilyOf(f){
+    if(!f) return 'TM_pretendard';
+    if(f.google) return f.cssFamily;
+    if(f.user) return f.cssFamily;
+    return 'TM_' + f.id;
+  }
+  function fontStack(fontId){
+    var f = findFont(fontId) || findFont('pretendard');
+    return '"' + cssFamilyOf(f) + '", "TM_pretendard", "Pretendard", sans-serif';
+  }
+  function nearestWeight(f, w){
+    if(!f || !f.weights || !f.weights.length) return 400;
+    var ws = f.weights.slice().sort(function(a,b){ return a - b; });
+    var best = ws[0], bd = Math.abs(ws[0] - w);
+    for(var i = 1; i < ws.length; i++){
+      var d = Math.abs(ws[i] - w);
+      if(d < bd || (d === bd && ws[i] > best)){ bd = d; best = ws[i]; }
+    }
+    return best;
+  }
+  function isLoadedWeight(f, w){
+    if(!f) return false;
+    if(f.user) return !!f.loaded;
+    var rec = fontLoaded[f.id];
+    if(!rec) return false;
+    if(rec.all) return true;
+    return !!rec[w];
+  }
+  function markLoaded(f, w){
+    fontLoaded[f.id] = fontLoaded[f.id] || {};
+    if(f.variable) fontLoaded[f.id].all = true;
+    else fontLoaded[f.id][String(w)] = true;
+  }
+  function needsFontLoad(fontId, weight){
+    var f = findFont(fontId);
+    if(!f) return false;
+    if(f.user) return !f.loaded;
+    if(f.google) return !f._cssLoaded;
+    return !isLoadedWeight(f, weight);
+  }
+
+  function injectLocalFontFaces(){
+    var css = [];
+    FONTS.forEach(function(f){
+      if(f.google || !f.faces) return;
+      var fam = 'TM_' + f.id;
+      f.faces.forEach(function(face){
+        css.push('@font-face{font-family:"' + fam + '";src:url("' + face.url + '") format("' + (face.fmt || 'woff2') + '");font-weight:' + face.w + ';font-style:normal;font-display:swap}');
+      });
+    });
+    var st = document.createElement('style');
+    st.id = 'tm-fontfaces';
+    st.textContent = css.join('\n');
+    document.head.appendChild(st);
+  }
+
+  function googleCssUrl(f){
+    return 'https://fonts.googleapis.com/css2?family=' + String(f.google).replace(/;/g, '%3B') + '&display=swap';
+  }
+  function loadGoogleCss(f){
+    if(f._cssLoaded) return Promise.resolve(true);
+    if(f._cssPromise) return f._cssPromise;
+    f._cssPromise = new Promise(function(resolve){
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = googleCssUrl(f);
+      link.onload = function(){ f._cssLoaded = true; resolve(true); };
+      link.onerror = function(){ f._cssPromise = null; try{ link.remove(); }catch(e){} resolve(false); };
+      document.head.appendChild(link);
+    });
+    return f._cssPromise;
+  }
+
+  function ensureUserFontLoaded(uf){
+    if(!uf) return Promise.resolve(false);
+    if(uf.loaded) return Promise.resolve(true);
+    return new Promise(function(resolve){
+      try{
+        var bin = atob(uf.b64 || '');
+        var len = bin.length;
+        var bytes = new Uint8Array(len);
+        for(var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+        var face = new FontFace(uf.cssFamily, bytes.buffer);
+        face.load().then(function(){
+          document.fonts.add(face);
+          uf.loaded = true;
+          resolve(true);
+        }).catch(function(){ resolve(false); });
+      }catch(e){ resolve(false); }
+    });
+  }
+
+  function ensureFont(fontId, weight, text){
+    var f = findFont(fontId);
+    if(!f) return Promise.resolve(false);
+    var sample = String(text || '').trim() || SAMPLE_TEXT;
+    if(f.user) return ensureUserFontLoaded(f);
+    var fam = cssFamilyOf(f);
+    var spec = weight + ' 64px "' + fam + '"';
+    function readyThen(val){
+      try{
+        if(document.fonts && document.fonts.ready) return document.fonts.ready.then(function(){ return val; });
+      }catch(e){}
+      return Promise.resolve(val);
+    }
+    if(f.google){
+      return loadGoogleCss(f).then(function(ok){
+        if(!ok) return false;
+        return document.fonts.load(spec, sample).then(function(list){
+          if(!(list && list.length)) return false;
+          return readyThen(true);
+        }).catch(function(){ return false; });
+      });
+    }
+    if(isLoadedWeight(f, weight)) return Promise.resolve(true);
+    return document.fonts.load(spec, sample).then(function(faces){
+      if(faces && faces.length){ markLoaded(f, weight); return readyThen(true); }
+      return false;
+    }).catch(function(){ return false; });
+  }
+
+  function mainTextForFont(){
+    var a = String(state.hook_line1 || '').replace(/\*/g, '');
+    var b = String(state.hook_line2 || '').replace(/\*/g, '');
+    return (a + ' ' + b).trim() || SAMPLE_TEXT;
+  }
+  function subTextForFont(){
+    var rg = String(state.sub_region || '').trim(), pl = String(state.sub_place || '').trim();
+    return (rg + ' ' + pl).trim() || SAMPLE_TEXT;
+  }
+  function ensureFontsForCurrent(){
+    var jobs = [
+      ensureFont(state.main_family, numVal(state.main_weight, 800, 100, 900), mainTextForFont())
+    ];
+    if(truthy(state.sub_enabled)){
+      jobs.push(ensureFont(state.sub_family, numVal(state.sub_weight, 600, 100, 900), subTextForFont()));
+    }
+    return Promise.all(jobs);
+  }
+
+  function showVeil(msg){ $('fontLoadingText').textContent = msg || '글꼴 불러오는 중…'; $('fontLoading').hidden = false; }
+  function hideVeil(){ $('fontLoading').hidden = true; }
+
+  function loadFontWithVeil(fontId, weight, text, show){
+    pendingFontLoads++;
+    if(show) showVeil((fontNameOf(fontId) || '글꼴') + ' 불러오는 중…');
+    var p;
+    try{ p = ensureFont(fontId, weight, text); }
+    catch(e){ p = Promise.resolve(false); }
+    return p.then(function(ok){
+      pendingFontLoads = Math.max(0, pendingFontLoads - 1);
+      if(pendingFontLoads === 0) hideVeil();
+      if(!ok) toast('글꼴을 불러오지 못했어요 — 기본 글꼴로 표시돼요');
+      scheduleRender();
+      return ok;
+    }, function(){
+      pendingFontLoads = Math.max(0, pendingFontLoads - 1);
+      if(pendingFontLoads === 0) hideVeil();
+      toast('글꼴을 불러오지 못했어요 — 기본 글꼴로 표시돼요');
+      return false;
+    });
+  }
+
+  function preloadTextFonts(){
+    if(fontTextTimer) clearTimeout(fontTextTimer);
+    fontTextTimer = setTimeout(function(){
+      fontTextTimer = 0;
+      ensureFontsForCurrent().then(function(){ scheduleRender(); });
+    }, 180);
+  }
+
+  function loadStoredUserFonts(){
+    userFonts = [];
+    try{
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(!k || k.indexOf(PFX_FONT) !== 0) continue;
+        try{
+          var o = JSON.parse(localStorage.getItem(k));
+          if(!o || !o.name || !o.b64) continue;
+          var id = k.slice(PFX_FONT.length);
+          userFonts.push({ id:id, user:true, name:o.name, cat:'user', size:o.size || 0, mime:o.mime || '', b64:o.b64, weights:[400,500,600,700,800,900], cssFamily:'TM_user_' + id, loaded:false });
+        }catch(e){}
+      }
+    }catch(e){}
+  }
+  function abToB64(buf){
+    var bytes = new Uint8Array(buf);
+    var chunk = 0x8000, parts = [];
+    for(var i = 0; i < bytes.length; i += chunk){
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunk)));
+    }
+    return btoa(parts.join(''));
+  }
+
+  /* ───────────── state load/save ───────────── */
+
+  var LAYOUT_MARK_KEYS = ['pos_x','pos_y','main_size','hook_line1','style_preset','pos_locked'];
+
+  function hasSavedLayout(){
+    for(var i = 0; i < LAYOUT_MARK_KEYS.length; i++){
+      if(getRaw(PFX + LAYOUT_MARK_KEYS[i]) !== null) return true;
+    }
+    return false;
+  }
+
+  function persistState(s){
+    Object.keys(s).forEach(function(k){ put(PFX + k, s[k]); });
+  }
+
+  // 랜덤 배치: @ryanive 시그니처(하단 고정 좌측 76px)를 피해 상단/중앙/하단 여백 구간 ·
+  // 크기 64~88px · 좌/중 정렬 안에서 새 위치를 뽑는다.
+  function rollLayout(base){
+    var zones = (base === 'editorial') ? ['top'] : ['bottom','middle','top','bottom'];
+    var zone = zones[randInt(0, zones.length - 1)];
+    var y = zone === 'top' ? randInt(600, 760) : (zone === 'middle' ? randInt(1020, 1240) : randInt(1480, 1660));
+    var size = randInt(64, 88);
+    if(size >= 74 && size <= 78) size = (size <= 76) ? randInt(64, 72) : randInt(80, 88);
+    var align = Math.random() < 0.5 ? 'left' : 'center';
+    var x;
+    if(align === 'center'){
+      x = ALIGN_X.center;
+    } else {
+      x = randInt(70, 132);
+      while(x === 76 || x === 80 || x === 84) x++;
+    }
+    return { pos_x: String(x), pos_y: String(y), main_size: String(size), text_align: align };
+  }
+
+  function makeRandomStart(){
+    var bases = ['deep','editorial','point'];
+    var base = bases[randInt(0, bases.length - 1)];
+    var p = PRESETS[base];
+    var out = {};
+    Object.keys(DEFAULTS).forEach(function(k){ out[k] = DEFAULTS[k]; });
+    STYLE_KEYS.forEach(function(k){ out[k] = p[k]; });
+    var L = rollLayout(base);
+    out.pos_x = L.pos_x; out.pos_y = L.pos_y; out.main_size = L.main_size; out.text_align = L.text_align;
+    out.style_preset = 'random';
+    return out;
+  }
+
+  function loadState(){
+    var firstRun = !hasSavedLayout();
+    firstRunFlag = firstRun;
+    var s = {};
+    if(firstRun){
+      s = makeRandomStart();
+    } else {
+      Object.keys(DEFAULTS).forEach(function(k){
+        var v = getRaw(PFX + k);
+        s[k] = (v === null) ? DEFAULTS[k] : v;
+      });
+    }
+    s.is_overseas = truthy(s.is_overseas) ? '1' : '0';
+    s.overseas_city_accent = truthy(s.overseas_city_accent) ? '1' : '0';
+    s.pos_locked = truthy(s.pos_locked) ? '1' : '0';
+    s.guide_on = truthy(s.guide_on) ? '1' : '0';
+    s.text_shadow = truthy(s.text_shadow) ? '1' : '0';
+    s.sub_enabled = truthy(s.sub_enabled) ? '1' : '0';
+    s.sub_layout = (s.sub_layout === 'above') ? 'above' : 'below';
+    s.sub_color = normHex(s.sub_color, '');
+    if(!findFont(s.main_family)) s.main_family = 'pretendard';
+    if(!findFont(s.sub_family)) s.sub_family = 'pretendard';
+    s.main_weight = String(nearestWeight(findFont(s.main_family), numVal(s.main_weight, 800, 100, 900)));
+    s.sub_weight = String(nearestWeight(findFont(s.sub_family), numVal(s.sub_weight, 600, 100, 900)));
+    s.main_size = String(numVal(s.main_size, 76, 30, 160));
+    s.sub_size = String(numVal(s.sub_size, 34, 16, 90));
+    s.main_track = String(clampNum(s.main_track, -6, 20, 0));
+    s.sub_track = String(clampNum(s.sub_track, -6, 20, 0));
+    s.main_lh = String(clampNum(s.main_lh, 1.0, 1.8, 1.16));
+    s.sub_lh = String(clampNum(s.sub_lh, 1.0, 1.8, 1.30));
+    s.shadow_strength = String(numVal(s.shadow_strength, 62, 0, 100));
+    s.scrim_strength = String(numVal(s.scrim_strength, SCRIM_SPEC.defaultPct, 0, SCRIM_SPEC.maxPct));
+    s.text_color = normHex(s.text_color, DEFAULTS.text_color);
+    s.accent_color = normHex(s.accent_color, DEFAULTS.accent_color);
+    if(s.accent_style !== 'marker') s.accent_style = 'color';
+    if(s.sub_style !== 'pill') s.sub_style = 'plain';
+    if(s.style_preset !== 'custom' && s.style_preset !== 'random' && !PRESETS[s.style_preset]) s.style_preset = 'custom';
+    s.text_align = alignKey(s.text_align);
+    s.pos_x = String(numVal(s.pos_x, alignDefaultX(s.text_align), X_MIN, X_MAX));
+    s.pos_y = String(numVal(s.pos_y, DEFAULT_Y, Y_MIN, Y_MAX));
+    s.photo_zoom = String(numVal(s.photo_zoom, 100, 100, 300));
+    s.photo_x = String(numVal(s.photo_x, 0, -100, 100));
+    s.photo_y = String(numVal(s.photo_y, 0, -100, 100));
+    if(s.is_overseas === '1'){ s.ovs_city = s.sub_region; s.ovs_place = s.sub_place; }
+    else { s.dom_region = s.sub_region; s.dom_place = s.sub_place; }
+    if(firstRun){
+      // 첫 방문에서 뽑은 값을 저장해 두어, 새로고침·재방문 시에는 저장된 값을 그대로 유지
+      persistState(s);
+    }
+    return s;
+  }
+
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  }
+
+  /* ───────────── canvas: background & photo ───────────── */
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function getNoiseCanvas(){
+    if(noiseCanvas) return noiseCanvas;
+    var c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    var x = c.getContext('2d');
+    var id = x.createImageData(128, 128);
+    var d = id.data;
+    var rnd = mulberry32(77);
+    for(var i = 0; i < d.length; i += 4){
+      var v = Math.floor(rnd() * 255);
+      d[i] = v; d[i+1] = v; d[i+2] = v; d[i+3] = Math.floor(rnd() * 26);
+    }
+    x.putImageData(id, 0, 0);
+    noiseCanvas = c;
+    return noiseCanvas;
+  }
+
+  function drawSampleBackground(ctx){
+    ctx.save();
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#1E1612');
+    g.addColorStop(.42, '#17110F');
+    g.addColorStop(.72, '#100D0D');
+    g.addColorStop(1, '#07070A');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    var pools = [
+      [0.80, 0.20, 0.52, '255,190,110', 0.50],
+      [0.16, 0.32, 0.42, '226,120,80', 0.40],
+      [0.58, 0.50, 0.34, '255,232,190', 0.24],
+      [0.20, 0.74, 0.44, '70,118,180', 0.22],
+      [0.88, 0.64, 0.40, '255,166,104', 0.34],
+      [0.44, 0.12, 0.30, '255,214,150', 0.20]
+    ];
+    ctx.globalCompositeOperation = 'lighter';
+    pools.forEach(function(p){
+      var cx = p[0] * W, cy = p[1] * H, r = p[2] * W;
+      var rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      rg.addColorStop(0, 'rgba(' + p[3] + ',' + p[4] + ')');
+      rg.addColorStop(.55, 'rgba(' + p[3] + ',' + (p[4] * 0.35) + ')');
+      rg.addColorStop(1, 'rgba(' + p[3] + ',0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    });
+
+    var rnd = mulberry32(20261220);
+    for(var i = 0; i < 30; i++){
+      var bx = rnd() * W, by = (0.06 + rnd() * 0.56) * H, br = 8 + rnd() * 44;
+      var tone = rnd() < 0.6 ? '255,205,140' : (rnd() < 0.5 ? '255,238,210' : '255,150,96');
+      var ba = 0.05 + rnd() * 0.20;
+      var bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+      bg.addColorStop(0, 'rgba(' + tone + ',' + ba + ')');
+      bg.addColorStop(.62, 'rgba(' + tone + ',' + (ba * 0.62) + ')');
+      bg.addColorStop(1, 'rgba(' + tone + ',0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    var vg = ctx.createRadialGradient(W * 0.5, H * 0.42, W * 0.25, W * 0.5, H * 0.5, H * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.42)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+
+    var pat = ctx.createPattern(getNoiseCanvas(), 'repeat');
+    if(pat){
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+  }
+
+  function drawPhoto(ctx){
+    if(!(photoImg && photoImg.complete && photoImg.naturalWidth > 0)) return false;
+    var iw = photoImg.naturalWidth, ih = photoImg.naturalHeight;
+    var zoom = clampNum(state.photo_zoom, 100, 300, 100) / 100;
+    var px = clampNum(state.photo_x, -100, 100, 0) / 100;
+    var py = clampNum(state.photo_y, -100, 100, 0) / 100;
+    var scale = Math.max(W / iw, H / ih) * zoom;
+    var dw = iw * scale, dh = ih * scale;
+    var ox = (W - dw) / 2 + px * (W * 0.5);
+    var oy = (H - dh) / 2 + py * (H * 0.5);
+    ctx.drawImage(photoImg, ox, oy, dw, dh);
+    return true;
+  }
+
+  /* ───────────── canvas: scrim & adaptive band ───────────── */
+
+  function hermiteEase(p, m0){ return (m0 - 2) * p * p * p + (3 - 2 * m0) * p * p + m0 * p; }
+  function smoothstep01(p){ p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p); }
+
+  function scrimAlphaAt(y, pct){
+    var S = SCRIM_SPEC;
+    if(y <= S.y0) return 0;
+    var unit;
+    if(y <= S.yk){
+      var p = (y - S.y0) / (S.yk - S.y0);
+      unit = (S.akPct / 100) * hermiteEase(p, S.easeM0);
+    } else {
+      var q = (y - S.yk) / (S.y1 - S.yk);
+      unit = (S.akPct / 100) + ((S.a1Pct - S.akPct) / 100) * smoothstep01(q);
+    }
+    return Math.min(1, unit * (pct / S.akPct));
+  }
+
+  function getScrimCanvas(pct){
+    var key = String(Math.round(pct * 1000));
+    if(scrimCacheCanvas && scrimCacheKey === key) return scrimCacheCanvas;
+    if(!scrimCacheCanvas){
+      scrimCacheCanvas = document.createElement('canvas');
+      scrimCacheCanvas.width = W; scrimCacheCanvas.height = H;
+    }
+    var sctx = scrimCacheCanvas.getContext('2d');
+    if(!scrimCacheData) scrimCacheData = sctx.createImageData(W, H);
+    var d = scrimCacheData.data;
+    var startRow = Math.floor(SCRIM_SPEC.y0) + 1;
+    for(var y = startRow; y < H; y++){
+      var a8 = Math.round(scrimAlphaAt(y, pct) * 255);
+      var idx = y * W * 4 + 3;
+      for(var x = 0; x < W; x++){ d[idx] = a8; idx += 4; }
+    }
+    // 위쪽(y<=1000)은 항상 0으로 유지
+    for(var i = 0; i < startRow * W * 4; i += 4){ d[i + 3] = 0; }
+    sctx.putImageData(scrimCacheData, 0, 0);
+    scrimCacheKey = key;
+    return scrimCacheCanvas;
+  }
+
+  function drawScrim(ctx){
+    var pct = clampNum(state.scrim_strength, 0, SCRIM_SPEC.maxPct, SCRIM_SPEC.defaultPct);
+    if(pct <= 0.05) return;
+    var sc = getScrimCanvas(pct);
+    ctx.save();
+    ctx.drawImage(sc, 0, 0, W, H);
+    ctx.restore();
+  }
+
+  function erfApprox(x){
+    var sign = x < 0 ? -1 : 1;
+    x = Math.abs(x);
+    var t = 1 / (1 + 0.3275911 * x);
+    var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+  function normCdf(z){ return 0.5 * (1 + erfApprox(z / Math.SQRT2)); }
+
+  function p80LumaFromScene(){
+    var aw = analysisCanvas.width, ah = analysisCanvas.height;
+    analysisCtx.setTransform(1, 0, 0, 1, 0, 0);
+    analysisCtx.globalCompositeOperation = 'source-over';
+    analysisCtx.globalAlpha = 1;
+    analysisCtx.clearRect(0, 0, aw, ah);
+    analysisCtx.imageSmoothingEnabled = true;
+    analysisCtx.imageSmoothingQuality = 'high';
+    analysisCtx.drawImage(sceneCanvas, 0, 0, aw, ah);
+    var z = ADAPTIVE_BAND.zone;
+    var x0 = Math.round(z[0] * aw / W), y0 = Math.round(z[1] * ah / H);
+    var zw = Math.round((z[2] - z[0]) * aw / W), zh = Math.round((z[3] - z[1]) * ah / H);
+    var data = analysisCtx.getImageData(x0, y0, zw, zh).data;
+    var hist = new Uint32Array(256);
+    var n = 0;
+    for(var i = 0; i < data.length; i += 4){
+      var L = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+      if(L < 0) L = 0; else if(L > 255) L = 255;
+      hist[L]++;
+      n++;
+    }
+    if(!n) return 0;
+    var rank = 0.8 * (n - 1);
+    var lo = Math.floor(rank), frac = rank - lo;
+    function valueAt(k){
+      var cum = 0;
+      for(var v = 0; v < 256; v++){ cum += hist[v]; if(cum > k) return v; }
+      return 255;
+    }
+    var a = valueAt(lo), b = valueAt(Math.min(n - 1, lo + 1));
+    return a + frac * (b - a);
+  }
+
+  function adaptiveBandExtra(){
+    var key = photoSig + '|' + state.photo_zoom + '|' + state.photo_x + '|' + state.photo_y + '|' + state.scrim_strength;
+    if(key === adaptiveCacheKey) return adaptiveCacheExtra;
+    var p80 = p80LumaFromScene();
+    var extra = (p80 > ADAPTIVE_BAND.target) ? Math.min(ADAPTIVE_BAND.cap, 1 - ADAPTIVE_BAND.target / p80) : 0;
+    adaptiveCacheKey = key;
+    adaptiveCacheExtra = extra;
+    return extra;
+  }
+
+  function drawAdaptiveBand(ctx, extra){
+    var a = Math.round(extra * 255) / 255;
+    if(a <= 0.004) return;
+    var B = ADAPTIVE_BAND, r = B.rect, sig = B.blur;
+    var yTop = Math.max(0, r[1] - 4 * sig);
+    var yBot = Math.min(H, r[3] + 4 * sig);
+    var span = yBot - yTop;
+    var grad = ctx.createLinearGradient(0, yTop, 0, yBot);
+    var stops = 96;
+    for(var i = 0; i <= stops; i++){
+      var y = yTop + span * i / stops;
+      var p = normCdf((y - r[1]) / sig) - normCdf((y - r[3]) / sig);
+      if(p < 0) p = 0;
+      var mask = smoothstep01((y - B.zeroAbove) / (B.fullFrom - B.zeroAbove));
+      grad.addColorStop(i / stops, 'rgba(0,0,0,' + (a * p * mask).toFixed(5) + ')');
+    }
+    ctx.save();
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, yTop, W, span);
+    ctx.restore();
+  }
+
+  /* ───────────── canvas: text (글자별 자간 + 행간 + 강조) ───────────── */
+
+  var segmenter = null;
+  try{ if(typeof Intl !== 'undefined' && Intl.Segmenter) segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' }); }catch(e){ segmenter = null; }
+
+  function splitUnits(text){
+    var s = String(text == null ? '' : text);
+    if(!s) return [];
+    if(typeof Intl !== 'undefined' && Intl.Segmenter){
+      try{
+        var seg = new Intl.Segmenter('ko', { granularity: 'grapheme' });
+        var out = [];
+        var it = seg.segment(s)[Symbol.iterator]();
+        var r;
+        while(!(r = it.next()).done) out.push(r.value.segment);
+        return out;
+      }catch(e){}
+    }
+    return Array.from(s);
+  }
+
+  function parseAccent(text){
+    var str = String(text == null ? '' : text);
+    var parts = str.split('*');
+    if(parts.length < 3 || parts.length % 2 === 0){
+      return str ? [{ t: str, a: false }] : [];
+    }
+    var runs = [];
+    for(var i = 0; i < parts.length; i++){
+      if(parts[i]) runs.push({ t: parts[i], a: (i % 2 === 1) });
+    }
+    return runs;
+  }
+
+  function lineUnits(runs){
+    var out = [];
+    for(var r = 0; r < runs.length; r++){
+      var us = splitUnits(runs[r].t);
+      for(var i = 0; i < us.length; i++) out.push({ ch: us[i], a: !!runs[r].a });
+    }
+    return out;
+  }
+
+  function unitsWidth(ctx, units, track){
+    var w = 0;
+    for(var i = 0; i < units.length; i++){
+      w += ctx.measureText(units[i].ch).width;
+      if(i > 0) w += track;
+    }
+    return w;
+  }
+
+  function runsWidth(ctx, runs, track){
+    return unitsWidth(ctx, lineUnits(runs), track);
+  }
+
+  function lineWidth(ctx, runs, track, marker, pad){
+    var units = lineUnits(runs);
+    var w = unitsWidth(ctx, units, track);
+    if(marker){
+      var i = 0;
+      while(i < units.length){
+        if(units[i].a){
+          var j = i;
+          while(j + 1 < units.length && units[j + 1].a) j++;
+          w += pad * 2;
+          i = j + 1;
+        } else i++;
+      }
+    }
+    return w;
+  }
+
+  function fillRoundRect(ctx, x, y, w, h, r, color){
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function drawLineContent(ctx, runs, x, baseline, baseColor, accentColor, track, marker, pad, mSize){
+    var units = lineUnits(runs);
+    var n = units.length;
+    if(!n) return;
+    var widths = new Array(n);
+    for(var i = 0; i < n; i++) widths[i] = ctx.measureText(units[i].ch).width;
+
+    if(marker){
+      var a = 0;
+      while(a < n){
+        if(units[a].a){
+          var b = a;
+          while(b + 1 < n && units[b + 1].a) b++;
+          var gx = x, k;
+          for(k = 0; k < a; k++) gx += widths[k] + track;
+          var gw = 0;
+          for(k = a; k <= b; k++){ gw += widths[k]; if(k > a) gw += track; }
+          fillRoundRect(ctx, gx - pad, baseline - mSize * 0.86, gw + pad * 2, Math.round(mSize * 1.05), Math.round(mSize * 0.16), accentColor);
+          a = b + 1;
+        } else a++;
+      }
+    }
+
+    var cx = x;
+    var dark = contrastText(accentColor);
+    for(var t = 0; t < n; t++){
+      var u = units[t];
+      ctx.fillStyle = u.a ? (marker ? dark : accentColor) : baseColor;
+      ctx.fillText(u.ch, cx, baseline);
+      cx += widths[t] + track;
+    }
+  }
+
+  function drawRunsPlain(ctx, runs, x, baseline, color, track){
+    ctx.fillStyle = color;
+    var cx = x;
+    for(var r = 0; r < runs.length; r++){
+      var us = splitUnits(runs[r].t);
+      for(var i = 0; i < us.length; i++){
+        ctx.fillText(us[i], cx, baseline);
+        cx += ctx.measureText(us[i]).width + track;
+      }
+    }
+  }
+
+  function buildSubRuns(){
+    var rg = String(state.sub_region == null ? '' : state.sub_region).trim();
+    var pl = String(state.sub_place == null ? '' : state.sub_place).trim();
+    var ovs = truthy(state.is_overseas);
+    var cityAccent = truthy(state.overseas_city_accent);
+    var runs = [];
+    if(ovs){
+      if(rg) runs.push({ t: rg, a: cityAccent });
+      if(rg && pl) runs.push({ t: ' · ', a: false });
+      if(pl) runs.push({ t: pl, a: false });
+    } else {
+      if(rg) runs.push({ t: rg, a: false });
+      if(rg && pl) runs.push({ t: ' · ', a: false });
+      if(pl) runs.push({ t: pl, a: false });
+    }
+    return runs;
+  }
+
+  function drawTextBlock(ctx){
+    var mFam = fontStack(state.main_family);
+    var sFam = fontStack(state.sub_family);
+    var base = state.text_color, accent = state.accent_color;
+    var mSize = clampNum(state.main_size, 30, 160, 76);
+    var sSize = clampNum(state.sub_size, 16, 90, 34);
+    var mWeight = String(numVal(state.main_weight, 800, 100, 900));
+    var sWeight = String(numVal(state.sub_weight, 600, 100, 900));
+    var mTrack = clampNum(state.main_track, -6, 20, 0);
+    var sTrack = clampNum(state.sub_track, -6, 20, 0);
+    var mLH = clampNum(state.main_lh, 1.0, 1.8, 1.16);
+    var sLH = clampNum(state.sub_lh, 1.0, 1.8, 1.30);
+    var marker = state.accent_style === 'marker';
+    var pill = state.sub_style === 'pill';
+    var subOn = truthy(state.sub_enabled);
+    var subAbove = state.sub_layout === 'above';
+    var subBase = normHex(state.sub_color, '') || base;
+
+    var mainLines = [];
+    [state.hook_line1, state.hook_line2].forEach(function(t){
+      var r = parseAccent(String(t == null ? '' : t).trim());
+      if(r.length && r.some(function(x){ return x.t.trim().length > 0; })) mainLines.push(r);
+    });
+
+    var mFont = '';
+    if(mainLines.length){
+      mFont = mWeight + ' ' + mSize + 'px ' + mFam;
+      ctx.font = mFont;
+      var widest = 0;
+      mainLines.forEach(function(runs){
+        widest = Math.max(widest, lineWidth(ctx, runs, mTrack, marker, Math.round(mSize * 0.12)));
+      });
+      if(widest > SAFE.w){
+        mSize = Math.max(18, Math.floor(mSize * SAFE.w / widest));
+        mFont = mWeight + ' ' + mSize + 'px ' + mFam;
+        ctx.font = mFont;
+      }
+    }
+    var mPad = Math.round(mSize * 0.12);
+
+    // 소제목은 sub_enabled가 켜져 있을 때만 계산·렌더한다
+    var subRuns = subOn ? buildSubRuns() : [];
+    var drawSub = subOn && subRuns.length > 0;
+    var sFont = '';
+    var sPadX = Math.round(sSize * 0.62);
+    if(drawSub){
+      sFont = sWeight + ' ' + sSize + 'px ' + sFam;
+      ctx.font = sFont;
+      var sw = runsWidth(ctx, subRuns, sTrack) + (pill ? sPadX * 2 : 0);
+      if(sw > SAFE.w){
+        sSize = Math.max(12, Math.floor(sSize * SAFE.w / sw));
+        sPadX = Math.round(sSize * 0.62);
+        sFont = sWeight + ' ' + sSize + 'px ' + sFam;
+        ctx.font = sFont;
+      }
+    }
+
+    var mainLineH = Math.round(mSize * mLH);
+    var subLineH = pill ? Math.round(sSize * 1.62) : Math.round(sSize * sLH);
+    var gap = (mainLines.length && drawSub) ? Math.round(mSize * (pill ? 0.42 : 0.30)) : 0;
+    var totalH = mainLines.length * mainLineH + (drawSub ? gap + subLineH : 0);
+    if(totalH <= 0) return;
+
+    var align = alignKey(state.text_align);
+    var cx = clampNum(state.pos_x, X_MIN, X_MAX, alignDefaultX(align));
+    var bottom = clampNum(state.pos_y, Y_MIN, Y_MAX, DEFAULT_Y);
+    var y = bottom - totalH;
+
+    function startX(total){
+      if(align === 'center') return cx - total / 2;
+      if(align === 'right') return cx - total;
+      return cx;
+    }
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+
+    function drawMainLines(y0){
+      var yy = y0;
+      mainLines.forEach(function(runs){
+        ctx.font = mFont;
+        var total = lineWidth(ctx, runs, mTrack, marker, mPad);
+        var x = startX(total);
+        var baseline = yy + mainLineH / 2 + mSize * 0.35;
+        drawLineContent(ctx, runs, x, baseline, base, accent, mTrack, marker, mPad, mSize);
+        yy += mainLineH;
+      });
+      return yy;
+    }
+    function drawSubLines(y0){
+      ctx.font = sFont;
+      var tw = runsWidth(ctx, subRuns, sTrack);
+      if(pill){
+        var pillW = tw + sPadX * 2;
+        var px0 = startX(pillW);
+        fillRoundRect(ctx, px0, y0, pillW, subLineH, Math.round(subLineH / 2), accent);
+        var tcol = contrastText(accent);
+        var bS = y0 + subLineH / 2 + sSize * 0.35;
+        drawRunsPlain(ctx, subRuns, px0 + sPadX, bS, tcol, sTrack);
+      } else {
+        var xS = startX(tw);
+        var baselineS = y0 + subLineH / 2 + sSize * 0.35;
+        drawLineContent(ctx, subRuns, xS, baselineS, subBase, accent, sTrack, false, 0, sSize);
+      }
+      return y0 + subLineH;
+    }
+
+    if(drawSub && subAbove){
+      y = drawSubLines(y);
+      if(mainLines.length) y += gap;
+      drawMainLines(y);
+    } else {
+      y = drawMainLines(y);
+      if(drawSub){ y += gap; drawSubLines(y); }
+    }
+    ctx.restore();
+  }
+
+  /* ───────────── canvas: layers & render ───────────── */
+
+  function ensureBuffers(){
+    if(sceneCanvas) return;
+    sceneCanvas = document.createElement('canvas'); sceneCanvas.width = W; sceneCanvas.height = H;
+    sceneCtx = sceneCanvas.getContext('2d');
+    textCanvas = document.createElement('canvas'); textCanvas.width = W; textCanvas.height = H;
+    textCtx = textCanvas.getContext('2d');
+    shadowCanvas = document.createElement('canvas'); shadowCanvas.width = W; shadowCanvas.height = H;
+    shadowCtx = shadowCanvas.getContext('2d');
+    analysisCanvas = document.createElement('canvas'); analysisCanvas.width = W; analysisCanvas.height = H;
+    analysisCtx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+  }
+
+  function supportsFilterBlur(){
+    if(canFilterBlur !== null) return canFilterBlur;
+    try{
+      var c = document.createElement('canvas'); c.width = 4; c.height = 4;
+      var x = c.getContext('2d');
+      canFilterBlur = !!(x && typeof x.filter === 'string');
+    }catch(e){ canFilterBlur = false; }
+    return canFilterBlur;
+  }
+
+  function drawTextLayer(){
+    textCtx.setTransform(1, 0, 0, 1, 0, 0);
+    textCtx.globalAlpha = 1;
+    textCtx.globalCompositeOperation = 'source-over';
+    textCtx.shadowColor = 'transparent'; textCtx.shadowBlur = 0; textCtx.shadowOffsetX = 0; textCtx.shadowOffsetY = 0;
+    if(typeof textCtx.filter === 'string') textCtx.filter = 'none';
+    if(typeof textCtx.letterSpacing === 'string') textCtx.letterSpacing = '0px';
+    textCtx.clearRect(0, 0, W, H);
+    drawTextBlock(textCtx);
+  }
+
+  function shadowAlpha(){
+    if(!truthy(state.text_shadow)) return 0;
+    return clampNum(state.shadow_strength, 0, 100, 62) / 100;
+  }
+
+  function drawSoftShadow(ctx){
+    var alpha = shadowAlpha();
+    if(alpha <= 0.004) return;
+    var S = SOFT_SHADOW;
+    var sctx = shadowCtx;
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.globalAlpha = 1;
+    sctx.globalCompositeOperation = 'source-over';
+    sctx.shadowColor = 'transparent'; sctx.shadowBlur = 0; sctx.shadowOffsetX = 0; sctx.shadowOffsetY = 0;
+    if(typeof sctx.filter === 'string') sctx.filter = 'none';
+    sctx.clearRect(0, 0, W, H);
+    if(supportsFilterBlur()){
+      sctx.filter = 'blur(' + S.blur + 'px)';
+      sctx.drawImage(textCanvas, S.offsetX, S.offsetY);
+      sctx.filter = 'none';
+    } else {
+      var OFF = W + 8;
+      sctx.shadowColor = S.color;
+      sctx.shadowBlur = S.blur * 2;
+      sctx.shadowOffsetX = OFF + S.offsetX;
+      sctx.shadowOffsetY = S.offsetY;
+      sctx.drawImage(textCanvas, -OFF, 0);
+      sctx.shadowColor = 'transparent'; sctx.shadowBlur = 0; sctx.shadowOffsetX = 0; sctx.shadowOffsetY = 0;
+    }
+    sctx.globalCompositeOperation = 'source-in';
+    sctx.fillStyle = S.color;
+    sctx.fillRect(0, 0, W, H);
+    sctx.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(shadowCanvas, 0, 0);
+    ctx.restore();
+  }
+
+  function renderScene(){
+    ensureBuffers();
+    var ctx = sceneCtx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    if(typeof ctx.filter === 'string') ctx.filter = 'none';
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.fillStyle = '#0A0A0C';
+    ctx.fillRect(0, 0, W, H);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if(!drawPhoto(ctx)) drawSampleBackground(ctx);
+    ctx.restore();
+
+    drawScrim(ctx);
+
+    var pct = clampNum(state.scrim_strength, 0, SCRIM_SPEC.maxPct, SCRIM_SPEC.defaultPct);
+    if(pct >= 5){
+      var extra = adaptiveBandExtra();
+      if(extra > 0.01) drawAdaptiveBand(ctx, extra);
+    }
+
+    drawTextLayer();
+    if(shadowAlpha() > 0.004) drawSoftShadow(ctx);
+    ctx.drawImage(textCanvas, 0, 0);
+  }
+
+  function render(){
+    var c = $('preview');
+    var w = c.width, h = c.height;
+    if(!w || !h) return;
+    renderScene();
+    var ctx = c.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(sceneCanvas, 0, 0, w, h);
+  }
+
+  function scheduleRender(){
+    if(rafId) return;
+    rafId = requestAnimationFrame(function(){ rafId = 0; render(); });
+  }
+
+  function resizePreview(){
+    var box = $('canvasBox');
+    var r = box.getBoundingClientRect();
+    if(r.width < 2 || r.height < 2) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    var c = $('preview');
+    if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+    render();
+  }
+
+  /* ───────────── export (JPG 1080×1920 · 워터마크 없음) ───────────── */
+
+  function dataUrlToBlob(dataUrl){
+    try{
+      var idx = dataUrl.indexOf(',');
+      if(idx < 0) return null;
+      var mime = /^data:([^;]+);/.exec(dataUrl.slice(0, idx));
+      var bin = atob(dataUrl.slice(idx + 1));
+      var len = bin.length;
+      var bytes = new Uint8Array(len);
+      for(var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime ? mime[1] : 'image/jpeg' });
+    }catch(e){ return null; }
+  }
+
+  function exportImage(){
+    if(exporting) return;
+    exporting = true;
+    var btn = $('saveBtn');
+    showVeil('저장 준비 중…');
+    ensureFontsForCurrent().then(function(){
+      hideVeil();
+      renderScene();
+      var d = new Date();
+      var name = 'thumbnail_' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + '.jpg';
+      function done(blob){
+        exporting = false;
+        if(btn) btn.blur();
+        if(!blob){ toast('이미지를 저장하지 못했어요. 다시 한번 눌러 주세요'); return; }
+        try{
+          var href = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = href;
+          a.download = name;
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function(){
+            try{ a.remove(); }catch(e){}
+            try{ URL.revokeObjectURL(href); }catch(e){}
+          }, 60000);
+          toast('1080×1920 JPG 준비 완료 — 공유 시트에서 저장하세요');
+        }catch(err){
+          toast('이미지를 저장하지 못했어요. 다시 한번 눌러 주세요');
+        }
+      }
+      try{
+        if(sceneCanvas.toBlob){
+          sceneCanvas.toBlob(function(b){
+            done(b || dataUrlToBlob(sceneCanvas.toDataURL('image/jpeg', 0.92)));
+          }, 'image/jpeg', 0.92);
+        } else {
+          done(dataUrlToBlob(sceneCanvas.toDataURL('image/jpeg', 0.92)));
+        }
+      }catch(err){
+        done(null);
+      }
+    }).catch(function(){
+      hideVeil();
+      exporting = false;
+      toast('이미지를 저장하지 못했어요. 다시 한번 눌러 주세요');
+    });
+  }
+
+  /* ───────────── photo / video input ───────────── */
+
+  function resetPhotoTransform(){
+    state.photo_zoom = '100'; state.photo_x = '0'; state.photo_y = '0';
+    put(PFX + 'photo_zoom', state.photo_zoom);
+    put(PFX + 'photo_x', state.photo_x);
+    put(PFX + 'photo_y', state.photo_y);
+  }
+
+  function isVideoFile(file){
+    if(!file) return false;
+    return /^video\//i.test(file.type || '') || /\.(mp4|m4v|mov|webm|ogv|ogg)$/i.test(file.name || '');
+  }
+  function isImageFile(file){
+    if(!file) return false;
+    return /^image\//i.test(file.type || '') || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
+  }
+
+  function resetVideo(){
+    videoToken++;
+    if(videoUrl){ try{ URL.revokeObjectURL(videoUrl); }catch(e){} videoUrl = ''; }
+    if(videoEl){
+      try{ videoEl.pause(); }catch(e){}
+      try{ videoEl.removeAttribute('src'); videoEl.load(); }catch(e){}
+      try{ videoEl.remove(); }catch(e){}
+      videoEl = null;
+    }
+    videoReady = false;
+    videoCandidates = [];
+    activeFrameTime = null;
+    videoSeekQueue = Promise.resolve();
+    var p = $('videoPanel'); if(p) p.hidden = true;
+    var sb = $('scrubBox'); if(sb) sb.hidden = true;
+    var fs = $('frameStrip'); if(fs){ while(fs.firstChild) fs.removeChild(fs.firstChild); }
+    var st = $('videoStatus'); if(st){ st.textContent = ''; st.classList.remove('warn'); }
+  }
+
+  function applyPhotoFile(file){
+    resetVideo();
+    photoIsVideoFrame = false;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        photoImg = img; photoSig++;
+        photoName = file.name || '사진';
+        resetPhotoTransform();
+        syncPhoto();
+        scheduleRender();
+        toast('사진을 불러왔어요');
+      };
+      img.onerror = function(){ toast('이미지를 열지 못했어요. 다른 사진을 골라 주세요'); };
+      img.src = String(reader.result);
+    };
+    reader.onerror = function(){ toast('이미지를 읽지 못했어요'); };
+    reader.readAsDataURL(file);
+  }
+
+  function handleFile(file){
+    if(!file) return;
+    if(isVideoFile(file)){ handleVideoFile(file); return; }
+    if(isImageFile(file)){ applyPhotoFile(file); return; }
+    toast('이미지 또는 영상 파일만 올릴 수 있어요');
+  }
+
+  function waitVideoEvent(v, name, ms){
+    return new Promise(function(res){
+      if(name === 'loadedmetadata' && v.readyState >= 1) return res(true);
+      if(name === 'loadeddata' && v.readyState >= 2) return res(true);
+      var done = false;
+      function fin(ok){ if(done) return; done = true; clearTimeout(to); v.removeEventListener(name, h); res(ok); }
+      function h(){ fin(true); }
+      var to = setTimeout(function(){ fin(v.readyState >= (name === 'loadedmetadata' ? 1 : 2)); }, ms);
+      v.addEventListener(name, h);
+    });
+  }
+
+  function seekOnce(t){
+    return new Promise(function(resolve){
+      var v = videoEl;
+      if(!v){ resolve(false); return; }
+      var dur = isFinite(v.duration) ? v.duration : 0;
+      if(dur > 0.06) t = Math.max(0, Math.min(t, dur - 0.03));
+      if(v.readyState >= 2 && Math.abs(v.currentTime - t) < 0.015){ resolve(true); return; }
+      var done = false;
+      function fin(ok){ if(done) return; done = true; v.removeEventListener('seeked', onSeeked); clearTimeout(timer); resolve(ok); }
+      function onSeeked(){ fin(v.readyState >= 2); }
+      var timer = setTimeout(function(){ fin(v.readyState >= 2); }, 1500);
+      v.addEventListener('seeked', onSeeked);
+      try{ v.currentTime = t; }catch(e){ fin(false); }
+    });
+  }
+
+  function requestSeek(t){
+    videoSeekQueue = videoSeekQueue.catch(function(){}).then(function(){ return seekOnce(t); });
+    return videoSeekQueue;
+  }
+
+  function drawVideoInto(ctx, w, h, cover){
+    var v = videoEl;
+    if(!v || !v.videoWidth || !v.videoHeight) return false;
+    var vw = v.videoWidth, vh = v.videoHeight;
+    var s = cover ? Math.max(w / vw, h / vh) : Math.min(w / vw, h / vh);
+    var dw = vw * s, dh = vh * s;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(v, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    ctx.restore();
+    return true;
+  }
+
+  function measureCurrentFrame(){
+    if(!videoAnalysisCanvas){
+      videoAnalysisCanvas = document.createElement('canvas');
+      videoAnalysisCanvas.width = 180;
+      videoAnalysisCanvas.height = 320;
+    }
+    var c = videoAnalysisCanvas;
+    var x = c.getContext('2d', { willReadFrequently: true });
+    if(!drawVideoInto(x, c.width, c.height, true)) return null;
+    var d = x.getImageData(0, 0, c.width, c.height);
+    var w = d.width, h = d.height, px = d.data;
+    var n = w * h;
+    var gray = new Float32Array(n);
+    var sum = 0;
+    for(var i = 0, j = 0; i < px.length; i += 4, j++){
+      var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      gray[j] = g;
+      sum += g;
+    }
+    var mean = sum / n;
+    var lapSum = 0, lapSq = 0, cnt = 0;
+    for(var y = 1; y < h - 1; y++){
+      var row = y * w;
+      for(var xx = 1; xx < w - 1; xx++){
+        var cidx = row + xx;
+        var l = 4 * gray[cidx] - gray[cidx - 1] - gray[cidx + 1] - gray[cidx - w] - gray[cidx + w];
+        lapSum += l; lapSq += l * l; cnt++;
+      }
+    }
+    var meanL = lapSum / cnt;
+    var lapVar = lapSq / cnt - meanL * meanL;
+    return { mean: mean, sharp: Math.max(0, lapVar) };
+  }
+
+  function captureThumbDataUrl(){
+    if(!videoThumbCanvas){
+      videoThumbCanvas = document.createElement('canvas');
+      videoThumbCanvas.width = 216;
+      videoThumbCanvas.height = 384;
+    }
+    var x = videoThumbCanvas.getContext('2d');
+    if(!drawVideoInto(x, videoThumbCanvas.width, videoThumbCanvas.height, true)) return '';
+    try{ return videoThumbCanvas.toDataURL('image/jpeg', 0.8); }catch(e){ return ''; }
+  }
+
+  function captureFullFrameDataUrl(){
+    if(!videoFullCanvas){
+      videoFullCanvas = document.createElement('canvas');
+      videoFullCanvas.width = W;
+      videoFullCanvas.height = H;
+    }
+    var x = videoFullCanvas.getContext('2d');
+    if(!drawVideoInto(x, W, H, true)) return '';
+    try{ return videoFullCanvas.toDataURL('image/jpeg', 0.92); }catch(e){ return ''; }
+  }
+
+  function candidateTimes(dur){
+    var raw = [0.2, dur * 0.12, dur * 0.25, dur * 0.38, dur * 0.5, dur * 0.62, dur * 0.75, dur * 0.88];
+    var out = [];
+    raw.forEach(function(t){
+      t = Math.max(0, Math.min(t, dur - 0.05));
+      if(t < 0) return;
+      for(var i = 0; i < out.length; i++){ if(Math.abs(out[i] - t) < 0.08) return; }
+      out.push(t);
+    });
+    out.sort(function(a, b){ return a - b; });
+    return out;
+  }
+
+  function renderFrameStrip(list){
+    var strip = $('frameStrip');
+    while(strip.firstChild) strip.removeChild(strip.firstChild);
+    list.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'frame-thumb';
+      b.setAttribute('data-t', String(c.t));
+      b.setAttribute('aria-label', c.t.toFixed(1) + '초 추천 장면 적용');
+      var img = document.createElement('img');
+      img.src = c.thumb;
+      img.alt = '';
+      var tm = document.createElement('span');
+      tm.className = 'ft-time';
+      tm.textContent = c.t.toFixed(1) + 's';
+      var rk = document.createElement('span');
+      rk.className = 'ft-rank';
+      rk.textContent = '추천 ' + c.rank;
+      b.appendChild(img); b.appendChild(tm); b.appendChild(rk);
+      strip.appendChild(b);
+    });
+  }
+
+  function highlightActiveFrame(){
+    var thumbs = document.querySelectorAll('#frameStrip .frame-thumb');
+    for(var i = 0; i < thumbs.length; i++){
+      var t = parseFloat(thumbs[i].getAttribute('data-t'));
+      var on = (activeFrameTime !== null && isFinite(t) && Math.abs(t - activeFrameTime) < 0.06);
+      thumbs[i].classList.toggle('on', on);
+      thumbs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function applyVideoTime(t, label, announce){
+    if(!videoEl || !videoReady) return Promise.resolve(false);
+    return requestSeek(t).then(function(ok){
+      if(!ok) return false;
+      var data = captureFullFrameDataUrl();
+      if(!data) return false;
+      activeFrameTime = t;
+      var sc = $('scrubCanvas');
+      if(sc){ try{ drawVideoInto(sc.getContext('2d'), sc.width, sc.height, true); }catch(e){} }
+      var sr = $('scrubRange');
+      if(sr){ sr.value = String(t); }
+      scrubTime = t;
+      $('scrubTime').textContent = t.toFixed(1) + '초';
+      highlightActiveFrame();
+      return new Promise(function(resolve){
+        var img = new Image();
+        img.onload = function(){
+          photoImg = img; photoSig++; photoIsVideoFrame = true;
+          photoName = label;
+          resetPhotoTransform();
+          syncPhoto();
+          scheduleRender();
+          if(announce) toast(label + '을 배경으로 적용했어요');
+          resolve(true);
+        };
+        img.onerror = function(){ resolve(false); };
+        img.src = data;
+      });
+    });
+  }
+
+  async function handleVideoFile(file){
+    resetVideo();
+    var token = ++videoToken;
+    photoIsVideoFrame = false;
+    var panel = $('videoPanel');
+    panel.hidden = false;
+    var st = $('videoStatus');
+    st.classList.remove('warn');
+    st.textContent = '영상 불러오는 중…';
+    $('scrubBox').hidden = true;
+    $('frameStrip').innerHTML = '';
+    $('photoMeta').textContent = '영상 불러오는 중…';
+    $('photoHint').textContent = '영상에서 선명하고 밝은 장면을 자동으로 찾고 있어요. 잠시만 기다려 주세요.';
+
+    var v = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.setAttribute('preload', 'auto');
+    v.setAttribute('aria-hidden', 'true');
+    try{ videoUrl = URL.createObjectURL(file); }catch(e){ videoUrl = ''; }
+    if(!videoUrl){
+      st.textContent = '영상을 열지 못했어요';
+      st.classList.add('warn');
+      return;
+    }
+    v.src = videoUrl;
+    $('videoHost').appendChild(v);
+    videoEl = v;
+
+    try{
+      await waitVideoEvent(v, 'loadedmetadata', 6000);
+      if(token !== videoToken) return;
+      if(!isFinite(v.duration) || v.duration <= 0){
+        await new Promise(function(res){
+          var settled = false;
+          function fin(){ if(settled) return; settled = true; v.removeEventListener('durationchange', onDur); clearTimeout(to); res(); }
+          function onDur(){ if(isFinite(v.duration) && v.duration > 0) fin(); }
+          var to = setTimeout(fin, 1500);
+          v.addEventListener('durationchange', onDur);
+          try{ v.currentTime = 1e7; }catch(e){ fin(); }
+        });
+      }
+      await waitVideoEvent(v, 'loadeddata', 4000);
+      if(token !== videoToken) return;
+      if(isIOS()){
+        try{
+          var p = v.play();
+          if(p && p.then) await Promise.race([p.catch(function(){}), delay(600)]);
+          try{ v.pause(); }catch(e){}
+        }catch(e){}
+      }
+      var dur = v.duration;
+      if(!isFinite(dur) || dur <= 0) throw new Error('no duration');
+      videoReady = true;
+      var sr = $('scrubRange');
+      sr.min = '0'; sr.max = String(dur); sr.step = '0.05'; sr.value = '0';
+      scrubTime = 0;
+      $('scrubTime').textContent = '0.0초';
+      $('scrubBox').hidden = false;
+
+      var times = candidateTimes(dur);
+      var cands = [];
+      for(var i = 0; i < times.length; i++){
+        if(token !== videoToken) return;
+        st.textContent = '장면 분석 중… ' + (i + 1) + ' / ' + times.length;
+        var ok = await requestSeek(times[i]);
+        if(token !== videoToken) return;
+        if(!ok) continue;
+        var m = measureCurrentFrame();
+        if(!m) continue;
+        var bf;
+        if(m.mean < 18) bf = 0.02;
+        else if(m.mean < 45) bf = 0.25 + 0.75 * (m.mean - 18) / 27;
+        else if(m.mean > 235) bf = 0.6;
+        else bf = 1;
+        var thumb = captureThumbDataUrl();
+        if(!thumb) continue;
+        cands.push({ t: times[i], score: m.sharp * bf, mean: m.mean, sharp: m.sharp, thumb: thumb });
+        await delay(8);
+      }
+      if(token !== videoToken) return;
+      if(!cands.length) throw new Error('no frames');
+      cands.sort(function(a, b){ return b.score - a.score; });
+      cands.forEach(function(c, idx){ c.rank = idx + 1; });
+      var top = cands.slice(0, 6).sort(function(a, b){ return a.t - b.t; });
+      videoCandidates = top;
+      renderFrameStrip(top);
+      st.textContent = '추천 장면 ' + top.length + '컷 · 길이 ' + dur.toFixed(1) + '초';
+      $('photoHint').textContent = '추천 장면을 탭하면 바로 배경이 바뀌어요. 타임라인 슬라이더로 원하는 초수를 직접 골라도 돼요.';
+      var best = cands[0];
+      await applyVideoTime(best.t, '영상 ' + best.t.toFixed(1) + '초 추천 컷', false);
+      if(token === videoToken) toast('추천 장면 ' + top.length + '컷을 찾았어요 — 다른 장면도 눌러서 골라보세요');
+    }catch(err){
+      if(token !== videoToken) return;
+      st.textContent = '이 영상은 브라우저에서 장면을 읽지 못했어요. MP4(H.264) 또는 WebM으로 다시 시도해 주세요.';
+      st.classList.add('warn');
+      $('scrubBox').hidden = true;
+      $('photoMeta').textContent = '영상 읽기 실패';
+    }
+  }
+
+  /* ───────────── hook generator ───────────── */
+
+  var GEN_TEMPLATES = {
+    food: {
+      withPlace: [
+        ['{r}서 *{p}*', '먹고 옴'],
+        ['{r} 가서 *{p}*', '제대로 먹고 옴'],
+        ['오늘 한 끼는', '{r} *{p}*'],
+        ['{r} *{p}*', '여기 진짜 맛있음'],
+        ['*{p}* 때문에', '{r} 다시 감'],
+        ['{r} 숨은 맛집', '*{p}* 발견'],
+        ['웨이팅 있어도', '*{p}* 먹을 만함'],
+        ['친구 데려가기 좋은', '{r} *{p}*'],
+        ['{r} 가면', '*{p}* 무조건 가야 함']
+      ],
+      noPlace: [
+        ['{r}에서 맛집 찾았는데', '여기 진짜 맛있음'],
+        ['오늘 한 끼는', '*{r}* 여기'],
+        ['{r} 숨은 맛집', '*여기* 발견'],
+        ['{r} 가면', '*여기* 무조건 가야 함'],
+        ['{r}서 *한 끼*', '먹고 옴']
+      ]
+    },
+    date: {
+      withPlace: [
+        ['*{r} 데이트*', '여기로 정했다'],
+        ['{r}에서 분위기 내기', '여기면 충분'],
+        ['데이트 코스 고민 끝', '*{r}* 여기'],
+        ['{r}에서 조용한 데이트', '*{p}* 여기'],
+        ['{r} 데이트 왔는데', '*{p}* 분위기 미쳤음'],
+        ['주말 데이트는', '*{r}* 여기로'],
+        ['{r}에서 데이트할 곳', '*{p}* 찾음'],
+        ['{r}에서 둘만의 시간', '*{p}*']
+      ],
+      noPlace: [
+        ['주말 데이트 코스', '*{r}* 여기로 정했다'],
+        ['{r} 데이트 후기', '여기 꼭 넣기'],
+        ['데이트 고민 끝', '*{r}* 여기'],
+        ['*{r} 데이트*', '여기로 정했다']
+      ]
+    },
+    cafe: {
+      withPlace: [
+        ['주말 아침엔', '*{r}* 브런치'],
+        ['{r} 카페 중', '*{p}* 여기가 최고'],
+        ['오늘의 커피는', '{r} *{p}*'],
+        ['{r}에서 창가 자리', '*{p}*'],
+        ['{r} 카페 투어', '*{p}* 여기'],
+        ['{p} 커피', '{r}에서 마셔봄'],
+        ['{r}에서 조용한 카페', '*{p}*'],
+        ['브런치 먹으러', '*{r}* {p}']
+      ],
+      noPlace: [
+        ['주말 아침엔', '*{r}* 카페'],
+        ['{r}에서 찾은 카페', '분위기 좋아서 저장'],
+        ['오늘의 커피는', '*{r}* 여기'],
+        ['{r} 브런치', '여기로 정했다']
+      ]
+    },
+    space: {
+      withPlace: [
+        ['{r}에서', '*{p}* 공간 구경'],
+        ['{r}에 새로 생긴', '*{p}* 다녀옴'],
+        ['공간 좋아하면', '*{r}* {p} 가봐'],
+        ['주말 오후엔', '{r} *{p}*'],
+        ['{r} 숨은 공간', '*{p}* 발견'],
+        ['{r}에서 감성 충전', '*{p}*'],
+        ['{p} 다녀왔는데', '{r} 여기 좋더라']
+      ],
+      noPlace: [
+        ['{r}에 새로 생긴 공간', '다녀왔는데 좋더라'],
+        ['공간 좋아하면', '*{r}* 여기 가봐'],
+        ['주말 오후엔', '*{r}* 여기'],
+        ['{r}에서 감성 충전', '*여기*']
+      ]
+    },
+    travel: {
+      withPlace: [
+        ['{r} 여행 오면', '*{p}* 꼭 가기'],
+        ['{r}에서 찾은', '*{p}*'],
+        ['{r} 가면 여기', '*{p}* 필수 코스'],
+        ['{r} 첫날 저녁은', '*{p}*'],
+        ['{r} 숨은 스팟', '*{p}*'],
+        ['{r} 여행 기록', '*{p}*'],
+        ['{r}에서 한 끼는', '*{p}*'],
+        ['{r} 다녀와서', '*{p}* 생각남']
+      ],
+      noPlace: [
+        ['{r} 여행 가면', '여기 꼭 넣기'],
+        ['{r}에서의 하루', '*여기* 기록해 둠'],
+        ['{r} 여행 오면', '*여기* 꼭 가기'],
+        ['{r} 여행 기록', '여기부터']
+      ]
+    }
+  };
+
+  function setGenCat(cat){
+    genCat = cat;
+    var chips = document.querySelectorAll('#genCats .chip');
+    for(var i = 0; i < chips.length; i++){
+      var c = chips[i];
+      var on = c.getAttribute('data-cat') === cat;
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function shuffle(a){
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function tidy(s){
+    return String(s).replace(/\s{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+  }
+  function generateHooks(){
+    var region = String($('genRegion').value || '').trim();
+    var place = String($('genPlace').value || '').trim();
+    var cat = GEN_TEMPLATES[genCat] ? genCat : 'date';
+    var tpls = GEN_TEMPLATES[cat];
+    var R = region || '여기';
+    var out = [], seen = {};
+    function pushFrom(list){
+      shuffle(list.slice()).forEach(function(t){
+        if(out.length >= 4) return;
+        var l1 = tidy(t[0].replace(/\{r\}/g, R).replace(/\{p\}/g, place));
+        var l2 = tidy(t[1].replace(/\{r\}/g, R).replace(/\{p\}/g, place));
+        if(!l1 || !l2) return;
+        var k = l1 + '|' + l2;
+        if(seen[k]) return;
+        seen[k] = 1;
+        out.push([l1, l2]);
+      });
+    }
+    pushFrom(place ? tpls.withPlace : tpls.noPlace);
+    if(out.length < 4) pushFrom(tpls.noPlace);
+    if(out.length < 4) pushFrom(tpls.withPlace);
+    lastSuggestions = out;
+    renderSuggestions();
+    if(out.length) toast(out.length + '개 추천을 만들었어요 — 마음에 드는 걸 탭해 보세요');
+  }
+  function renderSuggestions(){
+    var box = $('genResults');
+    while(box.firstChild) box.removeChild(box.firstChild);
+    if(!lastSuggestions.length){ box.hidden = true; return; }
+    box.hidden = false;
+    lastSuggestions.forEach(function(s, idx){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sugg';
+      b.setAttribute('data-i', String(idx));
+      [s[0], s[1]].forEach(function(lineText){
+        var row = document.createElement('span');
+        row.className = 'sugg-line';
+        parseAccent(lineText).forEach(function(run){
+          var node = document.createElement(run.a ? 'mark' : 'span');
+          node.textContent = run.t;
+          row.appendChild(node);
+        });
+        b.appendChild(row);
+      });
+      box.appendChild(b);
+    });
+  }
+  function applySuggestion(s){
+    state.hook_line1 = s[0]; state.hook_line2 = s[1];
+    put(PFX + 'hook_line1', s[0]); put(PFX + 'hook_line2', s[1]);
+    $('hookLine1').value = s[0]; $('hookLine2').value = s[1];
+    preloadTextFonts();
+    scheduleRender();
+    toast('카피에 적용됐어요 — 일부만 고쳐 써 보세요');
+  }
+
+  /* ───────────── numeric controls ───────────── */
+
+  function getNum(key){ var cfg = NUM[key]; return clampNum(state[key], cfg.min, cfg.max, cfg.def); }
+
+  function syncNum(key){
+    var cfg = NUM[key];
+    var el = document.querySelector('[data-num="' + key + '"]');
+    if(!el) return;
+    var v = getNum(key);
+    var range = el.querySelector('.range');
+    var num = el.querySelector('.num');
+    if(range && parseFloat(range.value) !== v) range.value = v;
+    if(num && document.activeElement !== num){ num.value = cfg.dec ? v.toFixed(cfg.dec) : String(v); }
+    if(key === 'scrim_strength' && range){ if(range.style.setProperty) range.style.setProperty('--pct', v + '%'); }
+  }
+
+  function applyNum(key, v){
+    var cfg = NUM[key];
+    var n = parseFloat(v);
+    if(!isFinite(n)) n = getNum(key);
+    n = Math.min(cfg.max, Math.max(cfg.min, n));
+    if(cfg.step) n = Math.round(n / cfg.step) * cfg.step;
+    n = parseFloat(n.toFixed(cfg.dec || 0));
+    state[key] = String(n);
+    put(PFX + key, state[key]);
+    if(cfg.style) markCustomPreset();
+    syncNum(key);
+    if(key === 'scrim_strength') syncScrimExtras();
+    if(key === 'shadow_strength') syncShadow();
+    if(cfg.font) preloadTextFonts();
+    scheduleRender();
+  }
+
+  function initNumControls(){
+    var nodes = document.querySelectorAll('[data-num]');
+    for(var i = 0; i < nodes.length; i++){
+      (function(el){
+        var key = el.getAttribute('data-num');
+        var cfg = NUM[key];
+        if(!cfg) return;
+        var range = el.querySelector('.range');
+        var num = el.querySelector('.num');
+        var row = el.querySelector('.step-row');
+        if(range){ range.min = cfg.min; range.max = cfg.max; range.step = cfg.step; }
+        if(num){ num.min = cfg.min; num.max = cfg.max; num.step = cfg.step; }
+        if(row){
+          cfg.steps.forEach(function(d){
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'step';
+            b.setAttribute('data-delta', String(d));
+            b.textContent = (d < 0 ? '−' : '+') + Math.abs(d);
+            row.appendChild(b);
+          });
+          row.addEventListener('click', function(e){
+            var b = e.target.closest ? e.target.closest('button[data-delta]') : null;
+            if(!b) return;
+            var d = parseFloat(b.getAttribute('data-delta'));
+            applyNum(key, getNum(key) + d);
+          });
+        }
+        if(range) range.addEventListener('input', function(){ applyNum(key, parseFloat(range.value)); });
+        if(num){
+          num.addEventListener('change', function(){ applyNum(key, parseFloat(num.value)); });
+          num.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); num.blur(); } });
+        }
+        syncNum(key);
+      })(nodes[i]);
+    }
+  }
+
+  /* ───────────── UI sync ───────────── */
+
+  var PRESET_INFO = {
+    deep: { label: '딥스크림 하단형', hint: PRESETS.deep.hint },
+    editorial: { label: '클린 에디토리얼형', hint: PRESETS.editorial.hint },
+    point: { label: '포인트 강조형', hint: PRESETS.point.hint },
+    random: { label: '🎲 랜덤 스타트', hint: '처음 방문이라 위치·크기·정렬·프리셋을 안전한 여백 안에서 무작위로 섞어 두었어요. 아래 🎲 랜덤 배치로 다시 섞거나, 프리셋을 눌러 원하는 스타일로 바꿔 보세요.' },
+    custom: { label: '사용자 지정', hint: '사용자 지정 스타일이에요. 프리셋 버튼을 누르면 폰트·배치가 한 번에 바뀌어요.' }
+  };
+
+  function syncPresets(){
+    var cur = PRESET_INFO[state.style_preset] ? state.style_preset : 'custom';
+    var tiles = document.querySelectorAll('#presets .preset-tile');
+    for(var i = 0; i < tiles.length; i++){
+      var t = tiles[i];
+      var on = t.getAttribute('data-preset') === cur;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    $('presetBadge').textContent = PRESET_INFO[cur].label;
+    $('presetBadge').classList.add('show');
+    $('presetHint').textContent = PRESET_INFO[cur].hint;
+  }
+
+  function markCustomPreset(){
+    if(state.style_preset !== 'custom'){
+      state.style_preset = 'custom';
+      put(PFX + 'style_preset', 'custom');
+      syncPresets();
+    }
+  }
+
+  function syncHookInputs(){
+    $('hookLine1').value = state.hook_line1;
+    $('hookLine2').value = state.hook_line2;
+  }
+
+  function syncSub(){
+    var ovs = truthy(state.is_overseas);
+    var btns = document.querySelectorAll('#segRegion button');
+    for(var i = 0; i < btns.length; i++){
+      var b = btns[i];
+      var on = (b.getAttribute('data-region') === 'ovs') === ovs;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    $('subRegionLabel').textContent = ovs ? '영문 도시명' : '지역';
+    $('subPlaceLabel').textContent = ovs ? '한글 가게명 · 장소' : '가게명 · 장소';
+    $('subRegion').placeholder = ovs ? '예: OSAKA' : '예: 성수동';
+    $('subPlace').placeholder = ovs ? '예: 카페' : '예: 카페';
+    $('subRegion').value = state.sub_region;
+    $('subPlace').value = state.sub_place;
+    $('ovsAccentSwitch').hidden = !ovs;
+    $('ovsAccentSwitch').setAttribute('aria-checked', truthy(state.overseas_city_accent) ? 'true' : 'false');
+    var line = [String(state.sub_region || '').trim(), String(state.sub_place || '').trim()].filter(Boolean).join(' · ');
+    $('subFormatHint').textContent = '표시: ' + (line || '지역과 가게명을 입력해 주세요');
+  }
+
+  function syncColors(){
+    var map = [
+      { hex: state.text_color, wrap: 'textSwatches', custom: 'textColorCustom', label: 'textColorHex' },
+      { hex: state.accent_color, wrap: 'accentSwatches', custom: 'accentColorCustom', label: 'accentColorHex' }
+    ];
+    map.forEach(function(m){
+      var sw = document.querySelectorAll('#' + m.wrap + ' .swatch');
+      for(var i = 0; i < sw.length; i++){
+        var b = sw[i];
+        b.classList.toggle('on', normHex(b.getAttribute('data-color'), '') === m.hex);
+      }
+      var ci = $(m.custom);
+      if(ci && normHex(ci.value, '') !== m.hex) ci.value = m.hex;
+      $(m.label).textContent = m.hex;
+    });
+    var hi = $('accentHexInput');
+    if(hi && document.activeElement !== hi && hi.value.toUpperCase() !== state.accent_color.slice(1)){
+      hi.value = state.accent_color.slice(1);
+    }
+    var hw = $('accentHexWarn');
+    if(hw && document.activeElement !== hi) hw.hidden = true;
+    renderAccentFavs();
+  }
+
+  /* ───────────── subtitle panel (접기/열기 + 색·배치) ───────────── */
+
+  function syncSubPanel(){
+    var on = truthy(state.sub_enabled);
+    $('subPanel').hidden = !on;
+    $('subAddBtn').hidden = on;
+    $('subAddBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+
+  function syncSubLayout(){
+    var cur = state.sub_layout === 'above' ? 'above' : 'below';
+    var btns = document.querySelectorAll('#segSubLayout button');
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-sublayout') === cur;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function syncSubColor(){
+    var cur = normHex(state.sub_color, '');
+    var btns = document.querySelectorAll('#subColorSwatches .swatch');
+    for(var i = 0; i < btns.length; i++){
+      var raw = btns[i].getAttribute('data-subcolor');
+      var v = (raw === 'auto') ? '' : normHex(raw, '');
+      btns[i].classList.toggle('on', v === cur);
+      btns[i].setAttribute('aria-pressed', v === cur ? 'true' : 'false');
+    }
+  }
+
+  /* ───────────── accent favorites (localStorage) ───────────── */
+
+  function loadAccentFavs(){
+    accentFavs = [];
+    try{
+      var raw = getRaw(PFX_FAVS);
+      if(raw){
+        var arr = JSON.parse(raw);
+        if(Array.isArray(arr)){
+          arr.forEach(function(h){
+            h = normHex(h, '');
+            if(h && accentFavs.indexOf(h) < 0 && accentFavs.length < FAV_LIMIT) accentFavs.push(h);
+          });
+        }
+      }
+    }catch(e){ accentFavs = []; }
+  }
+  function saveAccentFavs(){
+    put(PFX_FAVS, JSON.stringify(accentFavs));
+  }
+  function renderAccentFavs(){
+    var box = $('accentFavList');
+    if(!box) return;
+    while(box.firstChild) box.removeChild(box.firstChild);
+    if(!accentFavs.length){
+      var p = document.createElement('p');
+      p.className = 'hint';
+      p.textContent = '아직 저장한 강조색이 없어요. 위에서 색을 고르고 ★ 즐겨찾기 저장을 눌러 보세요.';
+      box.appendChild(p);
+      return;
+    }
+    accentFavs.forEach(function(hex){
+      var item = document.createElement('span');
+      item.className = 'fav-item';
+      item.setAttribute('data-color', hex);
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'fav-chip' + (state.accent_color === hex ? ' on' : '');
+      chip.setAttribute('data-color', hex);
+      chip.setAttribute('aria-label', '즐겨찾기 강조색 ' + hex + ' 적용 (길게 누르면 삭제)');
+      chip.setAttribute('aria-pressed', state.accent_color === hex ? 'true' : 'false');
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.setProperty('--c', hex);
+      dot.setAttribute('aria-hidden', 'true');
+      var tx = document.createElement('span');
+      tx.className = 'fav-hex';
+      tx.textContent = hex;
+      chip.appendChild(dot); chip.appendChild(tx);
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'fav-x';
+      x.setAttribute('data-del', hex);
+      x.setAttribute('aria-label', hex + ' 즐겨찾기에서 삭제');
+      x.textContent = '×';
+      item.appendChild(chip); item.appendChild(x);
+      box.appendChild(item);
+    });
+  }
+  function addAccentFav(){
+    var hex = state.accent_color;
+    if(accentFavs.indexOf(hex) >= 0){ toast(hex + '은(는) 이미 즐겨찾기에 있어요'); return; }
+    if(accentFavs.length >= FAV_LIMIT){ toast('즐겨찾기는 ' + FAV_LIMIT + '개까지 저장할 수 있어요 — 하나를 지우고 다시 저장해 주세요'); return; }
+    accentFavs.push(hex);
+    saveAccentFavs();
+    renderAccentFavs();
+    toast('★ ' + hex + ' 즐겨찾기에 저장했어요');
+  }
+  function removeAccentFav(hex){
+    hex = normHex(hex, '');
+    var i = accentFavs.indexOf(hex);
+    if(i < 0) return;
+    accentFavs.splice(i, 1);
+    saveAccentFavs();
+    renderAccentFavs();
+    toast('즐겨찾기에서 ' + hex + '을(를) 삭제했어요');
+  }
+  function parseHexInput(raw){
+    var v = String(raw == null ? '' : raw).trim().replace(/^#+/, '').replace(/\s+/g, '');
+    if(/^[0-9a-fA-F]{3}$/.test(v)) v = v[0] + v[0] + v[1] + v[1] + v[2] + v[2];
+    if(/^[0-9a-fA-F]{6}$/.test(v)) return ('#' + v.toUpperCase());
+    return '';
+  }
+
+  function syncSubStyle(){
+    var btns = document.querySelectorAll('#segSubStyle button');
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-substyle') === state.sub_style;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function syncAccentStyle(){
+    var btns = document.querySelectorAll('#segAccentStyle button');
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-accentstyle') === state.accent_style;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function syncWeightSelect(role){
+    var sel = $(role + 'Weight');
+    var f = findFont(state[role + '_family']) || findFont('pretendard');
+    var ws = f.weights.slice().sort(function(a, b){ return a - b; });
+    var sig = f.id + ':' + ws.join(',');
+    if(sel.getAttribute('data-for') !== sig){
+      while(sel.firstChild) sel.removeChild(sel.firstChild);
+      ws.forEach(function(w){
+        var o = document.createElement('option');
+        o.value = String(w);
+        o.textContent = w + ' · ' + (WEIGHT_NAMES[w] || '');
+        sel.appendChild(o);
+      });
+      sel.setAttribute('data-for', sig);
+    }
+    var cur = String(nearestWeight(f, numVal(state[role + '_weight'], ws[ws.length - 1], 100, 900)));
+    if(state[role + '_weight'] !== cur){
+      state[role + '_weight'] = cur;
+      put(PFX + role + '_weight', cur);
+    }
+    sel.value = cur;
+  }
+
+  function syncFontButton(role){
+    var f = findFont(state[role + '_family']) || findFont('pretendard');
+    $(role + 'FontName').textContent = f.name;
+    var sub = catLabelOf(f);
+    if(f.user) sub += f.size ? ' · ' + fmtMB(f.size) : '';
+    else if(f.by) sub += ' · ' + f.by;
+    $(role + 'FontCat').textContent = sub;
+  }
+
+  function syncTypeUI(){
+    syncFontButton('main');
+    syncFontButton('sub');
+    syncWeightSelect('main');
+    syncWeightSelect('sub');
+    syncNum('main_size'); syncNum('main_track'); syncNum('main_lh');
+    syncNum('sub_size'); syncNum('sub_track'); syncNum('sub_lh');
+    syncSubStyle();
+  }
+
+  function syncShadow(){
+    var on = truthy(state.text_shadow);
+    $('shadowSwitch').setAttribute('aria-checked', on ? 'true' : 'false');
+    $('shadowState').textContent = on ? 'ON' : 'OFF';
+    var el = document.querySelector('[data-num="shadow_strength"]');
+    if(el){
+      el.classList.toggle('is-off', !on);
+      var inputs = el.querySelectorAll('input, button');
+      for(var i = 0; i < inputs.length; i++) inputs[i].disabled = !on;
+    }
+    syncNum('shadow_strength');
+  }
+
+  function syncScrimExtras(){
+    var pct = getNum('scrim_strength');
+    $('scrimVal').textContent = pct + '%';
+    var btns = document.querySelectorAll('#scrimPresets button[data-scrim]');
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-scrim') === String(pct);
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function syncPos(){
+    var locked = truthy(state.pos_locked);
+    var align = alignKey(state.text_align);
+    $('posFields').disabled = locked;
+    var lb = $('lockBtn');
+    lb.classList.toggle('on', locked);
+    lb.setAttribute('aria-pressed', locked ? 'true' : 'false');
+    $('lockLabel').textContent = locked ? '🔒 위치 잠금' : '🔓 위치 이동';
+    $('lockHint').textContent = locked
+      ? '위치가 고정됐어요. 확정한 자리가 실수로 움직이지 않아요. 설정과 사진은 계속 바꿀 수 있어요.'
+      : '미리보기를 드래그하거나 X·Y 좌표를 1px 단위로 옮길 수 있어요. 마음에 드는 자리를 찾으면 위치를 잠가 두세요.';
+    $('canvasBox').classList.toggle('unlocked', !locked);
+    $('posQuickNote').textContent = locked ? '🔒 위치 잠금 중' : '🔓 위치 이동 가능';
+    $('posXBase').textContent = '(' + ({ left:'좌측', center:'중앙', right:'우측' })[align] + ' 기준)';
+    syncNum('pos_x');
+    syncNum('pos_y');
+    var btns = document.querySelectorAll('#segAlign button');
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-align') === align;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function syncGuide(){
+    var on = truthy(state.guide_on);
+    $('guideSwitch').setAttribute('aria-checked', on ? 'true' : 'false');
+    $('guideOverlay').classList.toggle('show', on);
+    var qb = $('guideQuickBtn');
+    if(qb) qb.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function toggleGuide(){
+    state.guide_on = truthy(state.guide_on) ? '0' : '1';
+    put(PFX + 'guide_on', state.guide_on);
+    syncGuide();
+  }
+
+  function syncPhoto(){
+    $('zoomRange').value = state.photo_zoom;
+    $('zoomVal').textContent = state.photo_zoom + '%';
+    var px = numVal(state.photo_x, 0, -100, 100);
+    var py = numVal(state.photo_y, 0, -100, 100);
+    $('panXRange').value = String(px);
+    $('panYRange').value = String(py);
+    $('panXVal').textContent = (px > 0 ? '+' : '') + px;
+    $('panYVal').textContent = (py > 0 ? '+' : '') + py;
+    $('photoRemoveBtn').hidden = !photoImg;
+    $('photoLabelText').textContent = (photoImg || videoEl) ? '다른 사진 · 영상 선택' : '사진 · 영상 업로드';
+    var meta, hint;
+    if(photoImg){
+      if(photoIsVideoFrame){
+        meta = '영상 장면 적용됨';
+        hint = photoName + ' 장면이 배경에 적용돼 있어요. 추천 장면이나 타임라인에서 다른 장면도 골라보세요.';
+      } else {
+        meta = '사진 적용됨';
+        hint = '올린 사진이 적용돼 있어요' + (photoName ? ' · ' + photoName : '') + '.';
+      }
+    } else if(videoEl){
+      meta = '영상 불러오는 중…';
+      hint = '영상에서 장면을 찾고 있어요.';
+    } else {
+      meta = '기본 샘플 배경';
+      hint = '사진을 올리지 않아도 샘플 배경으로 미리 볼 수 있어요. 사진 또는 영상(MP4 · MOV · WebM)을 올리거나 미리보기로 끌어다 놓으세요.';
+    }
+    $('photoMeta').textContent = meta;
+    $('photoHint').textContent = hint;
+  }
+
+  function syncAll(){
+    syncPresets();
+    syncHookInputs();
+    syncSub();
+    syncSubPanel();
+    syncSubLayout();
+    syncSubColor();
+    syncColors();
+    syncTypeUI();
+    syncAccentStyle();
+    syncShadow();
+    syncScrimExtras();
+    syncPos();
+    syncGuide();
+    syncPhoto();
+    $('genRegion').value = state.sub_region || '';
+    $('genPlace').value = state.sub_place || '';
+    setGenCat(genCat);
+  }
+
+  /* ───────────── actions ───────────── */
+
+  function setColor(key, hex){
+    var def = (key === 'text_color') ? DEFAULTS.text_color : DEFAULTS.accent_color;
+    var v = normHex(hex, def);
+    state[key] = v;
+    put(PFX + key, v);
+    markCustomPreset();
+    syncColors();
+    scheduleRender();
+  }
+
+  function setScrim(v, announce){
+    var pct = numVal(v, SCRIM_SPEC.defaultPct, 0, SCRIM_SPEC.maxPct);
+    applyNum('scrim_strength', pct);
+    if(announce) toast('스크림 오퍼시티 ' + pct + '%로 맞췄어요');
+  }
+
+  function setOverseas(on){
+    var cur = truthy(state.is_overseas);
+    if(cur === on) return;
+    if(cur){
+      state.ovs_city = state.sub_region; state.ovs_place = state.sub_place;
+      put(PFX + 'ovs_city', state.ovs_city); put(PFX + 'ovs_place', state.ovs_place);
+      state.sub_region = state.dom_region || DEFAULTS.dom_region;
+      state.sub_place = state.dom_place || DEFAULTS.dom_place;
+    } else {
+      state.dom_region = state.sub_region; state.dom_place = state.sub_place;
+      put(PFX + 'dom_region', state.dom_region); put(PFX + 'dom_place', state.dom_place);
+      state.sub_region = state.ovs_city || DEFAULTS.ovs_city;
+      state.sub_place = state.ovs_place || DEFAULTS.ovs_place;
+    }
+    state.is_overseas = on ? '1' : '0';
+    put(PFX + 'is_overseas', state.is_overseas);
+    put(PFX + 'sub_region', state.sub_region);
+    put(PFX + 'sub_place', state.sub_place);
+    syncSub();
+    $('genRegion').value = state.sub_region || '';
+    $('genPlace').value = state.sub_place || '';
+    preloadTextFonts();
+    scheduleRender();
+  }
+
+  function resetPosition(){
+    var p = PRESETS[state.style_preset];
+    var y = p ? p.pos_y : '1180';
+    state.pos_x = String(alignDefaultX(state.text_align));
+    state.pos_y = String(y);
+    put(PFX + 'pos_x', state.pos_x);
+    put(PFX + 'pos_y', state.pos_y);
+    syncPos();
+    scheduleRender();
+    toast('기본 위치로 돌아갔어요');
+  }
+
+  // 🎲 랜덤 배치: 위치·크기·정렬만 안전 범위에서 다시 섞는다 (폰트·색은 유지)
+  function rerollLayout(){
+    if(truthy(state.pos_locked)){ toast('위치가 잠겨 있어요 — 잠금을 풀고 다시 섞어 주세요'); return; }
+    var base = state.style_preset;
+    if(!PRESETS[base]) base = (getNum('scrim_strength') < 5) ? 'editorial' : 'deep';
+    var L = rollLayout(base);
+    state.pos_x = L.pos_x; state.pos_y = L.pos_y; state.main_size = L.main_size; state.text_align = L.text_align;
+    put(PFX + 'pos_x', state.pos_x);
+    put(PFX + 'pos_y', state.pos_y);
+    put(PFX + 'main_size', state.main_size);
+    put(PFX + 'text_align', state.text_align);
+    markCustomPreset();
+    syncAll();
+    scheduleRender();
+    toast('🎲 위치·크기·정렬을 새로 섞었어요 (' + (L.text_align === 'center' ? '중앙' : '좌측') + ' 정렬 · ' + L.main_size + 'px)');
+  }
+
+  function applyPreset(id){
+    var p = PRESETS[id];
+    if(!p) return;
+    var locked = truthy(state.pos_locked);
+    STYLE_KEYS.forEach(function(k){
+      if((k === 'pos_x' || k === 'pos_y') && locked) return;
+      state[k] = p[k];
+      put(PFX + k, p[k]);
+    });
+    state.sub_color = '';
+    put(PFX + 'sub_color', '');
+    state.style_preset = id;
+    put(PFX + 'style_preset', id);
+    syncAll();
+    scheduleRender();
+    toast(p.label + ' 스타일을 적용했어요' + (locked ? ' · 잠긴 위치는 유지했어요' : ''));
+    loadFontWithVeil(state.main_family, numVal(state.main_weight, 800, 100, 900), mainTextForFont(), needsFontLoad(state.main_family, numVal(state.main_weight, 800, 100, 900)));
+    if(truthy(state.sub_enabled)){
+      loadFontWithVeil(state.sub_family, numVal(state.sub_weight, 600, 100, 900), subTextForFont(), false);
+    }
+  }
+
+  function chooseFont(role, id){
+    var f = findFont(id);
+    if(!f) return;
+    state[role + '_family'] = id;
+    put(PFX + role + '_family', id);
+    var curW = numVal(state[role + '_weight'], 600, 100, 900);
+    var nw = String(nearestWeight(f, curW));
+    if(nw !== state[role + '_weight']){
+      state[role + '_weight'] = nw;
+      put(PFX + role + '_weight', nw);
+    }
+    markCustomPreset();
+    syncTypeUI();
+    scheduleRender();
+    var text = (role === 'main') ? mainTextForFont() : subTextForFont();
+    loadFontWithVeil(id, +nw, text, true);
+  }
+
+  function onWeightChange(role, w){
+    var f = findFont(state[role + '_family']) || findFont('pretendard');
+    var nw = String(nearestWeight(f, numVal(w, 600, 100, 900)));
+    state[role + '_weight'] = nw;
+    put(PFX + role + '_weight', nw);
+    markCustomPreset();
+    syncWeightSelect(role);
+    scheduleRender();
+    var text = (role === 'main') ? mainTextForFont() : subTextForFont();
+    loadFontWithVeil(f.id, +nw, text, needsFontLoad(f.id, +nw));
+  }
+
+  /* ───────────── font picker sheet ───────────── */
+
+  function openPicker(role){
+    pickerRole = role;
+    pickerCat = 'all';
+    pickerQuery = '';
+    $('pickerTitle').textContent = (role === 'main' ? '메인 카피' : '서브 라벨') + ' 폰트 선택';
+    $('pickerSearch').value = '';
+    renderPickerCats();
+    renderPickerList();
+    $('pickerBackdrop').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    var coarse = false;
+    try{ coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; }catch(e){}
+    if(!coarse){ setTimeout(function(){ try{ $('pickerSearch').focus({ preventScroll:true }); }catch(e){} }, 40); }
+  }
+  function closePicker(){
+    $('pickerBackdrop').hidden = true;
+    document.documentElement.style.overflow = '';
+  }
+
+  function renderPickerCats(){
+    var box = $('pickerCats');
+    while(box.firstChild) box.removeChild(box.firstChild);
+    var counts = { all: FONTS.length + userFonts.length, gothic:0, serif:0, display:0, hand:0, user:userFonts.length };
+    FONTS.forEach(function(f){ if(counts[f.cat] !== undefined) counts[f.cat]++; });
+    var cats = [{ id:'all', label:'전체' }].concat(FONT_CATS);
+    cats.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (pickerCat === c.id ? ' on' : '');
+      b.setAttribute('data-cat', c.id);
+      b.setAttribute('aria-pressed', pickerCat === c.id ? 'true' : 'false');
+      b.textContent = c.label + ' ' + (counts[c.id] || 0);
+      box.appendChild(b);
+    });
+  }
+
+  function renderPickerList(){
+    var list = $('pickerList');
+    while(list.firstChild) list.removeChild(list.firstChild);
+    var q = pickerQuery.trim().toLowerCase();
+    var all = FONTS.concat(userFonts);
+    var filtered = all.filter(function(f){
+      if(pickerCat === 'user'){ if(!f.user) return false; }
+      else if(pickerCat !== 'all'){ if(f.cat !== pickerCat) return false; }
+      if(q){
+        var hay = (f.name + ' ' + catLabelOf(f) + ' ' + (f.by || '')).toLowerCase();
+        if(hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    if(!filtered.length){
+      var p = document.createElement('p');
+      p.className = 'hint';
+      p.style.textAlign = 'center';
+      p.style.padding = '26px 8px';
+      p.textContent = (pickerCat === 'user') ? '아직 추가한 내 폰트가 없어요. 아래 버튼으로 .ttf · .otf · .woff · .woff2 파일을 추가해 보세요.' : '검색 결과가 없어요. 다른 이름으로 찾아보세요.';
+      list.appendChild(p);
+      return;
+    }
+    var curId = state[pickerRole + '_family'];
+    filtered.forEach(function(f){
+      var row = document.createElement('div');
+      row.className = 'font-row';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'font-opt' + (f.id === curId ? ' on' : '');
+      b.setAttribute('data-id', f.id);
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', f.id === curId ? 'true' : 'false');
+      var tx = document.createElement('span');
+      tx.className = 'font-opt-tx';
+      var nm = document.createElement('strong');
+      nm.textContent = f.name;
+      var meta = document.createElement('span');
+      meta.className = 'font-opt-meta';
+      var wTxt = f.user ? '내 폰트' : f.weights.map(String).join(' · ');
+      var tail = f.user ? (f.size ? fmtMB(f.size) + (f.stored ? ' · 저장됨' : ' · 이번 세션') : '') : ((f.by || '') + (f.license ? ' · ' + f.license : ''));
+      meta.textContent = catLabelOf(f) + ' · ' + wTxt + (tail ? ' · ' + tail : '');
+      tx.appendChild(nm); tx.appendChild(meta);
+      b.appendChild(tx);
+      if(f.id === curId){
+        var ck = document.createElement('span');
+        ck.className = 'font-opt-check';
+        ck.textContent = '✓ 선택됨';
+        b.appendChild(ck);
+      }
+      row.appendChild(b);
+      if(f.user){
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'font-opt-del';
+        del.setAttribute('data-del', f.id);
+        del.setAttribute('aria-label', f.name + ' 내 폰트 삭제');
+        del.textContent = '삭제';
+        row.appendChild(del);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  async function addUserFontFile(file){
+    if(!file) return;
+    if(!/\.(ttf|otf|woff2?)$/i.test(file.name || '')){ toast('ttf · otf · woff · woff2 폰트 파일만 추가할 수 있어요'); return; }
+    if(!file.size){ toast('빈 파일이에요'); return; }
+    if(file.size > 25 * 1024 * 1024){ toast('파일이 너무 커요 (25MB 이하 권장)'); return; }
+    var buf;
+    try{ buf = await file.arrayBuffer(); }catch(e){ toast('파일을 읽지 못했어요'); return; }
+    var id = 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    var family = 'TM_user_' + id;
+    var name = String(file.name.replace(/\.[^.]+$/, '') || '내 폰트').trim().slice(0, 40);
+    try{
+      var face = new FontFace(family, buf.slice(0));
+      await face.load();
+      document.fonts.add(face);
+    }catch(e){
+      toast('폰트 파일을 읽지 못했어요 — 지원되지 않는 형식일 수 있어요');
+      return;
+    }
+    var uf = { id:id, user:true, name:name, cat:'user', size:file.size, mime:file.type || '', weights:[400,500,600,700,800,900], cssFamily:family, loaded:true, buf:buf, stored:false };
+    if(file.size <= USER_FONT_LIMIT){
+      try{
+        var b64 = abToB64(buf);
+        localStorage.setItem(PFX_FONT + id, JSON.stringify({ name:name, size:file.size, mime:uf.mime, b64:b64 }));
+        uf.b64 = b64;
+        uf.stored = true;
+      }catch(e){
+        uf.stored = false;
+        removeKey(PFX_FONT + id);
+      }
+    }
+    userFonts.push(uf);
+    chooseFont(pickerRole, id);
+    renderPickerCats();
+    renderPickerList();
+    if(uf.stored) toast('"' + name + '" 내 폰트에 추가했어요 — 다음 접속에도 유지돼요');
+    else if(file.size > USER_FONT_LIMIT) toast('"' + name + '" 추가 완료 — 3MB를 넘어 이번 세션에서만 사용할 수 있어요');
+    else toast('"' + name + '" 추가 완료 — 저장 공간이 부족해 이번 세션에서만 사용할 수 있어요');
+  }
+
+  function deleteUserFont(id){
+    var idx = -1;
+    for(var i = 0; i < userFonts.length; i++){ if(userFonts[i].id === id){ idx = i; break; } }
+    if(idx < 0) return;
+    removeKey(PFX_FONT + id);
+    userFonts.splice(idx, 1);
+    if(state.main_family === id) chooseFont('main', 'pretendard');
+    if(state.sub_family === id) chooseFont('sub', 'pretendard');
+    renderPickerCats();
+    renderPickerList();
+    toast('내 폰트를 삭제했어요');
+  }
+
+  /* ───────────── events ───────────── */
+
+  function bindText(id, key, after, doRender){
+    var e = $(id);
+    e.addEventListener('input', function(){
+      state[key] = e.value;
+      put(PFX + key, e.value);
+      if(after) after();
+      if(doRender !== false) scheduleRender();
+    });
+  }
+
+  function attachEvents(){
+    /* presets */
+    $('presets').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.preset-tile') : null;
+      if(!b) return;
+      applyPreset(b.getAttribute('data-preset'));
+    });
+
+    /* text */
+    bindText('hookLine1', 'hook_line1', function(){ preloadTextFonts(); });
+    bindText('hookLine2', 'hook_line2', function(){ preloadTextFonts(); });
+    bindText('subRegion', 'sub_region', function(){
+      if(truthy(state.is_overseas)){ state.ovs_city = state.sub_region; put(PFX + 'ovs_city', state.ovs_city); }
+      else { state.dom_region = state.sub_region; put(PFX + 'dom_region', state.dom_region); }
+      syncSub();
+      preloadTextFonts();
+    });
+    bindText('subPlace', 'sub_place', function(){
+      if(truthy(state.is_overseas)){ state.ovs_place = state.sub_place; put(PFX + 'ovs_place', state.ovs_place); }
+      else { state.dom_place = state.sub_place; put(PFX + 'dom_place', state.dom_place); }
+      syncSub();
+      preloadTextFonts();
+    });
+
+    $('segRegion').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-region]') : null;
+      if(!b) return;
+      setOverseas(b.getAttribute('data-region') === 'ovs');
+    });
+    $('ovsAccentSwitch').addEventListener('click', function(){
+      state.overseas_city_accent = truthy(state.overseas_city_accent) ? '0' : '1';
+      put(PFX + 'overseas_city_accent', state.overseas_city_accent);
+      syncSub();
+      scheduleRender();
+    });
+
+    /* subtitle add / remove + subtitle-only options */
+    $('subAddBtn').addEventListener('click', function(){
+      state.sub_enabled = '1';
+      put(PFX + 'sub_enabled', '1');
+      syncSubPanel();
+      syncSub();
+      preloadTextFonts();
+      scheduleRender();
+      toast('소제목을 추가했어요 — 지역·가게명을 입력해 보세요');
+      var sr = $('subRegion');
+      if(sr){ try{ sr.focus({ preventScroll: false }); }catch(e){} }
+    });
+    $('subRemoveBtn').addEventListener('click', function(){
+      state.sub_enabled = '0';
+      put(PFX + 'sub_enabled', '0');
+      syncSubPanel();
+      scheduleRender();
+      toast('소제목을 껐어요 — 필요할 때 다시 추가할 수 있어요');
+    });
+    $('segSubLayout').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-sublayout]') : null;
+      if(!b) return;
+      var v = b.getAttribute('data-sublayout') === 'above' ? 'above' : 'below';
+      state.sub_layout = v; put(PFX + 'sub_layout', v);
+      syncSubLayout(); scheduleRender();
+    });
+    $('subColorSwatches').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-subcolor]') : null;
+      if(!b) return;
+      var raw = b.getAttribute('data-subcolor');
+      var hex = (raw === 'auto') ? '' : normHex(raw, '');
+      state.sub_color = hex; put(PFX + 'sub_color', hex);
+      syncSubColor(); scheduleRender();
+    });
+    $('subColorCustom').addEventListener('input', function(){
+      var hex = normHex(this.value, '');
+      if(!hex) return;
+      state.sub_color = hex; put(PFX + 'sub_color', hex);
+      syncSubColor(); scheduleRender();
+    });
+
+    /* colors & styles */
+    document.querySelectorAll('#textSwatches .swatch').forEach(function(b){
+      b.addEventListener('click', function(){ setColor('text_color', b.getAttribute('data-color')); });
+    });
+    document.querySelectorAll('#accentSwatches .swatch').forEach(function(b){
+      b.addEventListener('click', function(){ setColor('accent_color', b.getAttribute('data-color')); });
+    });
+    $('textColorCustom').addEventListener('input', function(){ setColor('text_color', this.value); });
+    $('accentColorCustom').addEventListener('input', function(){ setColor('accent_color', this.value); });
+
+    /* accent HEX input */
+    var hexInput = $('accentHexInput');
+    hexInput.addEventListener('input', function(){
+      var raw = this.value.replace(/[^0-9a-fA-F]/g, '').slice(0, 6);
+      if(raw !== this.value) this.value = raw;
+      var warn = $('accentHexWarn');
+      if(raw.length === 6){
+        warn.hidden = true;
+        setColor('accent_color', '#' + raw.toUpperCase());
+      } else {
+        warn.hidden = (raw.length === 0);
+      }
+    });
+    function commitHexInput(){
+      var warn = $('accentHexWarn');
+      var raw = hexInput.value.replace(/[^0-9a-fA-F]/g, '');
+      var hex = parseHexInput(raw);
+      if(hex){
+        setColor('accent_color', hex);
+        warn.hidden = true;
+      } else {
+        setColor('accent_color', state.accent_color);
+        warn.hidden = true;
+        if(raw.length) toast('HEX는 # 없이 6자리(예: FFD43B)로 입력해 주세요');
+      }
+      hexInput.value = state.accent_color.slice(1);
+    }
+    hexInput.addEventListener('blur', commitHexInput);
+    hexInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); hexInput.blur(); } });
+
+    /* favorites: save / apply / delete(× or long-press) */
+    $('accentFavSaveBtn').addEventListener('click', addAccentFav);
+    var favList = $('accentFavList');
+    function clearFavPress(){ if(favLongPressTimer){ clearTimeout(favLongPressTimer); favLongPressTimer = 0; } }
+    favList.addEventListener('pointerdown', function(e){
+      var chip = e.target.closest ? e.target.closest('.fav-chip') : null;
+      if(!chip) return;
+      favLongPressFired = false;
+      clearFavPress();
+      var hex = chip.getAttribute('data-color');
+      favLongPressTimer = setTimeout(function(){
+        favLongPressTimer = 0;
+        favLongPressFired = true;
+        removeAccentFav(hex);
+      }, 600);
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      favList.addEventListener(ev, clearFavPress);
+    });
+    favList.addEventListener('contextmenu', function(e){
+      if(e.target.closest && e.target.closest('.fav-chip')) e.preventDefault();
+    });
+    favList.addEventListener('click', function(e){
+      var del = e.target.closest ? e.target.closest('.fav-x') : null;
+      if(del){ removeAccentFav(del.getAttribute('data-del')); return; }
+      var chip = e.target.closest ? e.target.closest('.fav-chip') : null;
+      if(!chip) return;
+      if(favLongPressFired){ favLongPressFired = false; return; }
+      var hex = normHex(chip.getAttribute('data-color'), '');
+      if(hex) setColor('accent_color', hex);
+    });
+
+    $('segSubStyle').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-substyle]') : null;
+      if(!b) return;
+      var v = b.getAttribute('data-substyle') === 'pill' ? 'pill' : 'plain';
+      state.sub_style = v; put(PFX + 'sub_style', v);
+      markCustomPreset(); syncSubStyle(); scheduleRender();
+    });
+    $('segAccentStyle').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-accentstyle]') : null;
+      if(!b) return;
+      var v = b.getAttribute('data-accentstyle') === 'marker' ? 'marker' : 'color';
+      state.accent_style = v; put(PFX + 'accent_style', v);
+      markCustomPreset(); syncAccentStyle(); scheduleRender();
+    });
+
+    $('scrimPresets').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-scrim]') : null;
+      if(!b) return;
+      setScrim(b.getAttribute('data-scrim'), true);
+    });
+    $('shadowSwitch').addEventListener('click', function(){
+      var on = !truthy(state.text_shadow);
+      state.text_shadow = on ? '1' : '0';
+      put(PFX + 'text_shadow', state.text_shadow);
+      if(on && getNum('shadow_strength') === 0) applyNum('shadow_strength', 62);
+      markCustomPreset();
+      syncShadow();
+      scheduleRender();
+      toast(on ? '소프트 그림자를 켰어요' : '소프트 그림자를 껐어요');
+    });
+    $('guideSwitch').addEventListener('click', toggleGuide);
+    $('guideQuickBtn').addEventListener('click', toggleGuide);
+
+    /* typography */
+    $('mainFontBtn').addEventListener('click', function(){ openPicker('main'); });
+    $('subFontBtn').addEventListener('click', function(){ openPicker('sub'); });
+    $('mainWeight').addEventListener('change', function(){ onWeightChange('main', this.value); });
+    $('subWeight').addEventListener('change', function(){ onWeightChange('sub', this.value); });
+
+    $('pickerClose').addEventListener('click', closePicker);
+    $('pickerBackdrop').addEventListener('click', function(e){ if(e.target === $('pickerBackdrop')) closePicker(); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('pickerBackdrop').hidden) closePicker(); });
+    $('pickerCats').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-cat]') : null;
+      if(!b) return;
+      pickerCat = b.getAttribute('data-cat') || 'all';
+      renderPickerCats(); renderPickerList();
+      $('pickerList').scrollTop = 0;
+    });
+    var pickerSearchTimer = 0;
+    $('pickerSearch').addEventListener('input', function(){
+      var v = this.value || '';
+      if(pickerSearchTimer) clearTimeout(pickerSearchTimer);
+      pickerSearchTimer = setTimeout(function(){ pickerQuery = v; renderPickerList(); }, 100);
+    });
+    $('pickerList').addEventListener('click', function(e){
+      var del = e.target.closest ? e.target.closest('.font-opt-del') : null;
+      if(del){ deleteUserFont(del.getAttribute('data-del')); return; }
+      var opt = e.target.closest ? e.target.closest('.font-opt') : null;
+      if(!opt) return;
+      var id = opt.getAttribute('data-id');
+      chooseFont(pickerRole, id);
+      closePicker();
+    });
+    $('pickerUploadBtn').addEventListener('click', function(){ $('fontFileInput').click(); });
+    $('fontFileInput').addEventListener('change', function(){
+      var f = this.files && this.files[0];
+      this.value = '';
+      if(f) addUserFontFile(f);
+    });
+
+    /* photo & video */
+    $('photoInput').addEventListener('change', function(){
+      var f = this.files && this.files[0];
+      this.value = '';
+      if(f) handleFile(f);
+    });
+    $('photoRemoveBtn').addEventListener('click', function(){
+      resetVideo();
+      photoImg = null; photoSig++; photoIsVideoFrame = false; photoName = '';
+      syncPhoto();
+      scheduleRender();
+      toast('기본 샘플 배경으로 돌아갔어요');
+    });
+    $('photoResetBtn').addEventListener('click', function(){
+      resetPhotoTransform();
+      syncPhoto();
+      scheduleRender();
+      toast('사진 확대·위치를 초기화했어요');
+    });
+
+    $('zoomRange').addEventListener('input', function(){
+      state.photo_zoom = String(numVal(this.value, 100, 100, 300)); put(PFX + 'photo_zoom', state.photo_zoom);
+      $('zoomVal').textContent = state.photo_zoom + '%';
+      scheduleRender();
+    });
+    $('panXRange').addEventListener('input', function(){
+      state.photo_x = String(numVal(this.value, 0, -100, 100)); put(PFX + 'photo_x', state.photo_x);
+      var v = numVal(state.photo_x, 0, -100, 100);
+      $('panXVal').textContent = (v > 0 ? '+' : '') + v;
+      scheduleRender();
+    });
+    $('panYRange').addEventListener('input', function(){
+      state.photo_y = String(numVal(this.value, 0, -100, 100)); put(PFX + 'photo_y', state.photo_y);
+      var v = numVal(state.photo_y, 0, -100, 100);
+      $('panYVal').textContent = (v > 0 ? '+' : '') + v;
+      scheduleRender();
+    });
+
+    /* drag & drop files onto preview / stage */
+    function dragHasFiles(e){
+      try{ var dt = e.dataTransfer; if(!dt) return false; if(dt.types){ for(var i=0;i<dt.types.length;i++){ if(dt.types[i] === 'Files') return true; } } return dt.files && dt.files.length > 0; }catch(err){ return false; }
+    }
+    ['dragenter','dragover'].forEach(function(ev){
+      $('stage').addEventListener(ev, function(e){
+        if(!dragHasFiles(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        $('canvasBox').classList.add('drag-over');
+      });
+    });
+    $('stage').addEventListener('dragleave', function(e){
+      if(e.target === $('stage') || e.target === $('canvasBox')) $('canvasBox').classList.remove('drag-over');
+    });
+    $('stage').addEventListener('drop', function(e){
+      e.preventDefault();
+      $('canvasBox').classList.remove('drag-over');
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) handleFile(f);
+    });
+    document.addEventListener('dragover', function(e){ if(dragHasFiles(e)) e.preventDefault(); });
+    document.addEventListener('drop', function(e){ if(dragHasFiles(e)) e.preventDefault(); });
+
+    /* video panel */
+    $('frameStrip').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.frame-thumb') : null;
+      if(!b) return;
+      var t = parseFloat(b.getAttribute('data-t'));
+      if(isFinite(t)) applyVideoTime(t, '영상 ' + t.toFixed(1) + '초 추천 컷', true);
+    });
+    $('scrubRange').addEventListener('input', function(){
+      scrubTime = parseFloat(this.value) || 0;
+      $('scrubTime').textContent = scrubTime.toFixed(1) + '초';
+      if(scrubTimer) clearTimeout(scrubTimer);
+      scrubTimer = setTimeout(function(){
+        scrubTimer = 0;
+        if(!videoEl || !videoReady) return;
+        var t = scrubTime;
+        requestSeek(t).then(function(ok){
+          if(!ok || !videoEl || scrubTime !== t) return;
+          var sc = $('scrubCanvas');
+          try{ drawVideoInto(sc.getContext('2d'), sc.width, sc.height, true); }catch(e){}
+        });
+      }, 130);
+    });
+    $('scrubApplyBtn').addEventListener('click', function(){
+      if(!videoEl || !videoReady) return;
+      applyVideoTime(scrubTime, '영상 ' + scrubTime.toFixed(1) + '초 장면', true).then(function(ok){
+        if(!ok) toast('이 장면을 적용하지 못했어요');
+      });
+    });
+
+    /* position & lock */
+    $('lockBtn').addEventListener('click', function(){
+      state.pos_locked = truthy(state.pos_locked) ? '0' : '1';
+      put(PFX + 'pos_locked', state.pos_locked);
+      syncPos();
+      toast(truthy(state.pos_locked) ? '위치를 잠갔어요 — 실수로 움직이지 않아요' : '위치 이동을 열었어요');
+    });
+    $('posResetBtn').addEventListener('click', resetPosition);
+    $('randomLayoutBtn').addEventListener('click', rerollLayout);
+    $('segAlign').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-align]') : null;
+      if(!b) return;
+      var v = alignKey(b.getAttribute('data-align'));
+      if(v === alignKey(state.text_align) && state.pos_x === String(alignDefaultX(v))) return;
+      state.text_align = v;
+      state.pos_x = String(alignDefaultX(v));
+      put(PFX + 'text_align', state.text_align);
+      put(PFX + 'pos_x', state.pos_x);
+      syncPos();
+      scheduleRender();
+    });
+
+    var box = $('canvasBox');
+    box.addEventListener('pointerdown', function(e){
+      if(truthy(state.pos_locked)) return;
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      var r = box.getBoundingClientRect();
+      dragState = {
+        id: e.pointerId,
+        sx: e.clientX, sy: e.clientY,
+        px: numVal(state.pos_x, alignDefaultX(state.text_align), X_MIN, X_MAX),
+        py: numVal(state.pos_y, DEFAULT_Y, Y_MIN, Y_MAX),
+        rw: r.width, rh: r.height
+      };
+      try{ box.setPointerCapture(e.pointerId); }catch(err){}
+      box.classList.add('dragging');
+      e.preventDefault();
+    });
+    box.addEventListener('pointermove', function(e){
+      if(!dragState || e.pointerId !== dragState.id) return;
+      var nx = Math.round(dragState.px + (e.clientX - dragState.sx) * (W / dragState.rw));
+      var ny = Math.round(dragState.py + (e.clientY - dragState.sy) * (H / dragState.rh));
+      nx = Math.max(X_MIN, Math.min(X_MAX, nx));
+      ny = Math.max(Y_MIN, Math.min(Y_MAX, ny));
+      state.pos_x = String(nx); state.pos_y = String(ny);
+      syncNum('pos_x'); syncNum('pos_y');
+      scheduleRender();
+      e.preventDefault();
+    });
+    function endDrag(e){
+      if(!dragState) return;
+      if(e && e.pointerId !== undefined && e.pointerId !== dragState.id) return;
+      dragState = null;
+      box.classList.remove('dragging');
+      put(PFX + 'pos_x', state.pos_x);
+      put(PFX + 'pos_y', state.pos_y);
+    }
+    box.addEventListener('pointerup', endDrag);
+    box.addEventListener('pointercancel', endDrag);
+
+    /* generator */
+    $('genCats').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.chip') : null;
+      if(!b) return;
+      setGenCat(b.getAttribute('data-cat'));
+    });
+    $('genBtn').addEventListener('click', generateHooks);
+    $('genResults').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.sugg') : null;
+      if(!b) return;
+      var i = parseInt(b.getAttribute('data-i'), 10);
+      if(lastSuggestions[i]) applySuggestion(lastSuggestions[i]);
+    });
+
+    $('saveBtn').addEventListener('click', exportImage);
+    $('saveQuickBtn').addEventListener('click', exportImage);
+
+    /* mobile tabs (≤ 860px) */
+    $('tabbar').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.tab-btn') : null;
+      if(!b) return;
+      selectTab(b.getAttribute('data-tab'), { scroll:true });
+    });
+    $('tabbar').addEventListener('keydown', function(e){
+      var k = e.key;
+      if(k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var i = TABS.indexOf(activeTab);
+      if(k === 'ArrowRight') i = (i + 1) % TABS.length;
+      else if(k === 'ArrowLeft') i = (i + TABS.length - 1) % TABS.length;
+      else if(k === 'Home') i = 0;
+      else i = TABS.length - 1;
+      selectTab(TABS[i]);
+      var nb = $('tab-' + TABS[i]);
+      if(nb) nb.focus();
+      e.preventDefault();
+    });
+  }
+
+  /* ───────────── init ───────────── */
+
+  /* ───────────── mobile tabs (≤ 860px) ───────────── */
+  var TABS = ['bg', 'type', 'pos', 'style'];
+  var TAB_PANELS = { bg: 'bgPanel', type: 'typePanel', pos: 'posPanel', style: 'stylePanel' };
+  var activeTab = 'bg';
+
+  function applyTabs(){
+    for(var i = 0; i < TABS.length; i++){
+      var key = TABS[i];
+      var on = key === activeTab;
+      var btn = $('tab-' + key);
+      var panel = $(TAB_PANELS[key]);
+      if(btn){
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.setAttribute('tabindex', on ? '0' : '-1');
+      }
+      if(panel) panel.classList.toggle('tab-active', on);
+    }
+  }
+
+  function selectTab(key, opts){
+    if(TABS.indexOf(key) < 0) return;
+    var changed = activeTab !== key;
+    activeTab = key;
+    applyTabs();
+    if(changed && opts && opts.scroll){
+      try{ window.scrollTo(0, 0); }catch(e){}
+    }
+  }
+
+  /* 모바일에서는 위치 블록을 '위치' 탭 패널로 옮기고, 데스크톱에서는 원래 카드 안으로 되돌림 */
+  function syncPosPanel(wide){
+    var posBlock = $('posBlock'), posPanel = $('posPanel'), typePanel = $('typePanel'), gen = $('genDetails');
+    if(!posBlock || !posPanel || !typePanel) return;
+    if(wide){
+      if(posBlock.parentNode !== typePanel){
+        typePanel.insertBefore(posBlock, (gen && gen.parentNode === typePanel) ? gen : null);
+      }
+    } else if(posBlock.parentNode !== posPanel){
+      posPanel.appendChild(posBlock);
+    }
+  }
+
+  function updateWide(){
+    var wide = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : (window.innerWidth > 860);
+    if(wide) document.documentElement.setAttribute('data-wide', '');
+    else document.documentElement.removeAttribute('data-wide');
+    syncPosPanel(wide);
+    applyTabs();
+  }
+
+  function preloadInitial(){
+    pendingFontLoads++;
+    showVeil('기본 글꼴 준비 중…');
+    ensureFontsForCurrent().then(function(res){
+      pendingFontLoads = Math.max(0, pendingFontLoads - 1);
+      if(pendingFontLoads === 0) hideVeil();
+      if(res && res.some(function(x){ return !x; })) toast('기본 글꼴을 불러오지 못했어요 — 시스템 글꼴로 표시돼요');
+      scheduleRender();
+    }, function(){
+      pendingFontLoads = Math.max(0, pendingFontLoads - 1);
+      if(pendingFontLoads === 0) hideVeil();
+      scheduleRender();
+    });
+  }
+
+  function init(){
+    loadStoredUserFonts();
+    loadAccentFavs();
+    injectLocalFontFaces();
+    state = loadState();
+    initNumControls();
+    syncAll();
+    attachEvents();
+
+    resizePreview();
+    if(window.ResizeObserver){
+      try{ new ResizeObserver(function(){ resizePreview(); }).observe($('canvasBox')); }catch(e){}
+    }
+    window.addEventListener('resize', function(){ resizePreview(); });
+
+    updateWide();
+    if(window.matchMedia){
+      var mq = window.matchMedia('(min-width: 861px)');
+      if(mq.addEventListener) mq.addEventListener('change', updateWide);
+      else if(mq.addListener) mq.addListener(updateWide);
+    } else {
+      window.addEventListener('resize', updateWide);
+    }
+
+    scheduleRender();
+    preloadInitial();
+    if(firstRunFlag){
+      setTimeout(function(){
+        toast('🎲 처음 방문이라 위치·크기·정렬·프리셋을 무작위로 섞어 두었어요 — 🎲 랜덤 배치로 다시 섞을 수 있어요');
+      }, 1000);
+    }
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>
