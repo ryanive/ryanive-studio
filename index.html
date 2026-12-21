@@ -380,7 +380,7 @@ button,input,select,textarea{font-family:inherit}
 .scrim-box{background:var(--fill);border-radius:14px;padding:12px 12px 11px;margin-top:12px;min-width:0}
 .scrim-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;min-width:0}
 .scrim-head .scrim-title{font-size:13.5px;font-weight:800;letter-spacing:-0.01em;color:var(--text)}
-.scrim-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.scrim-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .scrim-preset{
   appearance:none;-webkit-appearance:none;border:0;border-radius:12px;min-height:56px;padding:7px 6px;
   background:var(--card);color:var(--text);font-family:inherit;cursor:pointer;
@@ -693,7 +693,7 @@ button,input,select,textarea{font-family:inherit}
               <span class="preset-desc">키워드 형광 강조 · 라벨</span>
             </button>
           </div>
-          <p class="hint" id="presetHint">딥스크림 하단형: 검증된 3:4 피드 안전영역 배치에 하단 딥스크림 90%를 깔아 어떤 사진에서도 글자가 또렷해요.</p>
+          <p class="hint" id="presetHint">딥스크림 하단형: 검증된 3:4 피드 안전영역 배치에 하단 딥스크림 85%를 깔아 어떤 사진에서도 글자가 또렷해요.</p>
         </div>
 
         <!-- 사진 · 영상 -->
@@ -753,27 +753,31 @@ button,input,select,textarea{font-family:inherit}
         <div class="scrim-box" id="scrimBox">
           <div class="scrim-head">
             <span class="scrim-title">하단 스크림 오퍼시티</span>
-            <span class="val" id="scrimVal" style="font-size:15px;font-weight:800">90%</span>
+            <span class="val" id="scrimVal" style="font-size:15px;font-weight:800">85%</span>
           </div>
           <div class="scrim-presets" id="scrimPresets" role="group" aria-label="스크림 오퍼시티 프리셋">
             <button type="button" class="scrim-preset" data-scrim="0" aria-pressed="false">
               <span class="p-num">0%</span>
-              <span class="p-tag">스크림 없음</span>
+              <span class="p-tag">없음</span>
             </button>
             <button type="button" class="scrim-preset" data-scrim="80" aria-pressed="false">
               <span class="p-num">80%</span>
               <span class="p-tag">조금 옅게</span>
             </button>
-            <button type="button" class="scrim-preset on" data-scrim="90" aria-pressed="true">
+            <button type="button" class="scrim-preset on" data-scrim="85" aria-pressed="true">
+              <span class="p-num">85%</span>
+              <span class="p-tag">기본</span>
+            </button>
+            <button type="button" class="scrim-preset" data-scrim="90" aria-pressed="false">
               <span class="p-num">90%</span>
-              <span class="p-tag">기본 · 딥</span>
+              <span class="p-tag">딥</span>
             </button>
           </div>
           <div class="ctrl" data-num="scrim_strength">
-            <input class="range range-fill" type="range" aria-label="하단 스크림 오퍼시티 슬라이더" style="--pct:90%" />
+            <input class="range range-fill" type="range" aria-label="하단 스크림 오퍼시티 슬라이더" style="--pct:85%" />
             <div class="step-row"></div>
           </div>
-          <p class="hint" id="scrimHint">0% · 80% · 90% 버튼 또는 슬라이더로 0~100% 조절. 90%는 Y1000→1680 ease-out 곡선으로 0→90%, Y1680→1920은 90→95%로 깊어져요. Y960 위는 원본 그대로 보존되고, 밝은 사진에선 글자 뒤 밴드를 자동으로 한 겹 더 깔아요.</p>
+          <p class="hint" id="scrimHint">0% · 80% · 85% · 90% 버튼 또는 슬라이더로 0~100% 조절. 85%가 기본값이고, 90%는 Y1000→1680 ease-out 곡선으로 0→90%, Y1680→1920은 90→95%로 깊어져요. 다른 값은 같은 곡선을 비례 조절해요. Y960 위는 원본 그대로 보존되고, 밝은 사진에선 글자 뒤 밴드를 자동으로 한 겹 더 깔아요.</p>
         </div>
 
         <!-- 3:4 가이드선 -->
@@ -1243,13 +1247,15 @@ button,input,select,textarea{font-family:inherit}
   var DEFAULT_Y = 1580;
   var SAMPLE_TEXT = '가나다라마바사 아자차카타파하 ABC abc 123';
   var PFX = 'tm.';
+  var DEFAULTS_VERSION = '2'; // v2 (2026-12-21): 스크림 기본값 90% → 85%
   var PFX_FONT = 'tm.userfont.';
   var PFX_FAVS = 'tm.accent_favs';
   var FAV_LIMIT = 12;
   var USER_FONT_LIMIT = 3 * 1024 * 1024; // 3MB
 
   // 하단 스크림: Y1000→1680 Hermite ease-out 0→90%, Y1680→1920 smoothstep 90→95%, Y<=1000은 0%
-  var SCRIM_SPEC = { y0: 1000, yk: 1680, y1: 1920, akPct: 90, a1Pct: 95, easeM0: 0.6, maxPct: 100, defaultPct: 90 };
+  // 슬라이더 값(기본 85%)은 90% 기준 곡선을 비례 스케일한다(90 → 기준 곡선과 정확히 일치, 85 → 같은 곡선의 85% 스케일)
+  var SCRIM_SPEC = { y0: 1000, yk: 1680, y1: 1920, akPct: 90, a1Pct: 95, easeM0: 0.6, maxPct: 100, defaultPct: 85 };
   // 적응형 밴드: 밝은 사진에서 스크림 위에 한 겹 더 (스크림이 켜져 있을 때만)
   var ADAPTIVE_BAND = { target: 42, cap: 0.82, zone: [80, 1250, 1000, 1500], rect: [0, 1150, 1080, 1620], blur: 80, zeroAbove: 960, fullFrom: 1120 };
   var SOFT_SHADOW = { color: '#000000', blur: 26, offsetX: 0, offsetY: 0 };
@@ -1259,11 +1265,11 @@ button,input,select,textarea{font-family:inherit}
   var PRESETS = {
     deep: {
       label: '딥스크림 하단형',
-      hint: '딥스크림 하단형: 검증된 3:4 피드 안전영역 배치에 하단 딥스크림 90%를 깔아 어떤 사진에서도 글자가 또렷해요.',
+      hint: '딥스크림 하단형: 검증된 3:4 피드 안전영역 배치에 하단 딥스크림 85%를 깔아 어떤 사진에서도 글자가 또렷해요.',
       main_family: 'pretendard', main_weight: '800', main_size: '76', main_lh: '1.16', main_track: '0',
       sub_family: 'pretendard', sub_weight: '600', sub_size: '34', sub_lh: '1.30', sub_track: '0',
       text_color: '#FFFFFF', accent_color: '#FFFFFF', accent_style: 'color', sub_style: 'plain',
-      text_shadow: '1', shadow_strength: '62', scrim_strength: '90',
+      text_shadow: '1', shadow_strength: '62', scrim_strength: '85',
       text_align: 'left', pos_x: '80', pos_y: '1580'
     },
     editorial: {
@@ -1317,7 +1323,7 @@ button,input,select,textarea{font-family:inherit}
     sub_track:  { min:-6,  max:20,   step:0.5,  dec:1, def:0,    steps:[-1,-0.5,0.5,1],    style:true },
     sub_lh:     { min:1.0, max:1.8,  step:0.01, dec:2, def:1.30, steps:[-0.1,-0.05,0.05,0.1], style:true },
     shadow_strength: { min:0, max:100, step:1, dec:0, def:62, steps:[-10,-1,1,10], style:true },
-    scrim_strength:  { min:0, max:100, step:1, dec:0, def:90, steps:[-10,-1,1,10], style:true },
+    scrim_strength:  { min:0, max:100, step:1, dec:0, def:85, steps:[-10,-1,1,10], style:true },
     pos_x:      { min:X_MIN, max:X_MAX, step:1, dec:0, def:80, steps:[-10,-1,1,10] },
     pos_y:      { min:Y_MIN, max:Y_MAX, step:1, dec:0, def:1580, steps:[-10,-1,1,10] }
   };
@@ -1672,6 +1678,18 @@ button,input,select,textarea{font-family:inherit}
     s.sub_lh = String(clampNum(s.sub_lh, 1.0, 1.8, 1.30));
     s.shadow_strength = String(numVal(s.shadow_strength, 62, 0, 100));
     s.scrim_strength = String(numVal(s.scrim_strength, SCRIM_SPEC.defaultPct, 0, SCRIM_SPEC.maxPct));
+    // 기본값 마이그레이션 (v2, 2026-12-21): 스크림 기본값 90% → 85%.
+    // 아직 사용자가 직접 바꾸지 않은 예전 기본값(90%)에만 새 기본값을 한 번 적용한다.
+    var dvRaw = getRaw(PFX + 'defaults_version');
+    var dv = parseInt(dvRaw || '0', 10) || 0;
+    if(!firstRun && dv < 2){
+      var rawScrimOld = getRaw(PFX + 'scrim_strength');
+      if(rawScrimOld !== null && String(numVal(rawScrimOld, 90, 0, SCRIM_SPEC.maxPct)) === '90'){
+        s.scrim_strength = DEFAULTS.scrim_strength;
+        put(PFX + 'scrim_strength', s.scrim_strength);
+      }
+    }
+    if(dvRaw !== DEFAULTS_VERSION) put(PFX + 'defaults_version', DEFAULTS_VERSION);
     s.text_color = normHex(s.text_color, DEFAULTS.text_color);
     s.accent_color = normHex(s.accent_color, DEFAULTS.accent_color);
     if(s.accent_style !== 'marker') s.accent_style = 'color';
@@ -3261,6 +3279,7 @@ button,input,select,textarea{font-family:inherit}
   }
 
   function syncScrimExtras(){
+    syncNum('scrim_strength');
     var pct = getNum('scrim_strength');
     $('scrimVal').textContent = pct + '%';
     var btns = document.querySelectorAll('#scrimPresets button[data-scrim]');
