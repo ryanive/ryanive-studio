@@ -95,7 +95,7 @@ button,input,select,textarea{font-family:inherit}
 .canvas-box.drag-over{box-shadow:inset 0 0 0 3px var(--accent-ui)}
 .guide-overlay{
   position:absolute;left:7.4074%;right:7.4074%;top:12.5%;bottom:12.5%;
-  border:1.5px dashed rgba(255,255,255,.88);border-radius:3px;pointer-events:none;display:none;
+  border:1.5px dashed rgba(255,255,255,.88);border-radius:3px;pointer-events:none;display:none;z-index:3;
 }
 .guide-overlay.show{display:block}
 .guide-overlay span{
@@ -103,16 +103,44 @@ button,input,select,textarea{font-family:inherit}
   font-size:10.5px;font-weight:700;line-height:1;padding:5px 8px;border-radius:999px;
   white-space:nowrap;letter-spacing:.01em;
 }
+/* 프리뷰 프레임은 릴스·캐러셀 모두 9:16 고정 — 모드를 바꿔도 박스 크기·위치가 1px도 변하지 않는다.
+   캐러셀 3:4는 같은 9:16 화면 위에서 위·아래 12.5%(y=0~240·1680~1920)만 암막으로 가린다. */
+.crop-mask{
+  position:absolute;left:0;right:0;height:12.5%;display:none;pointer-events:none;z-index:2;
+  background-color:rgba(10,12,16,.82);
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.065) 0,rgba(255,255,255,.065) 1.5px,rgba(255,255,255,0) 1.5px,rgba(255,255,255,0) 9px);
+}
+.crop-mask-top{top:0}
+.crop-mask-bottom{bottom:0}
+.crop-mask .crop-tag{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  color:rgba(255,255,255,.86);font-size:11px;font-weight:800;line-height:1;
+  letter-spacing:.02em;white-space:nowrap;
+}
+/* 선택된 3:4(1080×1440) 영역 테두리 — 박스 폭 전체 × y=240~1680 */
+.crop-frame{
+  position:absolute;left:0;right:0;top:12.5%;bottom:12.5%;display:none;pointer-events:none;z-index:3;
+  border-top:2px solid rgba(255,255,255,.95);border-bottom:2px solid rgba(255,255,255,.95);
+}
+.canvas-box[data-ratio="carousel"] .guide-overlay{display:none}
+.canvas-box[data-ratio="carousel"] .crop-mask,
+.canvas-box[data-ratio="carousel"] .crop-frame{display:block}
+/* 가이드 스위치를 끄면 캐러셀의 3:4 테두리 강조도 끈다(암막은 유지) */
+.canvas-box[data-ratio="carousel"].guide-off .crop-frame{display:none}
+/* 프리셋 배지(좌상단)가 보이는 데스크톱에서는 상단 크롭 라벨을 오른쪽으로 비켜 겹침을 막는다 */
+@media (min-width:861px){
+  .canvas-box[data-ratio="carousel"] .crop-mask-top .crop-tag{left:auto;right:10px;transform:translateY(-50%)}
+}
 .badge-preset{
   position:absolute;left:8px;top:8px;background:rgba(255,255,255,.94);color:#111214;
   font-size:11px;font-weight:800;line-height:1;padding:6px 9px;border-radius:999px;
-  display:none;pointer-events:none;
+  display:none;pointer-events:none;z-index:4;
 }
 .badge-preset.show{display:block}
 
 .f-load{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:8px;
   background:rgba(10,10,14,.78);color:#fff;border-radius:12px;padding:9px 12px;
-  font-size:12.5px;font-weight:700;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  font-size:12.5px;font-weight:700;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:4;
 }
 .f-load[hidden]{display:none !important}
 .spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;flex:0 0 auto;animation:spin .8s linear infinite}
@@ -168,6 +196,9 @@ button,input,select,textarea{font-family:inherit}
 }
 .seg button:active{transform:scale(.97)}
 .seg button.on{background:var(--key);color:var(--on-key)}
+.ratio-seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:6px 4px;line-height:1.15}
+.ratio-seg .r-main{font-size:14px;font-weight:800;letter-spacing:-0.01em}
+.ratio-seg .r-sub{font-size:11px;font-weight:700;opacity:.72;font-variant-numeric:tabular-nums}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{
@@ -614,7 +645,7 @@ button,input,select,textarea{font-family:inherit}
     <svg class="brand-mark" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#111214"/><rect x="7.5" y="8.5" width="23" height="21" rx="4" fill="none" stroke="#fff" stroke-width="1.7"/><rect x="11.5" y="18.5" width="15" height="3.2" rx="1.6" fill="#fff"/><rect x="11.5" y="23.4" width="9" height="2.4" rx="1.2" fill="#FFD43B"/></svg>
     <div class="brand-txt">
       <h1 class="title">썸네일 메이커</h1>
-      <div class="subtitle">1080×1920 · 9:16 릴스 썸네일 스튜디오 · 설정은 이 브라우저에 자동 저장</div>
+      <div class="subtitle" id="subtitle">1080×1920 · 9:16 릴스 썸네일 스튜디오 · 설정은 이 브라우저에 자동 저장</div>
     </div>
   </header>
 
@@ -622,24 +653,27 @@ button,input,select,textarea{font-family:inherit}
     <!-- ───────────── left: preview ───────────── -->
     <div class="left">
       <div class="stage" id="stage">
-        <div class="canvas-box" id="canvasBox">
+        <div class="canvas-box" id="canvasBox" data-ratio="reels">
           <canvas id="preview" aria-label="썸네일 9:16 미리보기"></canvas>
           <div class="guide-overlay" id="guideOverlay" aria-hidden="true"><span>3:4 피드 안전영역</span></div>
+          <div class="crop-mask crop-mask-top" id="cropMaskTop" aria-hidden="true"><span class="crop-tag">잘림 · 3:4 크롭</span></div>
+          <div class="crop-frame" id="cropFrame" aria-hidden="true"></div>
+          <div class="crop-mask crop-mask-bottom" id="cropMaskBottom" aria-hidden="true"><span class="crop-tag">잘림 · 3:4 크롭</span></div>
           <div class="badge-preset show" id="presetBadge">딥스크림 하단형</div>
           <div class="f-load" id="fontLoading" hidden role="status" aria-live="polite">
             <span class="spinner" aria-hidden="true"></span>
             <span id="fontLoadingText">글꼴 불러오는 중…</span>
           </div>
         </div>
-        <!-- 모바일 전용 빠른 버튼: 3:4 가이드 토글 · JPG 저장 -->
+        <!-- 모바일 전용 빠른 버튼: 3:4 가이드 토글 · 저장 -->
         <div class="quick-tools" id="quickTools">
           <button type="button" class="quick-btn" id="guideQuickBtn" aria-pressed="true" aria-label="3:4 피드 안전영역 가이드선 켜기·끄기">
             <svg class="q-glyph" aria-hidden="true"><use href="#glyph-guide"></use></svg>
             <span>3:4</span>
           </button>
-          <button type="button" class="quick-btn key" id="saveQuickBtn" aria-label="JPG 저장 (1080×1920)">
+          <button type="button" class="quick-btn key" id="saveQuickBtn" aria-label="PNG 저장 (1080×1920)">
             <svg class="q-glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
-            <span>JPG 저장</span>
+            <span id="saveQuickLabel">PNG 저장</span>
           </button>
         </div>
       </div>
@@ -658,7 +692,7 @@ button,input,select,textarea{font-family:inherit}
 
       <button type="button" class="btn key big block" id="saveBtn">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
-        <span id="saveLabel">JPG 저장 (1080×1920)</span>
+        <span id="saveLabel">PNG 저장 (1080×1920)</span>
       </button>
       <p class="hint center">워터마크 없이 저장돼요 · 사진은 기기 밖으로 전송되지 않아요</p>
     </div>
@@ -671,6 +705,16 @@ button,input,select,textarea{font-family:inherit}
         <div class="sec-head">
           <h2 class="sec-title" id="bgTitle">배경 · 스크림</h2>
           <span class="sec-note" id="photoMeta">기본 샘플 배경</span>
+        </div>
+
+        <!-- 비율 · 캔버스 -->
+        <div class="sub-block">
+          <div class="block-k">비율 · 캔버스 <span class="block-note" id="ratioNote">릴스 9:16 · 1080×1920</span></div>
+          <div class="seg ratio-seg" id="segRatio" role="group" aria-label="캔버스 비율 선택">
+            <button type="button" data-ratio="reels" class="on" aria-pressed="true"><span class="r-main">릴스 9:16</span><span class="r-sub">1080×1920 · PNG</span></button>
+            <button type="button" data-ratio="carousel" aria-pressed="false"><span class="r-main">캐러셀 3:4</span><span class="r-sub">1080×1440 · JPG</span></button>
+          </div>
+          <p class="hint" id="ratioHint">가운데 점선이 3:4 안전영역이에요. 문구·스크림·위치(X·Y)는 캐러셀 3:4와 똑같이 공유해요.</p>
         </div>
 
         <!-- 스타일 프리셋 -->
@@ -734,7 +778,7 @@ button,input,select,textarea{font-family:inherit}
 
           <div class="field" style="margin-top:12px">
             <div class="field-label"><label for="zoomRange">사진 확대</label><span class="val" id="zoomVal">100%</span></div>
-            <input class="range" id="zoomRange" type="range" min="100" max="300" step="5" value="100" />
+            <input class="range" id="zoomRange" type="range" min="100" max="400" step="5" value="100" />
           </div>
           <div class="two-col">
             <div class="field" style="margin-bottom:0">
@@ -786,7 +830,7 @@ button,input,select,textarea{font-family:inherit}
             <span class="sw" aria-hidden="true"></span>
             <span>3:4 피드 안전영역 가이드선</span>
           </button>
-          <p class="hint">9:16 미리보기 위에만 보이는 점선이에요. 저장되는 JPG에는 들어가지 않아요.</p>
+          <p class="hint">미리보기 위에만 보이는 가이드선이에요. 저장되는 이미지에는 들어가지 않아요. 캐러셀 3:4에서는 가운데 3:4 영역의 흰색 테두리로 보여요.</p>
         </div>
       </section>
 
@@ -800,19 +844,19 @@ button,input,select,textarea{font-family:inherit}
         <!-- 메인 문구 -->
         <div class="field">
           <label class="field-label" for="hookLine1"><span>메인 문구 1줄</span></label>
-          <input class="inp" id="hookLine1" type="text" autocomplete="off" placeholder="예: 이번 주 꼭 저장할" />
+          <input class="inp" id="hookLine1" type="text" autocomplete="off" placeholder="메인 문구를 입력해 주세요" />
         </div>
         <div class="field">
           <label class="field-label" for="hookLine2"><span>메인 문구 2줄 <span style="opacity:.7">(비워도 돼요)</span></span></label>
-          <input class="inp" id="hookLine2" type="text" autocomplete="off" placeholder="예: *포인트* 정리" />
+          <input class="inp" id="hookLine2" type="text" autocomplete="off" placeholder="두 번째 줄 (비워도 돼요)" />
         </div>
-        <p class="hint" style="margin-top:-4px;margin-bottom:12px"><b class="em">*강조할 단어*</b>처럼 별표로 감싸면 강조 색이 적용돼요. 예: <b class="em">*포인트*</b> 정리</p>
+        <p class="hint" style="margin-top:-4px;margin-bottom:12px"><b class="em">*강조할 단어*</b>처럼 별표로 감싸면 강조 색이 적용돼요. 예: <b class="em">*강조*</b>할 단어</p>
 
         <!-- 소제목: 기본 숨김, + 소제목 추가 로만 열기 -->
         <button type="button" class="btn block sub-add-btn" id="subAddBtn" aria-expanded="false" aria-controls="subPanel">+ 소제목 추가</button>
         <div class="sub-panel" id="subPanel" hidden>
           <div class="sub-head">
-            <div class="block-k" style="margin:0">소제목 <span class="block-note">지역 · 가게명 라벨</span></div>
+            <div class="block-k" style="margin:0">소제목 <span class="block-note">서브 타이틀</span></div>
             <button type="button" class="btn small" id="subRemoveBtn">× 소제목 제거</button>
           </div>
 
@@ -822,19 +866,19 @@ button,input,select,textarea{font-family:inherit}
           </div>
           <div class="two-col" style="margin-top:12px">
             <div class="field" style="margin-bottom:0">
-              <label class="field-label" for="subRegion"><span id="subRegionLabel">지역</span></label>
-              <input class="inp" id="subRegion" type="text" autocomplete="off" placeholder="예: 성수동" />
+              <label class="field-label" for="subRegion"><span id="subRegionLabel">서브 타이틀</span></label>
+              <input class="inp" id="subRegion" type="text" autocomplete="off" placeholder="서브 타이틀을 입력해 주세요" />
             </div>
             <div class="field" style="margin-bottom:0">
-              <label class="field-label" for="subPlace"><span id="subPlaceLabel">가게명 · 장소</span></label>
-              <input class="inp" id="subPlace" type="text" autocomplete="off" placeholder="예: 카페" />
+              <label class="field-label" for="subPlace"><span id="subPlaceLabel">추가 문구</span></label>
+              <input class="inp" id="subPlace" type="text" autocomplete="off" placeholder="추가 문구를 입력해 주세요 (비워도 돼요)" />
             </div>
           </div>
           <button type="button" class="switch-row" id="ovsAccentSwitch" role="switch" aria-checked="true" style="margin-top:8px">
             <span class="sw" aria-hidden="true"></span>
             <span>영문 도시명에 포인트 컬러</span>
           </button>
-          <p class="hint" id="subFormatHint">표시: 서울 · 카페</p>
+          <p class="hint" id="subFormatHint">표시: 서브 타이틀은 여기에 쓰세요</p>
 
           <div class="type-block" style="margin-top:12px">
             <div class="type-k">소제목 폰트 · 크기 · 자간 · 행간</div>
@@ -972,11 +1016,11 @@ button,input,select,textarea{font-family:inherit}
             <div class="two-col">
               <div class="field" style="margin-bottom:0">
                 <label class="field-label" for="genRegion"><span>지역 · 동네</span></label>
-                <input class="inp" id="genRegion" type="text" autocomplete="off" placeholder="예: 성수동" />
+                <input class="inp" id="genRegion" type="text" autocomplete="off" placeholder="동네 이름을 입력해 주세요" />
               </div>
               <div class="field" style="margin-bottom:0">
                 <label class="field-label" for="genPlace"><span>상호 · 장소</span></label>
-                <input class="inp" id="genPlace" type="text" autocomplete="off" placeholder="예: 카페" />
+                <input class="inp" id="genPlace" type="text" autocomplete="off" placeholder="가게 이름을 입력해 주세요" />
               </div>
             </div>
             <div class="field" style="margin-top:12px">
@@ -1247,11 +1291,23 @@ button,input,select,textarea{font-family:inherit}
   var DEFAULT_Y = 1580;
   var SAMPLE_TEXT = '가나다라마바사 아자차카타파하 ABC abc 123';
   var PFX = 'tm.';
-  var DEFAULTS_VERSION = '2'; // v2 (2026-12-21): 스크림 기본값 90% → 85%
+  var DEFAULTS_VERSION = '3'; // v2: 스크림 기본값 90% → 85% · v3 (2026-12-22): 공개용 기본 예시 문구·서브 타이틀 기본 켜짐·비율 기본값
   var PFX_FONT = 'tm.userfont.';
   var PFX_FAVS = 'tm.accent_favs';
   var FAV_LIMIT = 12;
   var USER_FONT_LIMIT = 3 * 1024 * 1024; // 3MB
+  // 사진 확대 슬라이더 최대값(%). 기본 100%는 가로 폭(1080px) 기준 맞춤이라,
+  // 3:4(133%)·4:5(142%)·16:9(316%) 사진도 손으로 키워 9:16 세로 전체를 채울 수 있게 400%까지 연다.
+  var PHOTO_ZOOM_MAX = 400;
+  // 캔버스 비율 모드 — 내부 좌표(pos_x·pos_y·스크림·밴드·문구)는 항상 1080×1920 논리 좌표 하나를 공통으로 쓴다.
+  // 장면(폭 맞춤 사진·샘플 배경·스크림·문구)은 두 모드에서 100% 같은 9:16 장면으로 그리고,
+  // 캐러셀 3:4는 그 장면의 중앙 y=240~1680을 1:1로 잘라 1080×1440 JPG(품질 0.95)로 저장한다.
+  // 미리보기 프레임은 모드와 무관하게 9:16 고정이고, 캐러셀일 때 위·아래 12.5%만 CSS 암막으로 가린다.
+  var CANVAS = {
+    reels:    { key:'reels',    name:'릴스 9:16',  ratioLabel:'9:16 릴스',  dim:'1080×1920', viewH:1920, yOff:0,   ext:'png', mime:'image/png',  fmt:'PNG', quality:null, filePrefix:'thumbnail_' },
+    carousel: { key:'carousel', name:'캐러셀 3:4', ratioLabel:'3:4 캐러셀', dim:'1080×1440', viewH:1440, yOff:240, ext:'jpg', mime:'image/jpeg', fmt:'JPG', quality:0.95, filePrefix:'thumbnail_carousel_' }
+  };
+  function canvasCfg(){ return (state && state.canvas_ratio === 'carousel') ? CANVAS.carousel : CANVAS.reels; }
 
   // 하단 스크림: Y1000→1680 Hermite ease-out 0→90%, Y1680→1920 smoothstep 90→95%, Y<=1000은 0%
   // 슬라이더 값(기본 85%)은 90% 기준 곡선을 비례 스케일한다(90 → 기준 곡선과 정확히 일치, 85 → 같은 곡선의 85% 스케일)
@@ -1293,19 +1349,20 @@ button,input,select,textarea{font-family:inherit}
   };
 
   var DEFAULTS = {
-    hook_line1: '이번 주 꼭 저장할',
-    hook_line2: '*포인트* 정리',
-    sub_enabled: '0',
+    canvas_ratio: 'reels',
+    hook_line1: 'RYANIVE',
+    hook_line2: '팔로우 해줭♥',
+    sub_enabled: '1',
     sub_layout: 'below',
     sub_color: '',
-    sub_region: '서울',
-    sub_place: '카페',
+    sub_region: '서브 타이틀은 여기에 쓰세요',
+    sub_place: '',
     is_overseas: '0',
     overseas_city_accent: '1',
-    dom_region: '서울',
-    dom_place: '카페',
-    ovs_city: 'OSAKA',
-    ovs_place: '카페',
+    dom_region: '서브 타이틀은 여기에 쓰세요',
+    dom_place: '',
+    ovs_city: '',
+    ovs_place: '',
     style_preset: 'deep',
     guide_on: '1',
     pos_locked: '0',
@@ -1376,6 +1433,7 @@ button,input,select,textarea{font-family:inherit}
   var fontTextTimer = 0;
   var noiseCanvas = null;
   var sceneCanvas = null, sceneCtx = null, textCanvas = null, textCtx = null;
+  var exportCanvas = null, exportCtx = null;
   var shadowCanvas = null, shadowCtx = null, analysisCanvas = null, analysisCtx = null;
   var scrimCacheCanvas = null, scrimCacheData = null, scrimCacheKey = '', canFilterBlur = null;
   var fontLoaded = {}; // fontId -> { all:true } | { 400:true, ... }
@@ -1689,6 +1747,24 @@ button,input,select,textarea{font-family:inherit}
         put(PFX + 'scrim_strength', s.scrim_strength);
       }
     }
+    // v3 (2026-12-22): 공개용 기본 예시 문구(메인 2줄 + 서브 타이틀) 변경.
+    // 아직 사용자가 직접 바꾸지 않은 예전 기본 예시값에만 새 기본값을 한 번 적용한다.
+    if(!firstRun && dv < 3){
+      if(getRaw(PFX + 'hook_line1') === '이번 주 꼭 저장할'){ s.hook_line1 = DEFAULTS.hook_line1; put(PFX + 'hook_line1', s.hook_line1); }
+      if(getRaw(PFX + 'hook_line2') === '*포인트* 정리'){ s.hook_line2 = DEFAULTS.hook_line2; put(PFX + 'hook_line2', s.hook_line2); }
+      var oldSubUntouched = (getRaw(PFX + 'sub_enabled') === '0' || getRaw(PFX + 'sub_enabled') === null) &&
+        (getRaw(PFX + 'sub_region') === '서울' || getRaw(PFX + 'sub_region') === null) &&
+        (getRaw(PFX + 'sub_place') === '카페' || getRaw(PFX + 'sub_place') === null) &&
+        (getRaw(PFX + 'sub_color') === null || getRaw(PFX + 'sub_color') === '');
+      if(oldSubUntouched){
+        s.sub_enabled = DEFAULTS.sub_enabled; put(PFX + 'sub_enabled', s.sub_enabled);
+        s.sub_region = DEFAULTS.sub_region; put(PFX + 'sub_region', s.sub_region);
+        s.sub_place = DEFAULTS.sub_place; put(PFX + 'sub_place', s.sub_place);
+        s.dom_region = DEFAULTS.dom_region; put(PFX + 'dom_region', s.dom_region);
+        s.dom_place = DEFAULTS.dom_place; put(PFX + 'dom_place', s.dom_place);
+      }
+      if(getRaw(PFX + 'canvas_ratio') === null){ s.canvas_ratio = DEFAULTS.canvas_ratio; put(PFX + 'canvas_ratio', s.canvas_ratio); }
+    }
     if(dvRaw !== DEFAULTS_VERSION) put(PFX + 'defaults_version', DEFAULTS_VERSION);
     s.text_color = normHex(s.text_color, DEFAULTS.text_color);
     s.accent_color = normHex(s.accent_color, DEFAULTS.accent_color);
@@ -1696,9 +1772,10 @@ button,input,select,textarea{font-family:inherit}
     if(s.sub_style !== 'pill') s.sub_style = 'plain';
     if(s.style_preset !== 'custom' && s.style_preset !== 'random' && !PRESETS[s.style_preset]) s.style_preset = 'custom';
     s.text_align = alignKey(s.text_align);
+    if(s.canvas_ratio !== 'reels' && s.canvas_ratio !== 'carousel') s.canvas_ratio = DEFAULTS.canvas_ratio;
     s.pos_x = String(numVal(s.pos_x, alignDefaultX(s.text_align), X_MIN, X_MAX));
     s.pos_y = String(numVal(s.pos_y, DEFAULT_Y, Y_MIN, Y_MAX));
-    s.photo_zoom = String(numVal(s.photo_zoom, 100, 100, 300));
+    s.photo_zoom = String(numVal(s.photo_zoom, 100, 100, PHOTO_ZOOM_MAX));
     s.photo_x = String(numVal(s.photo_x, 0, -100, 100));
     s.photo_y = String(numVal(s.photo_y, 0, -100, 100));
     if(s.is_overseas === '1'){ s.ovs_city = s.sub_region; s.ovs_place = s.sub_place; }
@@ -1810,10 +1887,13 @@ button,input,select,textarea{font-family:inherit}
   function drawPhoto(ctx){
     if(!(photoImg && photoImg.complete && photoImg.naturalWidth > 0)) return false;
     var iw = photoImg.naturalWidth, ih = photoImg.naturalHeight;
-    var zoom = clampNum(state.photo_zoom, 100, 300, 100) / 100;
+    var zoom = clampNum(state.photo_zoom, 100, PHOTO_ZOOM_MAX, 100) / 100;
     var px = clampNum(state.photo_x, -100, 100, 0) / 100;
     var py = clampNum(state.photo_y, -100, 100, 0) / 100;
-    var scale = Math.max(W / iw, H / ih) * zoom;
+    // 가로(1080px) 기준 맞춤 + 세로 가운데 정렬 — 두 모드(reels·carousel) 모두 같은 장면을 쓴다.
+    // 3:4 사진은 1080×1440(y=240~1680)에 확대 1.0·잘림 0으로 그대로 들어가고, 9:16 사진은 1080×1920을 꽉 채운다.
+    // 세로가 짧은 사진(3:4·4:5·16:9 등)의 빈 위·아래는 sceneCanvas의 어두운 배경(#0A0A0C)으로 남는다.
+    var scale = (W / iw) * zoom;
     var dw = iw * scale, dh = ih * scale;
     var ox = (W - dw) / 2 + px * (W * 0.5);
     var oy = (H - dh) / 2 + py * (H * 0.5);
@@ -2347,7 +2427,7 @@ button,input,select,textarea{font-family:inherit}
     render();
   }
 
-  /* ───────────── export (JPG 1080×1920 · 워터마크 없음) ───────────── */
+  /* ───────────── export (릴스 9:16 PNG 1080×1920 · 캐러셀 3:4 JPG 1080×1440 q=0.95 · 워터마크 없음) ───────────── */
 
   function dataUrlToBlob(dataUrl){
     try{
@@ -2362,6 +2442,33 @@ button,input,select,textarea{font-family:inherit}
     }catch(e){ return null; }
   }
 
+  function exportCanvasFor(cfg){
+    // 릴스는 1080×1920 장면을 그대로 저장하고, 캐러셀 3:4는 같은 장면의 3:4 영역(y=240~1680)을 1:1로 잘라 1080×1440으로 저장한다
+    if(cfg === CANVAS.reels) return sceneCanvas;
+    if(!exportCanvas){ exportCanvas = document.createElement('canvas'); exportCtx = exportCanvas.getContext('2d'); }
+    if(exportCanvas.width !== W || exportCanvas.height !== cfg.viewH){ exportCanvas.width = W; exportCanvas.height = cfg.viewH; }
+    exportCtx.setTransform(1, 0, 0, 1, 0, 0);
+    exportCtx.globalAlpha = 1;
+    exportCtx.globalCompositeOperation = 'source-over';
+    exportCtx.imageSmoothingEnabled = false;
+    exportCtx.clearRect(0, 0, W, cfg.viewH);
+    exportCtx.drawImage(sceneCanvas, 0, cfg.yOff, W, cfg.viewH, 0, 0, W, cfg.viewH);
+    return exportCanvas;
+  }
+
+  function encodeCanvas(out, cfg){
+    return new Promise(function(resolve){
+      try{
+        function viaDataUrl(){ resolve(dataUrlToBlob(cfg.quality == null ? out.toDataURL(cfg.mime) : out.toDataURL(cfg.mime, cfg.quality))); }
+        if(out.toBlob){
+          out.toBlob(function(b){ if(b) resolve(b); else viaDataUrl(); }, cfg.mime, cfg.quality == null ? undefined : cfg.quality);
+        } else {
+          viaDataUrl();
+        }
+      }catch(e){ resolve(null); }
+    });
+  }
+
   function exportImage(){
     if(exporting) return;
     exporting = true;
@@ -2370,9 +2477,11 @@ button,input,select,textarea{font-family:inherit}
     ensureFontsForCurrent().then(function(){
       hideVeil();
       renderScene();
+      var cfg = canvasCfg();
+      var out = exportCanvasFor(cfg);
       var d = new Date();
-      var name = 'thumbnail_' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + '.jpg';
-      function done(blob){
+      var name = cfg.filePrefix + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + '.' + cfg.ext;
+      encodeCanvas(out, cfg).then(function(blob){
         exporting = false;
         if(btn) btn.blur();
         if(!blob){ toast('이미지를 저장하지 못했어요. 다시 한번 눌러 주세요'); return; }
@@ -2388,22 +2497,11 @@ button,input,select,textarea{font-family:inherit}
             try{ a.remove(); }catch(e){}
             try{ URL.revokeObjectURL(href); }catch(e){}
           }, 60000);
-          toast('1080×1920 JPG 준비 완료 — 공유 시트에서 저장하세요');
+          toast(cfg.dim + ' ' + cfg.fmt + ' 준비 완료 — 공유 시트에서 저장하세요');
         }catch(err){
           toast('이미지를 저장하지 못했어요. 다시 한번 눌러 주세요');
         }
-      }
-      try{
-        if(sceneCanvas.toBlob){
-          sceneCanvas.toBlob(function(b){
-            done(b || dataUrlToBlob(sceneCanvas.toDataURL('image/jpeg', 0.92)));
-          }, 'image/jpeg', 0.92);
-        } else {
-          done(dataUrlToBlob(sceneCanvas.toDataURL('image/jpeg', 0.92)));
-        }
-      }catch(err){
-        done(null);
-      }
+      });
     }).catch(function(){
       hideVeil();
       exporting = false;
@@ -3056,16 +3154,16 @@ button,input,select,textarea{font-family:inherit}
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-    $('subRegionLabel').textContent = ovs ? '영문 도시명' : '지역';
-    $('subPlaceLabel').textContent = ovs ? '한글 가게명 · 장소' : '가게명 · 장소';
-    $('subRegion').placeholder = ovs ? '예: OSAKA' : '예: 성수동';
-    $('subPlace').placeholder = ovs ? '예: 카페' : '예: 카페';
+    $('subRegionLabel').textContent = ovs ? '영문 도시명' : '서브 타이틀';
+    $('subPlaceLabel').textContent = ovs ? '한글 가게명' : '추가 문구';
+    $('subRegion').placeholder = ovs ? '영문 도시명을 입력해 주세요' : '서브 타이틀을 입력해 주세요';
+    $('subPlace').placeholder = '추가 문구를 입력해 주세요 (비워도 돼요)';
     $('subRegion').value = state.sub_region;
     $('subPlace').value = state.sub_place;
     $('ovsAccentSwitch').hidden = !ovs;
     $('ovsAccentSwitch').setAttribute('aria-checked', truthy(state.overseas_city_accent) ? 'true' : 'false');
     var line = [String(state.sub_region || '').trim(), String(state.sub_place || '').trim()].filter(Boolean).join(' · ');
-    $('subFormatHint').textContent = '표시: ' + (line || '지역과 가게명을 입력해 주세요');
+    $('subFormatHint').textContent = '표시: ' + (line || '문구를 입력해 주세요');
   }
 
   function syncColors(){
@@ -3318,8 +3416,34 @@ button,input,select,textarea{font-family:inherit}
     var on = truthy(state.guide_on);
     $('guideSwitch').setAttribute('aria-checked', on ? 'true' : 'false');
     $('guideOverlay').classList.toggle('show', on);
+    $('canvasBox').classList.toggle('guide-off', !on);
     var qb = $('guideQuickBtn');
     if(qb) qb.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function syncRatio(){
+    if(!state.canvas_ratio || !CANVAS[state.canvas_ratio]) state.canvas_ratio = 'reels';
+    var cfg = canvasCfg();
+    var btns = document.querySelectorAll('#segRatio button');
+    for(var i = 0; i < btns.length; i++){
+      var b = btns[i];
+      var on = b.getAttribute('data-ratio') === cfg.key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    $('canvasBox').setAttribute('data-ratio', cfg.key);
+    var sub = $('subtitle');
+    if(sub) sub.textContent = cfg.dim + ' · ' + cfg.ratioLabel + ' 썸네일 스튜디오 · 설정은 이 브라우저에 자동 저장';
+    var note = $('ratioNote');
+    if(note) note.textContent = cfg.name + ' · ' + cfg.dim;
+    $('preview').setAttribute('aria-label', cfg.key === 'carousel' ? '캐러셀 3:4 미리보기 (릴스 9:16에서 위아래를 잘라낸 1080×1440)' : '썸네일 9:16 미리보기 (1080×1920)');
+    var rh = $('ratioHint');
+    if(rh) rh.textContent = cfg.key === 'carousel'
+      ? '위·아래 어두운 12.5%는 잘려요. 밝게 남는 가운데 3:4가 1080×1440 JPG로 저장돼요.'
+      : '가운데 점선이 3:4 안전영역이에요. 문구·스크림·위치(X·Y)는 캐러셀 3:4와 똑같이 공유해요.';
+    $('saveLabel').textContent = cfg.fmt + ' 저장 (' + cfg.dim + ')';
+    var ql = $('saveQuickLabel'); if(ql) ql.textContent = cfg.fmt + ' 저장';
+    var qb = $('saveQuickBtn'); if(qb) qb.setAttribute('aria-label', cfg.fmt + ' 저장 (' + cfg.dim + ')');
   }
 
   function toggleGuide(){
@@ -3373,9 +3497,12 @@ button,input,select,textarea{font-family:inherit}
     syncScrimExtras();
     syncPos();
     syncGuide();
+    syncRatio();
     syncPhoto();
-    $('genRegion').value = state.sub_region || '';
-    $('genPlace').value = state.sub_place || '';
+    var genR = state.sub_region || '', genP = state.sub_place || '';
+    if(genR === DEFAULTS.sub_region && genP === DEFAULTS.sub_place){ genR = ''; genP = ''; }
+    $('genRegion').value = genR;
+    $('genPlace').value = genP;
     setGenCat(genCat);
   }
 
@@ -3395,6 +3522,20 @@ button,input,select,textarea{font-family:inherit}
     var pct = numVal(v, SCRIM_SPEC.defaultPct, 0, SCRIM_SPEC.maxPct);
     applyNum('scrim_strength', pct);
     if(announce) toast('스크림 오퍼시티 ' + pct + '%로 맞췄어요');
+  }
+
+  function setRatio(key){
+    key = (key === 'carousel') ? 'carousel' : 'reels';
+    if(state.canvas_ratio === key) return;
+    state.canvas_ratio = key;
+    put(PFX + 'canvas_ratio', key);
+    adaptiveCacheKey = '';
+    syncRatio();
+    resizePreview();
+    scheduleRender();
+    toast(key === 'carousel'
+      ? '캐러셀 3:4 (1080×1440) — 프레임은 그대로, 위·아래만 잘려 저장돼요'
+      : '릴스 9:16 (1080×1920)으로 바꿨어요 — 프레임은 그대로예요');
   }
 
   function setOverseas(on){
@@ -3713,7 +3854,7 @@ button,input,select,textarea{font-family:inherit}
       syncSub();
       preloadTextFonts();
       scheduleRender();
-      toast('소제목을 추가했어요 — 지역·가게명을 입력해 보세요');
+      toast('소제목을 추가했어요 — 문구를 입력해 보세요');
       var sr = $('subRegion');
       if(sr){ try{ sr.focus({ preventScroll: false }); }catch(e){} }
     });
@@ -3850,6 +3991,11 @@ button,input,select,textarea{font-family:inherit}
     });
     $('guideSwitch').addEventListener('click', toggleGuide);
     $('guideQuickBtn').addEventListener('click', toggleGuide);
+    $('segRatio').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-ratio]') : null;
+      if(!b) return;
+      setRatio(b.getAttribute('data-ratio'));
+    });
 
     /* typography */
     $('mainFontBtn').addEventListener('click', function(){ openPicker('main'); });
@@ -3910,7 +4056,7 @@ button,input,select,textarea{font-family:inherit}
     });
 
     $('zoomRange').addEventListener('input', function(){
-      state.photo_zoom = String(numVal(this.value, 100, 100, 300)); put(PFX + 'photo_zoom', state.photo_zoom);
+      state.photo_zoom = String(numVal(this.value, 100, 100, PHOTO_ZOOM_MAX)); put(PFX + 'photo_zoom', state.photo_zoom);
       $('zoomVal').textContent = state.photo_zoom + '%';
       scheduleRender();
     });
