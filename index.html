@@ -54,7 +54,7 @@
 [hidden]{display:none !important}
 html,body{
   margin:0;padding:0;background:var(--ground);color:var(--text);
-  font-family:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-family:'Noto Sans KR',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;
   overflow-x:clip;font-variant-numeric:tabular-nums;
   -webkit-text-size-adjust:100%;
@@ -250,15 +250,15 @@ button,input,select,textarea{font-family:inherit}
 .pv::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 80% at 70% 20%,#c98a52 0%,transparent 55%),radial-gradient(100% 70% at 20% 60%,#5b4a6b 0%,transparent 60%),linear-gradient(#3b2f28,#1a1512)}
 .pv .l1,.pv .l2,.pv .sub{position:absolute;display:block;border-radius:2px}
 .pv-deep::after{content:'';position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,0))}
-.pv-deep .l1{left:10%;bottom:25%;width:64%;height:9%;background:#fff}
-.pv-deep .l2{left:10%;bottom:13%;width:46%;height:9%;background:#fff}
+.pv-deep .l1{left:50%;transform:translateX(-50%);top:40%;width:64%;height:9%;background:#fff}
+.pv-deep .l2{left:50%;transform:translateX(-50%);top:52%;width:46%;height:9%;background:#fff}
 .pv-editorial::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.22),rgba(0,0,0,0) 55%)}
-.pv-editorial .l1{left:10%;top:16%;width:70%;height:6%;background:#fffdf7}
-.pv-editorial .l2{left:10%;top:26%;width:48%;height:6%;background:#f2dca8}
+.pv-editorial .l1{left:50%;transform:translateX(-50%);top:26%;width:70%;height:6%;background:#fffdf7}
+.pv-editorial .l2{left:50%;transform:translateX(-50%);top:36%;width:48%;height:6%;background:#f2dca8}
 .pv-point::after{content:'';position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0))}
-.pv-point .l1{left:10%;bottom:31%;width:62%;height:10%;background:#fff}
-.pv-point .mk{position:absolute;left:40%;bottom:31%;width:32%;height:10%;background:#FFD43B;display:block;border-radius:2px}
-.pv-point .l2{left:10%;bottom:13%;width:58%;height:9%;background:#FFD43B;border-radius:999px}
+.pv-point .l1{left:50%;transform:translateX(-50%);top:40%;width:62%;height:10%;background:#fff}
+.pv-point .mk{position:absolute;left:43%;top:40%;width:31%;height:10%;background:#FFD43B;display:block;border-radius:2px}
+.pv-point .l2{left:50%;transform:translateX(-50%);top:54%;width:58%;height:9%;background:#FFD43B;border-radius:999px}
 .preset-name{font-size:12.5px;font-weight:800;line-height:1.25;letter-spacing:-0.01em}
 .preset-desc{font-size:11px;font-weight:600;color:var(--quiet);line-height:1.3}
 
@@ -659,7 +659,7 @@ button,input,select,textarea{font-family:inherit}
           <div class="crop-mask crop-mask-top" id="cropMaskTop" aria-hidden="true"><span class="crop-tag">잘림 · 3:4 크롭</span></div>
           <div class="crop-frame" id="cropFrame" aria-hidden="true"></div>
           <div class="crop-mask crop-mask-bottom" id="cropMaskBottom" aria-hidden="true"><span class="crop-tag">잘림 · 3:4 크롭</span></div>
-          <div class="badge-preset show" id="presetBadge">딥스크림 하단형</div>
+          <div class="badge-preset show" id="presetBadge">딥스크림 중앙형</div>
           <div class="f-load" id="fontLoading" hidden role="status" aria-live="polite">
             <span class="spinner" aria-hidden="true"></span>
             <span id="fontLoadingText">글꼴 불러오는 중…</span>
@@ -723,8 +723,8 @@ button,input,select,textarea{font-family:inherit}
           <div class="presets-grid" id="presets" role="group" aria-label="스타일 프리셋 3종">
             <button type="button" class="preset-tile on" data-preset="deep" aria-pressed="true">
               <span class="pv pv-deep" aria-hidden="true"><span class="l1"></span><span class="l2"></span></span>
-              <span class="preset-name">딥스크림<br>하단형</span>
-              <span class="preset-desc">3:4 안전영역 · 하단 딥스크림</span>
+              <span class="preset-name">딥스크림<br>중앙형</span>
+              <span class="preset-desc">중앙 배치 · 하단 딥스크림</span>
             </button>
             <button type="button" class="preset-tile" data-preset="editorial" aria-pressed="false">
               <span class="pv pv-editorial" aria-hidden="true"><span class="l1"></span><span class="l2"></span></span>
@@ -737,7 +737,7 @@ button,input,select,textarea{font-family:inherit}
               <span class="preset-desc">키워드 형광 강조 · 라벨</span>
             </button>
           </div>
-          <p class="hint" id="presetHint">딥스크림 하단형: 검증된 3:4 피드 안전영역 배치에 하단 딥스크림 85%를 깔아 어떤 사진에서도 글자가 또렷해요.</p>
+          <p class="hint" id="presetHint">딥스크림 중앙형: 중앙에 문구를 배치하고 하단 딥스크림 85%를 깔아 어떤 사진에서도 글자가 또렷해요.</p>
         </div>
 
         <!-- 사진 · 영상 -->
@@ -860,10 +860,6 @@ button,input,select,textarea{font-family:inherit}
             <button type="button" class="btn small" id="subRemoveBtn">× 소제목 제거</button>
           </div>
 
-          <div class="seg" id="segRegion" role="group" aria-label="국내 · 해외" style="margin-top:10px">
-            <button type="button" data-region="dom" class="on" aria-pressed="true">국내</button>
-            <button type="button" data-region="ovs" aria-pressed="false">해외</button>
-          </div>
           <div class="two-col" style="margin-top:12px">
             <div class="field" style="margin-bottom:0">
               <label class="field-label" for="subRegion"><span id="subRegionLabel">서브 타이틀</span></label>
@@ -874,17 +870,13 @@ button,input,select,textarea{font-family:inherit}
               <input class="inp" id="subPlace" type="text" autocomplete="off" placeholder="추가 문구를 입력해 주세요 (비워도 돼요)" />
             </div>
           </div>
-          <button type="button" class="switch-row" id="ovsAccentSwitch" role="switch" aria-checked="true" style="margin-top:8px">
-            <span class="sw" aria-hidden="true"></span>
-            <span>영문 도시명에 포인트 컬러</span>
-          </button>
           <p class="hint" id="subFormatHint">표시: 서브 타이틀은 여기에 쓰세요</p>
 
           <div class="type-block" style="margin-top:12px">
             <div class="type-k">소제목 폰트 · 크기 · 자간 · 행간</div>
             <button type="button" class="font-btn" id="subFontBtn" aria-haspopup="dialog">
               <span class="font-btn-k">폰트</span>
-              <span class="font-btn-v"><strong id="subFontName">프리텐다드 Pretendard</strong><span class="font-btn-cat" id="subFontCat">고딕 · 모던</span></span>
+              <span class="font-btn-v"><strong id="subFontName">Noto Sans KR</strong><span class="font-btn-cat" id="subFontCat">고딕 · 모던 · Google</span></span>
               <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
             </button>
             <div class="field">
@@ -907,6 +899,11 @@ button,input,select,textarea{font-family:inherit}
             <div class="ctrl" data-num="sub_lh">
               <div class="field-label"><label>행간</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="소제목 행간"><span class="unit">배</span></span></div>
               <input class="range" type="range" aria-label="소제목 행간 슬라이더" />
+              <div class="step-row"></div>
+            </div>
+            <div class="ctrl" data-num="sub_gap">
+              <div class="field-label"><label>본문 ↔ 소제목 간격</label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="본문과 소제목 간격"><span class="unit">px</span></span></div>
+              <input class="range" type="range" aria-label="본문과 소제목 간격 슬라이더" />
               <div class="step-row"></div>
             </div>
 
@@ -948,7 +945,7 @@ button,input,select,textarea{font-family:inherit}
           <div class="type-k">메인 카피 폰트 · 크기 · 자간 · 행간 <span class="block-note">상업용 무료 30종 + 내 폰트</span></div>
           <button type="button" class="font-btn" id="mainFontBtn" aria-haspopup="dialog">
             <span class="font-btn-k">폰트</span>
-            <span class="font-btn-v"><strong id="mainFontName">프리텐다드 Pretendard</strong><span class="font-btn-cat" id="mainFontCat">고딕 · 모던</span></span>
+            <span class="font-btn-v"><strong id="mainFontName">Noto Sans KR</strong><span class="font-btn-cat" id="mainFontCat">고딕 · 모던 · Google</span></span>
             <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
           </button>
           <div class="field">
@@ -986,13 +983,13 @@ button,input,select,textarea{font-family:inherit}
             <div class="field">
               <span class="field-label"><span>텍스트 정렬</span></span>
               <div class="seg" id="segAlign" role="group" aria-label="텍스트 정렬">
-                <button type="button" data-align="left" class="on" aria-pressed="true">좌측</button>
-                <button type="button" data-align="center" aria-pressed="false">중앙</button>
+                <button type="button" data-align="left" aria-pressed="false">좌측</button>
+                <button type="button" data-align="center" class="on" aria-pressed="true">중앙</button>
                 <button type="button" data-align="right" aria-pressed="false">우측</button>
               </div>
             </div>
             <div class="ctrl" data-num="pos_x">
-              <div class="field-label"><label>X 좌표 <span id="posXBase">(좌측 기준)</span></label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="텍스트 X 좌표"><span class="unit">px</span></span></div>
+              <div class="field-label"><label>X 좌표 <span id="posXBase">(중앙 기준)</span></label><span class="val"><input class="num" type="number" inputmode="decimal" aria-label="텍스트 X 좌표"><span class="unit">px</span></span></div>
               <input class="range" type="range" aria-label="텍스트 X 좌표 슬라이더" />
               <div class="step-row"></div>
             </div>
@@ -1009,35 +1006,6 @@ button,input,select,textarea{font-family:inherit}
           </fieldset>
         </div>
 
-        <!-- 문구 자동 추천 -->
-        <details class="gen-details" id="genDetails">
-          <summary><span>✨ 문구 자동 추천</span><span class="sum-note">탭하면 카피에 들어가요</span></summary>
-          <div class="gen-body">
-            <div class="two-col">
-              <div class="field" style="margin-bottom:0">
-                <label class="field-label" for="genRegion"><span>지역 · 동네</span></label>
-                <input class="inp" id="genRegion" type="text" autocomplete="off" placeholder="동네 이름을 입력해 주세요" />
-              </div>
-              <div class="field" style="margin-bottom:0">
-                <label class="field-label" for="genPlace"><span>상호 · 장소</span></label>
-                <input class="inp" id="genPlace" type="text" autocomplete="off" placeholder="가게 이름을 입력해 주세요" />
-              </div>
-            </div>
-            <div class="field" style="margin-top:12px">
-              <span class="field-label">분위기 · 카테고리</span>
-              <div class="chips" id="genCats" role="group" aria-label="분위기 카테고리">
-                <button type="button" class="chip" data-cat="food" aria-pressed="false">맛집</button>
-                <button type="button" class="chip" data-cat="date" aria-pressed="true">데이트</button>
-                <button type="button" class="chip" data-cat="cafe" aria-pressed="false">카페</button>
-                <button type="button" class="chip" data-cat="space" aria-pressed="false">공간</button>
-                <button type="button" class="chip" data-cat="travel" aria-pressed="false">여행·해외</button>
-              </div>
-            </div>
-            <button type="button" class="btn key block" id="genBtn">문구 자동 추천</button>
-            <div class="sugg-list" id="genResults" hidden></div>
-            <p class="hint" id="genHint">버튼을 누르면 짧고 유머러스한 2줄 훅을 4개 골라 드려요. 별표는 강조 표시예요.</p>
-          </div>
-        </details>
       </section>
 
       <!-- ═════════ 모바일 전용: 위치 패널 (posBlock 이 여기로 옮겨져요) ═════════ -->
@@ -1160,7 +1128,7 @@ button,input,select,textarea{font-family:inherit}
      모든 URL은 눈누(noonnu.cc) · jsDelivr · Google Fonts에서 HTTP 200을 확인한 공개 주소입니다.
      · faces: { w: 굵기(숫자 또는 '100 900' 가변 범위), url, fmt }
      · google: Google Fonts CSS2 요청 파라미터 (선택 시에만 스타일시트를 동적으로 붙입니다)
-     · 선택한 폰트만 document.fonts.load()로 온디맨드 로드합니다 (기본 Pretendard만 초기 로드) */
+     · 선택한 폰트만 document.fonts.load()로 온디맨드 로드합니다 (기본 Noto Sans KR만 초기 로드) */
   var FONT_CATS = [
     { id: 'gothic',  label: '고딕 · 모던' },
     { id: 'serif',   label: '명조 · 에디토리얼' },
@@ -1287,11 +1255,12 @@ button,input,select,textarea{font-family:inherit}
   var SAFE = { x: 80, y: 240, w: 920, h: 1440 };
   var X_MIN = 0, X_MAX = 1080, Y_MIN = 240, Y_MAX = 1860;
   var ALIGN_X = { left: 80, center: 540, right: 1000 };
-  var DEFAULT_ALIGN = 'left';
-  var DEFAULT_Y = 1580;
+  var DEFAULT_ALIGN = 'center';
+  var DEFAULT_FONT_ID = 'noto_sans';
+  var DEFAULT_Y = 960; // 블록 하단 기준 · @ryanive 좌하단(1580)과 겹치지 않는 중앙~상단 영역(560~1060)
   var SAMPLE_TEXT = '가나다라마바사 아자차카타파하 ABC abc 123';
   var PFX = 'tm.';
-  var DEFAULTS_VERSION = '3'; // v2: 스크림 기본값 90% → 85% · v3 (2026-12-22): 공개용 기본 예시 문구·서브 타이틀 기본 켜짐·비율 기본값
+  var DEFAULTS_VERSION = '4'; // v2: 스크림 기본값 90% → 85% · v3 (2026-12-22): 공개용 기본 예시 문구·서브 타이틀 기본 켜짐·비율 기본값 · v4 (2026-12-22): 기본 폰트 Noto Sans KR·기본 정렬 중앙·위치 중앙~상단(560~1060)·프리셋/랜덤에서 Pretendard·좌하단 제거·해외 UI 제거
   var PFX_FONT = 'tm.userfont.';
   var PFX_FAVS = 'tm.accent_favs';
   var FAV_LIMIT = 12;
@@ -1320,13 +1289,13 @@ button,input,select,textarea{font-family:inherit}
 
   var PRESETS = {
     deep: {
-      label: '딥스크림 하단형',
-      hint: '딥스크림 하단형: 검증된 3:4 피드 안전영역 배치에 하단 딥스크림 85%를 깔아 어떤 사진에서도 글자가 또렷해요.',
-      main_family: 'pretendard', main_weight: '800', main_size: '76', main_lh: '1.16', main_track: '0',
-      sub_family: 'pretendard', sub_weight: '600', sub_size: '34', sub_lh: '1.30', sub_track: '0',
+      label: '딥스크림 중앙형',
+      hint: '딥스크림 중앙형: 중앙에 문구를 배치하고 하단 딥스크림 85%를 깔아 어떤 사진에서도 글자가 또렷해요.',
+      main_family: 'noto_sans', main_weight: '800', main_size: '76', main_lh: '1.16', main_track: '0',
+      sub_family: 'noto_sans', sub_weight: '600', sub_size: '34', sub_lh: '1.30', sub_track: '0',
       text_color: '#FFFFFF', accent_color: '#FFFFFF', accent_style: 'color', sub_style: 'plain',
       text_shadow: '1', shadow_strength: '62', scrim_strength: '85',
-      text_align: 'left', pos_x: '80', pos_y: '1580'
+      text_align: 'center', pos_x: '540', pos_y: '960'
     },
     editorial: {
       label: '클린 에디토리얼형',
@@ -1335,16 +1304,16 @@ button,input,select,textarea{font-family:inherit}
       sub_family: 'maruburi', sub_weight: '400', sub_size: '26', sub_lh: '1.40', sub_track: '1',
       text_color: '#FFFDF7', accent_color: '#F2DCA8', accent_style: 'color', sub_style: 'plain',
       text_shadow: '1', shadow_strength: '32', scrim_strength: '0',
-      text_align: 'left', pos_x: '84', pos_y: '640'
+      text_align: 'center', pos_x: '540', pos_y: '800'
     },
     point: {
       label: '포인트 강조형',
       hint: '포인트 강조형: 핵심 키워드는 형광펜처럼 강조하고 서브 라벨은 포인트 컬러 알약으로 빼서 한눈에 꽂혀요.',
-      main_family: 'pretendard', main_weight: '900', main_size: '78', main_lh: '1.14', main_track: '-1',
-      sub_family: 'pretendard', sub_weight: '800', sub_size: '32', sub_lh: '1.30', sub_track: '0',
+      main_family: 'noto_sans', main_weight: '900', main_size: '78', main_lh: '1.14', main_track: '-1',
+      sub_family: 'noto_sans', sub_weight: '800', sub_size: '32', sub_lh: '1.30', sub_track: '0',
       text_color: '#FFFFFF', accent_color: '#FFD43B', accent_style: 'marker', sub_style: 'pill',
       text_shadow: '1', shadow_strength: '72', scrim_strength: '80',
-      text_align: 'left', pos_x: '80', pos_y: '1600'
+      text_align: 'center', pos_x: '540', pos_y: '1000'
     }
   };
 
@@ -1357,12 +1326,7 @@ button,input,select,textarea{font-family:inherit}
     sub_color: '',
     sub_region: '서브 타이틀은 여기에 쓰세요',
     sub_place: '',
-    is_overseas: '0',
-    overseas_city_accent: '1',
-    dom_region: '서브 타이틀은 여기에 쓰세요',
-    dom_place: '',
-    ovs_city: '',
-    ovs_place: '',
+    sub_gap: '', // '' = 기존 자동 간격(본문 크기 0.30배 · 알약 0.42배)과 동일
     style_preset: 'deep',
     guide_on: '1',
     pos_locked: '0',
@@ -1379,10 +1343,11 @@ button,input,select,textarea{font-family:inherit}
     sub_size:   { min:16,  max:90,   step:1,    dec:0, def:34,   steps:[-10,-1,1,10],      style:true, font:true },
     sub_track:  { min:-6,  max:20,   step:0.5,  dec:1, def:0,    steps:[-1,-0.5,0.5,1],    style:true },
     sub_lh:     { min:1.0, max:1.8,  step:0.01, dec:2, def:1.30, steps:[-0.1,-0.05,0.05,0.1], style:true },
+    sub_gap:    { min:0,   max:120,  step:1,    dec:0, def:23,   steps:[-10,-1,1,10],      style:true },
     shadow_strength: { min:0, max:100, step:1, dec:0, def:62, steps:[-10,-1,1,10], style:true },
     scrim_strength:  { min:0, max:100, step:1, dec:0, def:85, steps:[-10,-1,1,10], style:true },
-    pos_x:      { min:X_MIN, max:X_MAX, step:1, dec:0, def:80, steps:[-10,-1,1,10] },
-    pos_y:      { min:Y_MIN, max:Y_MAX, step:1, dec:0, def:1580, steps:[-10,-1,1,10] }
+    pos_x:      { min:X_MIN, max:X_MAX, step:1, dec:0, def:ALIGN_X.center, steps:[-10,-1,1,10] },
+    pos_y:      { min:Y_MIN, max:Y_MAX, step:1, dec:0, def:DEFAULT_Y, steps:[-10,-1,1,10] }
   };
 
   /* ───────────── helpers ───────────── */
@@ -1425,8 +1390,6 @@ button,input,select,textarea{font-family:inherit}
   var adaptiveCacheKey = '', adaptiveCacheExtra = 0;
   var pendingFontLoads = 0;
   var exporting = false;
-  var genCat = 'date';
-  var lastSuggestions = [];
   var rafId = 0;
   var dragState = null;
   var toastTimer = 0;
@@ -1463,14 +1426,22 @@ button,input,select,textarea{font-family:inherit}
     return '';
   }
   function cssFamilyOf(f){
-    if(!f) return 'TM_pretendard';
+    if(!f) return 'Noto Sans KR';
     if(f.google) return f.cssFamily;
     if(f.user) return f.cssFamily;
     return 'TM_' + f.id;
   }
   function fontStack(fontId){
-    var f = findFont(fontId) || findFont('pretendard');
-    return '"' + cssFamilyOf(f) + '", "TM_pretendard", "Pretendard", sans-serif';
+    var f = findFont(fontId) || findFont(DEFAULT_FONT_ID);
+    var fam = cssFamilyOf(f);
+    return (fam === 'Noto Sans KR') ? '"Noto Sans KR", sans-serif' : '"' + fam + '", "Noto Sans KR", sans-serif';
+  }
+  // 본문 ↔ 소제목 간격(px). state.sub_gap이 비어 있으면 기존 자동 간격(본문 크기 기준 0.30배 · 알약 0.42배)과 동일
+  function effectiveSubGap(){
+    var raw = (state && state.sub_gap != null) ? String(state.sub_gap).trim() : '';
+    var sz = clampNum(state && state.main_size, 30, 160, 76);
+    var auto = Math.round(sz * ((state && state.sub_style === 'pill') ? 0.42 : 0.30));
+    return (raw === '') ? auto : numVal(raw, auto, 0, 120);
   }
   function nearestWeight(f, w){
     if(!f || !f.weights || !f.weights.length) return 400;
@@ -1675,24 +1646,20 @@ button,input,select,textarea{font-family:inherit}
   // 랜덤 배치: @ryanive 시그니처(하단 고정 좌측 76px)를 피해 상단/중앙/하단 여백 구간 ·
   // 크기 64~88px · 좌/중 정렬 안에서 새 위치를 뽑는다.
   function rollLayout(base){
-    var zones = (base === 'editorial') ? ['top'] : ['bottom','middle','top','bottom'];
+    // @ryanive 시그니처(좌하단 80px · 76px · Y 1580)를 피해 상단/중앙 여백 구간(Y 560~1060)에서만 새 위치를 뽑는다.
+    var zones = (base === 'editorial') ? ['top'] : ['top','center'];
     var zone = zones[randInt(0, zones.length - 1)];
-    var y = zone === 'top' ? randInt(600, 760) : (zone === 'middle' ? randInt(1020, 1240) : randInt(1480, 1660));
+    var y = zone === 'top' ? randInt(560, 700) : randInt(820, 1060);
     var size = randInt(64, 88);
     if(size >= 74 && size <= 78) size = (size <= 76) ? randInt(64, 72) : randInt(80, 88);
-    var align = Math.random() < 0.5 ? 'left' : 'center';
-    var x;
-    if(align === 'center'){
-      x = ALIGN_X.center;
-    } else {
-      x = randInt(70, 132);
-      while(x === 76 || x === 80 || x === 84) x++;
-    }
+    var align = Math.random() < 0.6 ? 'center' : 'right';
+    var x = align === 'center' ? ALIGN_X.center : ALIGN_X.right;
     return { pos_x: String(x), pos_y: String(y), main_size: String(size), text_align: align };
   }
 
   function makeRandomStart(){
-    var bases = ['deep','editorial','point'];
+    // 첫 방문 기본 폰트는 항상 Noto Sans KR — 명조(마루 부리) 프리셋은 랜덤 풀에서 제외
+    var bases = ['deep','point'];
     var base = bases[randInt(0, bases.length - 1)];
     var p = PRESETS[base];
     var out = {};
@@ -1716,16 +1683,14 @@ button,input,select,textarea{font-family:inherit}
         s[k] = (v === null) ? DEFAULTS[k] : v;
       });
     }
-    s.is_overseas = truthy(s.is_overseas) ? '1' : '0';
-    s.overseas_city_accent = truthy(s.overseas_city_accent) ? '1' : '0';
     s.pos_locked = truthy(s.pos_locked) ? '1' : '0';
     s.guide_on = truthy(s.guide_on) ? '1' : '0';
     s.text_shadow = truthy(s.text_shadow) ? '1' : '0';
     s.sub_enabled = truthy(s.sub_enabled) ? '1' : '0';
     s.sub_layout = (s.sub_layout === 'above') ? 'above' : 'below';
     s.sub_color = normHex(s.sub_color, '');
-    if(!findFont(s.main_family)) s.main_family = 'pretendard';
-    if(!findFont(s.sub_family)) s.sub_family = 'pretendard';
+    if(!findFont(s.main_family)) s.main_family = DEFAULT_FONT_ID;
+    if(!findFont(s.sub_family)) s.sub_family = DEFAULT_FONT_ID;
     s.main_weight = String(nearestWeight(findFont(s.main_family), numVal(s.main_weight, 800, 100, 900)));
     s.sub_weight = String(nearestWeight(findFont(s.sub_family), numVal(s.sub_weight, 600, 100, 900)));
     s.main_size = String(numVal(s.main_size, 76, 30, 160));
@@ -1734,6 +1699,8 @@ button,input,select,textarea{font-family:inherit}
     s.sub_track = String(clampNum(s.sub_track, -6, 20, 0));
     s.main_lh = String(clampNum(s.main_lh, 1.0, 1.8, 1.16));
     s.sub_lh = String(clampNum(s.sub_lh, 1.0, 1.8, 1.30));
+    var gapRawV = String(s.sub_gap == null ? '' : s.sub_gap).trim();
+    s.sub_gap = (gapRawV === '') ? '' : String(numVal(gapRawV, 23, 0, 120));
     s.shadow_strength = String(numVal(s.shadow_strength, 62, 0, 100));
     s.scrim_strength = String(numVal(s.scrim_strength, SCRIM_SPEC.defaultPct, 0, SCRIM_SPEC.maxPct));
     // 기본값 마이그레이션 (v2, 2026-12-21): 스크림 기본값 90% → 85%.
@@ -1760,10 +1727,63 @@ button,input,select,textarea{font-family:inherit}
         s.sub_enabled = DEFAULTS.sub_enabled; put(PFX + 'sub_enabled', s.sub_enabled);
         s.sub_region = DEFAULTS.sub_region; put(PFX + 'sub_region', s.sub_region);
         s.sub_place = DEFAULTS.sub_place; put(PFX + 'sub_place', s.sub_place);
-        s.dom_region = DEFAULTS.dom_region; put(PFX + 'dom_region', s.dom_region);
-        s.dom_place = DEFAULTS.dom_place; put(PFX + 'dom_place', s.dom_place);
       }
       if(getRaw(PFX + 'canvas_ratio') === null){ s.canvas_ratio = DEFAULTS.canvas_ratio; put(PFX + 'canvas_ratio', s.canvas_ratio); }
+    }
+    // v4 (2026-12-22): 기본 폰트 Pretendard → Noto Sans KR, 기본 정렬 중앙·위치 중앙~상단(Y 560~1060)으로 변경.
+    // 사용자가 직접 손대지 않은 이전 기본값·프리셋·랜덤 스타트에만 한 번 적용한다(style_preset === 'custom'은 유지).
+    if(!firstRun && dv < 4){
+      var rawPreset = getRaw(PFX + 'style_preset');
+      var rawMainFam = getRaw(PFX + 'main_family');
+      var rawSubFam = getRaw(PFX + 'sub_family');
+      var OLD_PRESETS = {
+        deep:      { main_family:'pretendard', sub_family:'pretendard', text_align:'left', pos_x:'80', pos_y:'1580' },
+        editorial: { main_family:'maruburi',   sub_family:'maruburi',   text_align:'left', pos_x:'84', pos_y:'640'  },
+        point:     { main_family:'pretendard', sub_family:'pretendard', text_align:'left', pos_x:'80', pos_y:'1600' }
+      };
+      var refreshWeights = function(ss){
+        ss.main_weight = String(nearestWeight(findFont(ss.main_family), numVal(ss.main_weight, 800, 100, 900)));
+        ss.sub_weight = String(nearestWeight(findFont(ss.sub_family), numVal(ss.sub_weight, 600, 100, 900)));
+        put(PFX + 'main_weight', ss.main_weight); put(PFX + 'sub_weight', ss.sub_weight);
+      };
+      if(rawPreset !== 'custom' && rawPreset && PRESETS[rawPreset]){
+        // 예전 프리셋을 그대로 쓰던 방문자 — 바뀐 값(폰트·정렬·위치)만 새 프리셋 값으로 교체하고 나머지 사용자 설정은 유지
+        var op = OLD_PRESETS[rawPreset], np = PRESETS[rawPreset];
+        if(op){
+          if(rawMainFam === null || rawMainFam === op.main_family){ s.main_family = np.main_family; put(PFX + 'main_family', s.main_family); }
+          if(rawSubFam === null || rawSubFam === op.sub_family){ s.sub_family = np.sub_family; put(PFX + 'sub_family', s.sub_family); }
+          var oldAlign = getRaw(PFX + 'text_align'), oldX = getRaw(PFX + 'pos_x'), oldY = getRaw(PFX + 'pos_y');
+          var layoutUntouched = (oldAlign === null || oldAlign === op.text_align) && (oldX === null || oldX === op.pos_x) && (oldY === null || oldY === op.pos_y);
+          if(layoutUntouched){
+            s.text_align = np.text_align; s.pos_x = np.pos_x; s.pos_y = np.pos_y;
+            put(PFX + 'text_align', s.text_align); put(PFX + 'pos_x', s.pos_x); put(PFX + 'pos_y', s.pos_y);
+          }
+          refreshWeights(s);
+        }
+      } else if(rawPreset === 'random'){
+        // 예전 첫 방문 랜덤 스타트 — Pretendard는 Noto Sans KR로, 좌하단·하단(≥1300) 풀 밖 위치는 새 안전 범위로 다시 뽑기
+        var famChanged = false;
+        if(rawMainFam === 'pretendard' || rawMainFam === null){ s.main_family = DEFAULTS.main_family; put(PFX + 'main_family', s.main_family); famChanged = true; }
+        if(rawSubFam === 'pretendard' || rawSubFam === null){ s.sub_family = DEFAULTS.sub_family; put(PFX + 'sub_family', s.sub_family); famChanged = true; }
+        var rawY = parseFloat(getRaw(PFX + 'pos_y'));
+        if(!isFinite(rawY) || rawY < 560 || rawY > 1060 || s.text_align === 'left'){
+          var L = rollLayout(s.style_preset);
+          s.pos_x = L.pos_x; s.pos_y = L.pos_y; s.main_size = L.main_size; s.text_align = L.text_align;
+          put(PFX + 'pos_x', s.pos_x); put(PFX + 'pos_y', s.pos_y);
+          put(PFX + 'main_size', s.main_size); put(PFX + 'text_align', s.text_align);
+        }
+        if(famChanged) refreshWeights(s);
+      } else if(rawPreset !== 'custom'){
+        // 프리셋 기록 없이 예전 기본값(Pretendard · 좌측 80 · 하단 1580 · 76px)만 남은 방문자
+        if(rawMainFam === 'pretendard' || rawMainFam === null){ s.main_family = DEFAULTS.main_family; put(PFX + 'main_family', s.main_family); }
+        if(rawSubFam === 'pretendard' || rawSubFam === null){ s.sub_family = DEFAULTS.sub_family; put(PFX + 'sub_family', s.sub_family); }
+        var rawY2 = parseFloat(getRaw(PFX + 'pos_y'));
+        if(!isFinite(rawY2) || rawY2 >= 1300 || s.text_align === 'left'){
+          s.text_align = DEFAULTS.text_align; s.pos_x = DEFAULTS.pos_x; s.pos_y = DEFAULTS.pos_y;
+          put(PFX + 'text_align', s.text_align); put(PFX + 'pos_x', s.pos_x); put(PFX + 'pos_y', s.pos_y);
+        }
+        refreshWeights(s);
+      }
     }
     if(dvRaw !== DEFAULTS_VERSION) put(PFX + 'defaults_version', DEFAULTS_VERSION);
     s.text_color = normHex(s.text_color, DEFAULTS.text_color);
@@ -1778,8 +1798,6 @@ button,input,select,textarea{font-family:inherit}
     s.photo_zoom = String(numVal(s.photo_zoom, 100, 100, PHOTO_ZOOM_MAX));
     s.photo_x = String(numVal(s.photo_x, 0, -100, 100));
     s.photo_y = String(numVal(s.photo_y, 0, -100, 100));
-    if(s.is_overseas === '1'){ s.ovs_city = s.sub_region; s.ovs_place = s.sub_place; }
-    else { s.dom_region = s.sub_region; s.dom_place = s.sub_place; }
     if(firstRun){
       // 첫 방문에서 뽑은 값을 저장해 두어, 새로고침·재방문 시에는 저장된 값을 그대로 유지
       persistState(s);
@@ -2160,18 +2178,10 @@ button,input,select,textarea{font-family:inherit}
   function buildSubRuns(){
     var rg = String(state.sub_region == null ? '' : state.sub_region).trim();
     var pl = String(state.sub_place == null ? '' : state.sub_place).trim();
-    var ovs = truthy(state.is_overseas);
-    var cityAccent = truthy(state.overseas_city_accent);
     var runs = [];
-    if(ovs){
-      if(rg) runs.push({ t: rg, a: cityAccent });
-      if(rg && pl) runs.push({ t: ' · ', a: false });
-      if(pl) runs.push({ t: pl, a: false });
-    } else {
-      if(rg) runs.push({ t: rg, a: false });
-      if(rg && pl) runs.push({ t: ' · ', a: false });
-      if(pl) runs.push({ t: pl, a: false });
-    }
+    if(rg) runs.push({ t: rg, a: false });
+    if(rg && pl) runs.push({ t: ' · ', a: false });
+    if(pl) runs.push({ t: pl, a: false });
     return runs;
   }
 
@@ -2234,7 +2244,9 @@ button,input,select,textarea{font-family:inherit}
 
     var mainLineH = Math.round(mSize * mLH);
     var subLineH = pill ? Math.round(sSize * 1.62) : Math.round(sSize * sLH);
-    var gap = (mainLines.length && drawSub) ? Math.round(mSize * (pill ? 0.42 : 0.30)) : 0;
+    var gapAuto = Math.round(mSize * (pill ? 0.42 : 0.30));
+    var gapRaw = String(state.sub_gap == null ? '' : state.sub_gap).trim();
+    var gap = (mainLines.length && drawSub) ? ((gapRaw === '') ? gapAuto : numVal(gapRaw, gapAuto, 0, 120)) : 0;
     var totalH = mainLines.length * mainLineH + (drawSub ? gap + subLineH : 0);
     if(totalH <= 0) return;
 
@@ -2862,184 +2874,9 @@ button,input,select,textarea{font-family:inherit}
     }
   }
 
-  /* ───────────── hook generator ───────────── */
-
-  var GEN_TEMPLATES = {
-    food: {
-      withPlace: [
-        ['{r}서 *{p}*', '먹고 옴'],
-        ['{r} 가서 *{p}*', '제대로 먹고 옴'],
-        ['오늘 한 끼는', '{r} *{p}*'],
-        ['{r} *{p}*', '여기 진짜 맛있음'],
-        ['*{p}* 때문에', '{r} 다시 감'],
-        ['{r} 숨은 맛집', '*{p}* 발견'],
-        ['웨이팅 있어도', '*{p}* 먹을 만함'],
-        ['친구 데려가기 좋은', '{r} *{p}*'],
-        ['{r} 가면', '*{p}* 무조건 가야 함']
-      ],
-      noPlace: [
-        ['{r}에서 맛집 찾았는데', '여기 진짜 맛있음'],
-        ['오늘 한 끼는', '*{r}* 여기'],
-        ['{r} 숨은 맛집', '*여기* 발견'],
-        ['{r} 가면', '*여기* 무조건 가야 함'],
-        ['{r}서 *한 끼*', '먹고 옴']
-      ]
-    },
-    date: {
-      withPlace: [
-        ['*{r} 데이트*', '여기로 정했다'],
-        ['{r}에서 분위기 내기', '여기면 충분'],
-        ['데이트 코스 고민 끝', '*{r}* 여기'],
-        ['{r}에서 조용한 데이트', '*{p}* 여기'],
-        ['{r} 데이트 왔는데', '*{p}* 분위기 미쳤음'],
-        ['주말 데이트는', '*{r}* 여기로'],
-        ['{r}에서 데이트할 곳', '*{p}* 찾음'],
-        ['{r}에서 둘만의 시간', '*{p}*']
-      ],
-      noPlace: [
-        ['주말 데이트 코스', '*{r}* 여기로 정했다'],
-        ['{r} 데이트 후기', '여기 꼭 넣기'],
-        ['데이트 고민 끝', '*{r}* 여기'],
-        ['*{r} 데이트*', '여기로 정했다']
-      ]
-    },
-    cafe: {
-      withPlace: [
-        ['주말 아침엔', '*{r}* 브런치'],
-        ['{r} 카페 중', '*{p}* 여기가 최고'],
-        ['오늘의 커피는', '{r} *{p}*'],
-        ['{r}에서 창가 자리', '*{p}*'],
-        ['{r} 카페 투어', '*{p}* 여기'],
-        ['{p} 커피', '{r}에서 마셔봄'],
-        ['{r}에서 조용한 카페', '*{p}*'],
-        ['브런치 먹으러', '*{r}* {p}']
-      ],
-      noPlace: [
-        ['주말 아침엔', '*{r}* 카페'],
-        ['{r}에서 찾은 카페', '분위기 좋아서 저장'],
-        ['오늘의 커피는', '*{r}* 여기'],
-        ['{r} 브런치', '여기로 정했다']
-      ]
-    },
-    space: {
-      withPlace: [
-        ['{r}에서', '*{p}* 공간 구경'],
-        ['{r}에 새로 생긴', '*{p}* 다녀옴'],
-        ['공간 좋아하면', '*{r}* {p} 가봐'],
-        ['주말 오후엔', '{r} *{p}*'],
-        ['{r} 숨은 공간', '*{p}* 발견'],
-        ['{r}에서 감성 충전', '*{p}*'],
-        ['{p} 다녀왔는데', '{r} 여기 좋더라']
-      ],
-      noPlace: [
-        ['{r}에 새로 생긴 공간', '다녀왔는데 좋더라'],
-        ['공간 좋아하면', '*{r}* 여기 가봐'],
-        ['주말 오후엔', '*{r}* 여기'],
-        ['{r}에서 감성 충전', '*여기*']
-      ]
-    },
-    travel: {
-      withPlace: [
-        ['{r} 여행 오면', '*{p}* 꼭 가기'],
-        ['{r}에서 찾은', '*{p}*'],
-        ['{r} 가면 여기', '*{p}* 필수 코스'],
-        ['{r} 첫날 저녁은', '*{p}*'],
-        ['{r} 숨은 스팟', '*{p}*'],
-        ['{r} 여행 기록', '*{p}*'],
-        ['{r}에서 한 끼는', '*{p}*'],
-        ['{r} 다녀와서', '*{p}* 생각남']
-      ],
-      noPlace: [
-        ['{r} 여행 가면', '여기 꼭 넣기'],
-        ['{r}에서의 하루', '*여기* 기록해 둠'],
-        ['{r} 여행 오면', '*여기* 꼭 가기'],
-        ['{r} 여행 기록', '여기부터']
-      ]
-    }
-  };
-
-  function setGenCat(cat){
-    genCat = cat;
-    var chips = document.querySelectorAll('#genCats .chip');
-    for(var i = 0; i < chips.length; i++){
-      var c = chips[i];
-      var on = c.getAttribute('data-cat') === cat;
-      c.classList.toggle('on', on);
-      c.setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-  }
-
-  function shuffle(a){
-    for(var i = a.length - 1; i > 0; i--){
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
-  function tidy(s){
-    return String(s).replace(/\s{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
-  }
-  function generateHooks(){
-    var region = String($('genRegion').value || '').trim();
-    var place = String($('genPlace').value || '').trim();
-    var cat = GEN_TEMPLATES[genCat] ? genCat : 'date';
-    var tpls = GEN_TEMPLATES[cat];
-    var R = region || '여기';
-    var out = [], seen = {};
-    function pushFrom(list){
-      shuffle(list.slice()).forEach(function(t){
-        if(out.length >= 4) return;
-        var l1 = tidy(t[0].replace(/\{r\}/g, R).replace(/\{p\}/g, place));
-        var l2 = tidy(t[1].replace(/\{r\}/g, R).replace(/\{p\}/g, place));
-        if(!l1 || !l2) return;
-        var k = l1 + '|' + l2;
-        if(seen[k]) return;
-        seen[k] = 1;
-        out.push([l1, l2]);
-      });
-    }
-    pushFrom(place ? tpls.withPlace : tpls.noPlace);
-    if(out.length < 4) pushFrom(tpls.noPlace);
-    if(out.length < 4) pushFrom(tpls.withPlace);
-    lastSuggestions = out;
-    renderSuggestions();
-    if(out.length) toast(out.length + '개 추천을 만들었어요 — 마음에 드는 걸 탭해 보세요');
-  }
-  function renderSuggestions(){
-    var box = $('genResults');
-    while(box.firstChild) box.removeChild(box.firstChild);
-    if(!lastSuggestions.length){ box.hidden = true; return; }
-    box.hidden = false;
-    lastSuggestions.forEach(function(s, idx){
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'sugg';
-      b.setAttribute('data-i', String(idx));
-      [s[0], s[1]].forEach(function(lineText){
-        var row = document.createElement('span');
-        row.className = 'sugg-line';
-        parseAccent(lineText).forEach(function(run){
-          var node = document.createElement(run.a ? 'mark' : 'span');
-          node.textContent = run.t;
-          row.appendChild(node);
-        });
-        b.appendChild(row);
-      });
-      box.appendChild(b);
-    });
-  }
-  function applySuggestion(s){
-    state.hook_line1 = s[0]; state.hook_line2 = s[1];
-    put(PFX + 'hook_line1', s[0]); put(PFX + 'hook_line2', s[1]);
-    $('hookLine1').value = s[0]; $('hookLine2').value = s[1];
-    preloadTextFonts();
-    scheduleRender();
-    toast('카피에 적용됐어요 — 일부만 고쳐 써 보세요');
-  }
-
   /* ───────────── numeric controls ───────────── */
 
-  function getNum(key){ var cfg = NUM[key]; return clampNum(state[key], cfg.min, cfg.max, cfg.def); }
+  function getNum(key){ if(key === 'sub_gap') return effectiveSubGap(); var cfg = NUM[key]; return clampNum(state[key], cfg.min, cfg.max, cfg.def); }
 
   function syncNum(key){
     var cfg = NUM[key];
@@ -3066,6 +2903,7 @@ button,input,select,textarea{font-family:inherit}
     syncNum(key);
     if(key === 'scrim_strength') syncScrimExtras();
     if(key === 'shadow_strength') syncShadow();
+    if(key === 'main_size' || key === 'sub_style') syncNum('sub_gap');
     if(cfg.font) preloadTextFonts();
     scheduleRender();
   }
@@ -3111,7 +2949,7 @@ button,input,select,textarea{font-family:inherit}
   /* ───────────── UI sync ───────────── */
 
   var PRESET_INFO = {
-    deep: { label: '딥스크림 하단형', hint: PRESETS.deep.hint },
+    deep: { label: '딥스크림 중앙형', hint: PRESETS.deep.hint },
     editorial: { label: '클린 에디토리얼형', hint: PRESETS.editorial.hint },
     point: { label: '포인트 강조형', hint: PRESETS.point.hint },
     random: { label: '🎲 랜덤 스타트', hint: '처음 방문이라 위치·크기·정렬·프리셋을 안전한 여백 안에서 무작위로 섞어 두었어요. 아래 🎲 랜덤 배치로 다시 섞거나, 프리셋을 눌러 원하는 스타일로 바꿔 보세요.' },
@@ -3146,22 +2984,8 @@ button,input,select,textarea{font-family:inherit}
   }
 
   function syncSub(){
-    var ovs = truthy(state.is_overseas);
-    var btns = document.querySelectorAll('#segRegion button');
-    for(var i = 0; i < btns.length; i++){
-      var b = btns[i];
-      var on = (b.getAttribute('data-region') === 'ovs') === ovs;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-    $('subRegionLabel').textContent = ovs ? '영문 도시명' : '서브 타이틀';
-    $('subPlaceLabel').textContent = ovs ? '한글 가게명' : '추가 문구';
-    $('subRegion').placeholder = ovs ? '영문 도시명을 입력해 주세요' : '서브 타이틀을 입력해 주세요';
-    $('subPlace').placeholder = '추가 문구를 입력해 주세요 (비워도 돼요)';
     $('subRegion').value = state.sub_region;
     $('subPlace').value = state.sub_place;
-    $('ovsAccentSwitch').hidden = !ovs;
-    $('ovsAccentSwitch').setAttribute('aria-checked', truthy(state.overseas_city_accent) ? 'true' : 'false');
     var line = [String(state.sub_region || '').trim(), String(state.sub_place || '').trim()].filter(Boolean).join(' · ');
     $('subFormatHint').textContent = '표시: ' + (line || '문구를 입력해 주세요');
   }
@@ -3323,7 +3147,7 @@ button,input,select,textarea{font-family:inherit}
 
   function syncWeightSelect(role){
     var sel = $(role + 'Weight');
-    var f = findFont(state[role + '_family']) || findFont('pretendard');
+    var f = findFont(state[role + '_family']) || findFont(DEFAULT_FONT_ID);
     var ws = f.weights.slice().sort(function(a, b){ return a - b; });
     var sig = f.id + ':' + ws.join(',');
     if(sel.getAttribute('data-for') !== sig){
@@ -3345,7 +3169,7 @@ button,input,select,textarea{font-family:inherit}
   }
 
   function syncFontButton(role){
-    var f = findFont(state[role + '_family']) || findFont('pretendard');
+    var f = findFont(state[role + '_family']) || findFont(DEFAULT_FONT_ID);
     $(role + 'FontName').textContent = f.name;
     var sub = catLabelOf(f);
     if(f.user) sub += f.size ? ' · ' + fmtMB(f.size) : '';
@@ -3359,7 +3183,7 @@ button,input,select,textarea{font-family:inherit}
     syncWeightSelect('main');
     syncWeightSelect('sub');
     syncNum('main_size'); syncNum('main_track'); syncNum('main_lh');
-    syncNum('sub_size'); syncNum('sub_track'); syncNum('sub_lh');
+    syncNum('sub_size'); syncNum('sub_track'); syncNum('sub_lh'); syncNum('sub_gap');
     syncSubStyle();
   }
 
@@ -3499,11 +3323,6 @@ button,input,select,textarea{font-family:inherit}
     syncGuide();
     syncRatio();
     syncPhoto();
-    var genR = state.sub_region || '', genP = state.sub_place || '';
-    if(genR === DEFAULTS.sub_region && genP === DEFAULTS.sub_place){ genR = ''; genP = ''; }
-    $('genRegion').value = genR;
-    $('genPlace').value = genP;
-    setGenCat(genCat);
   }
 
   /* ───────────── actions ───────────── */
@@ -3538,34 +3357,9 @@ button,input,select,textarea{font-family:inherit}
       : '릴스 9:16 (1080×1920)으로 바꿨어요 — 프레임은 그대로예요');
   }
 
-  function setOverseas(on){
-    var cur = truthy(state.is_overseas);
-    if(cur === on) return;
-    if(cur){
-      state.ovs_city = state.sub_region; state.ovs_place = state.sub_place;
-      put(PFX + 'ovs_city', state.ovs_city); put(PFX + 'ovs_place', state.ovs_place);
-      state.sub_region = state.dom_region || DEFAULTS.dom_region;
-      state.sub_place = state.dom_place || DEFAULTS.dom_place;
-    } else {
-      state.dom_region = state.sub_region; state.dom_place = state.sub_place;
-      put(PFX + 'dom_region', state.dom_region); put(PFX + 'dom_place', state.dom_place);
-      state.sub_region = state.ovs_city || DEFAULTS.ovs_city;
-      state.sub_place = state.ovs_place || DEFAULTS.ovs_place;
-    }
-    state.is_overseas = on ? '1' : '0';
-    put(PFX + 'is_overseas', state.is_overseas);
-    put(PFX + 'sub_region', state.sub_region);
-    put(PFX + 'sub_place', state.sub_place);
-    syncSub();
-    $('genRegion').value = state.sub_region || '';
-    $('genPlace').value = state.sub_place || '';
-    preloadTextFonts();
-    scheduleRender();
-  }
-
   function resetPosition(){
     var p = PRESETS[state.style_preset];
-    var y = p ? p.pos_y : '1180';
+    var y = p ? p.pos_y : String(DEFAULT_Y);
     state.pos_x = String(alignDefaultX(state.text_align));
     state.pos_y = String(y);
     put(PFX + 'pos_x', state.pos_x);
@@ -3633,7 +3427,7 @@ button,input,select,textarea{font-family:inherit}
   }
 
   function onWeightChange(role, w){
-    var f = findFont(state[role + '_family']) || findFont('pretendard');
+    var f = findFont(state[role + '_family']) || findFont(DEFAULT_FONT_ID);
     var nw = String(nearestWeight(f, numVal(w, 600, 100, 900)));
     state[role + '_weight'] = nw;
     put(PFX + role + '_weight', nw);
@@ -3791,8 +3585,8 @@ button,input,select,textarea{font-family:inherit}
     if(idx < 0) return;
     removeKey(PFX_FONT + id);
     userFonts.splice(idx, 1);
-    if(state.main_family === id) chooseFont('main', 'pretendard');
-    if(state.sub_family === id) chooseFont('sub', 'pretendard');
+    if(state.main_family === id) chooseFont('main', DEFAULT_FONT_ID);
+    if(state.sub_family === id) chooseFont('sub', DEFAULT_FONT_ID);
     renderPickerCats();
     renderPickerList();
     toast('내 폰트를 삭제했어요');
@@ -3821,30 +3615,8 @@ button,input,select,textarea{font-family:inherit}
     /* text */
     bindText('hookLine1', 'hook_line1', function(){ preloadTextFonts(); });
     bindText('hookLine2', 'hook_line2', function(){ preloadTextFonts(); });
-    bindText('subRegion', 'sub_region', function(){
-      if(truthy(state.is_overseas)){ state.ovs_city = state.sub_region; put(PFX + 'ovs_city', state.ovs_city); }
-      else { state.dom_region = state.sub_region; put(PFX + 'dom_region', state.dom_region); }
-      syncSub();
-      preloadTextFonts();
-    });
-    bindText('subPlace', 'sub_place', function(){
-      if(truthy(state.is_overseas)){ state.ovs_place = state.sub_place; put(PFX + 'ovs_place', state.ovs_place); }
-      else { state.dom_place = state.sub_place; put(PFX + 'dom_place', state.dom_place); }
-      syncSub();
-      preloadTextFonts();
-    });
-
-    $('segRegion').addEventListener('click', function(e){
-      var b = e.target.closest ? e.target.closest('button[data-region]') : null;
-      if(!b) return;
-      setOverseas(b.getAttribute('data-region') === 'ovs');
-    });
-    $('ovsAccentSwitch').addEventListener('click', function(){
-      state.overseas_city_accent = truthy(state.overseas_city_accent) ? '0' : '1';
-      put(PFX + 'overseas_city_accent', state.overseas_city_accent);
-      syncSub();
-      scheduleRender();
-    });
+    bindText('subRegion', 'sub_region', function(){ syncSub(); preloadTextFonts(); });
+    bindText('subPlace', 'sub_place', function(){ syncSub(); preloadTextFonts(); });
 
     /* subtitle add / remove + subtitle-only options */
     $('subAddBtn').addEventListener('click', function(){
@@ -3964,7 +3736,7 @@ button,input,select,textarea{font-family:inherit}
       if(!b) return;
       var v = b.getAttribute('data-substyle') === 'pill' ? 'pill' : 'plain';
       state.sub_style = v; put(PFX + 'sub_style', v);
-      markCustomPreset(); syncSubStyle(); scheduleRender();
+      markCustomPreset(); syncSubStyle(); syncNum('sub_gap'); scheduleRender();
     });
     $('segAccentStyle').addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('button[data-accentstyle]') : null;
@@ -4186,19 +3958,6 @@ button,input,select,textarea{font-family:inherit}
     box.addEventListener('pointerup', endDrag);
     box.addEventListener('pointercancel', endDrag);
 
-    /* generator */
-    $('genCats').addEventListener('click', function(e){
-      var b = e.target.closest ? e.target.closest('.chip') : null;
-      if(!b) return;
-      setGenCat(b.getAttribute('data-cat'));
-    });
-    $('genBtn').addEventListener('click', generateHooks);
-    $('genResults').addEventListener('click', function(e){
-      var b = e.target.closest ? e.target.closest('.sugg') : null;
-      if(!b) return;
-      var i = parseInt(b.getAttribute('data-i'), 10);
-      if(lastSuggestions[i]) applySuggestion(lastSuggestions[i]);
-    });
 
     $('saveBtn').addEventListener('click', exportImage);
     $('saveQuickBtn').addEventListener('click', exportImage);
@@ -4258,11 +4017,11 @@ button,input,select,textarea{font-family:inherit}
 
   /* 모바일에서는 위치 블록을 '위치' 탭 패널로 옮기고, 데스크톱에서는 원래 카드 안으로 되돌림 */
   function syncPosPanel(wide){
-    var posBlock = $('posBlock'), posPanel = $('posPanel'), typePanel = $('typePanel'), gen = $('genDetails');
+    var posBlock = $('posBlock'), posPanel = $('posPanel'), typePanel = $('typePanel');
     if(!posBlock || !posPanel || !typePanel) return;
     if(wide){
       if(posBlock.parentNode !== typePanel){
-        typePanel.insertBefore(posBlock, (gen && gen.parentNode === typePanel) ? gen : null);
+        typePanel.appendChild(posBlock);
       }
     } else if(posBlock.parentNode !== posPanel){
       posPanel.appendChild(posBlock);
