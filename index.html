@@ -76,12 +76,39 @@ button,input,select,textarea{font-family:inherit}
   .layout{grid-template-columns:372px minmax(0,1fr);align-items:start}
   .left{position:sticky;top:14px}
   .left .canvas-box{height:min(56vh,560px)}
+
+  /* 데스크톱: 탭 바는 오른쪽 편집 컬럼 최상단에 sticky 고정 — 한 번에 탭 하나만 보여줌 */
+  .editor > .tab-hold{position:sticky;top:0;z-index:30;padding:8px 0 10px;background:var(--ground)}
+  .tab-btn{min-height:46px;font-size:13.5px;gap:6px}
+  .tab-btn span{font-size:15px}
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.on:hover{color:var(--on-key)}
 }
 
-/* 모바일(≤ 860px) 전용 요소 — 데스크톱에서는 숨김 */
-.tabbar,.quick-tools{display:none}
-.wide-only{display:inline}
-@media (min-width:861px){ #posPanel{display:none} }
+/* 모바일 전용 요소 — 데스크톱에서는 숨김 */
+.quick-tools{display:none}
+.wide-only{display:none}
+
+/* 편집 패널 탭 바 — 모바일·데스크톱 공통 (자리만 JS가 .left ↔ .editor 로 옮김) */
+.tab-hold{min-width:0}
+.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--fill);border-radius:14px;padding:4px}
+.tab-btn{
+  appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--quiet);
+  min-height:44px;border-radius:10px;padding:4px 2px;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:12px;font-weight:800;letter-spacing:-0.02em;line-height:1.1;white-space:nowrap;min-width:0;
+  transition:background .15s ease-out,color .15s ease-out,transform .12s ease-out;
+}
+.tab-btn span{font-size:13px;line-height:1}
+.tab-btn:active{transform:scale(.97)}
+.tab-btn.on{background:var(--key);color:var(--on-key)}
+
+/* 한 번에 선택한 탭 패널 하나만 표시 */
+.editor > .tab-panel{display:none}
+.editor > .tab-panel.tab-active{display:block}
+/* 위치 블록은 모바일·데스크톱 모두 '위치' 탭 패널 안에 산다 */
+#posPanel .pos-block{margin-bottom:0}
+#posPanel .pos-block > .type-k{display:none}
 
 .stage{background:#0B0B0F;border-radius:var(--r-card);padding:10px;display:flex;justify-content:center;overflow:hidden}
 .canvas-box{
@@ -130,11 +157,16 @@ button,input,select,textarea{font-family:inherit}
 /* 프리셋 배지(좌상단)가 보이는 데스크톱에서는 상단 크롭 라벨을 오른쪽으로 비켜 겹침을 막는다 */
 @media (min-width:861px){
   .canvas-box[data-ratio="carousel"] .crop-mask-top .crop-tag{left:auto;right:10px;transform:translateY(-50%)}
+  /* 3:4 가이드 라벨도 배지(좌상단)와 반대편인 오른쪽 정렬 — 좁은 프리뷰에선 JS가 label-tuck을 붙여 한 줄 더 내림 */
+  .guide-overlay span{left:auto;right:-1px}
+  .canvas-box.label-tuck .guide-overlay span{top:6px}
+  .canvas-box.label-tuck .crop-mask-top .crop-tag{top:100%;transform:translateY(-50%)}
 }
 .badge-preset{
   position:absolute;left:8px;top:8px;background:rgba(255,255,255,.94);color:#111214;
   font-size:11px;font-weight:800;line-height:1;padding:6px 9px;border-radius:999px;
   display:none;pointer-events:none;z-index:4;
+  max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .badge-preset.show{display:block}
 
@@ -589,27 +621,7 @@ button,input,select,textarea{font-family:inherit}
   .quick-btn[aria-pressed="true"]{background:#FFD43B;color:#111214;box-shadow:none}
   .quick-btn.key{background:rgba(255,255,255,.95);color:#111214;box-shadow:none}
 
-  .tabbar{
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
-    background:var(--fill);border-radius:14px;padding:4px;
-  }
-  .tab-btn{
-    appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--quiet);
-    min-height:44px;border-radius:10px;padding:4px 2px;cursor:pointer;font-family:inherit;
-    display:flex;align-items:center;justify-content:center;gap:4px;
-    font-size:12px;font-weight:800;letter-spacing:-0.02em;line-height:1.1;white-space:nowrap;min-width:0;
-    transition:background .15s ease-out,color .15s ease-out,transform .12s ease-out;
-  }
-  .tab-btn span{font-size:13px;line-height:1}
-  .tab-btn:active{transform:scale(.97)}
-  .tab-btn.on{background:var(--key);color:var(--on-key)}
-
-  .wide-only{display:none}
   .editor{gap:10px}
-  .editor > .tab-panel{display:none}
-  .editor > .tab-panel.tab-active{display:block}
-  #posPanel .pos-block{margin-bottom:0}
-  #posPanel .pos-block > .type-k{display:none}
 }
 
 @media (max-width:400px){
@@ -678,12 +690,14 @@ button,input,select,textarea{font-family:inherit}
         </div>
       </div>
 
-      <!-- 모바일 전용: 프리뷰 바로 아래 탭 바 -->
-      <div class="tabbar" id="tabbar" role="tablist" aria-label="편집 패널">
-        <button type="button" class="tab-btn on" id="tab-bg" role="tab" data-tab="bg" aria-selected="true" aria-controls="bgPanel" tabindex="0"><span aria-hidden="true">🖼️</span>배경</button>
-        <button type="button" class="tab-btn" id="tab-type" role="tab" data-tab="type" aria-selected="false" aria-controls="typePanel" tabindex="-1"><span aria-hidden="true">✍️</span>문구·폰트</button>
-        <button type="button" class="tab-btn" id="tab-pos" role="tab" data-tab="pos" aria-selected="false" aria-controls="posPanel" tabindex="-1"><span aria-hidden="true">📐</span>위치</button>
-        <button type="button" class="tab-btn" id="tab-style" role="tab" data-tab="style" aria-selected="false" aria-controls="stylePanel" tabindex="-1"><span aria-hidden="true">🎨</span>색상</button>
+      <!-- 편집 패널 탭 바 — 모바일에선 프리뷰 바로 아래, 데스크톱에선 오른쪽 편집 컬럼 상단(sticky)으로 JS가 옮김 -->
+      <div class="tab-hold" id="tabHold">
+        <div class="tabbar" id="tabbar" role="tablist" aria-label="편집 패널">
+          <button type="button" class="tab-btn on" id="tab-bg" role="tab" data-tab="bg" aria-selected="true" aria-controls="bgPanel" tabindex="0"><span aria-hidden="true">🖼️</span>배경</button>
+          <button type="button" class="tab-btn" id="tab-type" role="tab" data-tab="type" aria-selected="false" aria-controls="typePanel" tabindex="-1"><span aria-hidden="true">✍️</span>문구·폰트</button>
+          <button type="button" class="tab-btn" id="tab-pos" role="tab" data-tab="pos" aria-selected="false" aria-controls="posPanel" tabindex="-1"><span aria-hidden="true">📐</span>위치</button>
+          <button type="button" class="tab-btn" id="tab-style" role="tab" data-tab="style" aria-selected="false" aria-controls="stylePanel" tabindex="-1"><span aria-hidden="true">🎨</span>색상</button>
+        </div>
       </div>
 
       <div class="stage-tools">
@@ -837,7 +851,7 @@ button,input,select,textarea{font-family:inherit}
       <!-- ═════════ 2. 문구 · 폰트 · 배치 ═════════ -->
       <section class="card tab-panel" id="typePanel" role="tabpanel" aria-labelledby="typeTitle">
         <div class="sec-head">
-          <h2 class="sec-title" id="typeTitle">문구 · 폰트<span class="wide-only"> · 배치</span></h2>
+          <h2 class="sec-title" id="typeTitle">문구 · 폰트</h2>
           <span class="sec-note">*별표*로 강조 단어 표시</span>
         </div>
 
@@ -2437,6 +2451,7 @@ button,input,select,textarea{font-family:inherit}
     var c = $('preview');
     if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
     render();
+    syncGuideLabel();
   }
 
   /* ───────────── export (릴스 9:16 PNG 1080×1920 · 캐러셀 3:4 JPG 1080×1440 q=0.95 · 워터마크 없음) ───────────── */
@@ -2968,6 +2983,7 @@ button,input,select,textarea{font-family:inherit}
     $('presetBadge').textContent = PRESET_INFO[cur].label;
     $('presetBadge').classList.add('show');
     $('presetHint').textContent = PRESET_INFO[cur].hint;
+    syncGuideLabel();
   }
 
   function markCustomPreset(){
@@ -3243,6 +3259,7 @@ button,input,select,textarea{font-family:inherit}
     $('canvasBox').classList.toggle('guide-off', !on);
     var qb = $('guideQuickBtn');
     if(qb) qb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    syncGuideLabel();
   }
 
   function syncRatio(){
@@ -3256,6 +3273,7 @@ button,input,select,textarea{font-family:inherit}
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     $('canvasBox').setAttribute('data-ratio', cfg.key);
+    syncGuideLabel();
     var sub = $('subtitle');
     if(sub) sub.textContent = cfg.dim + ' · ' + cfg.ratioLabel + ' 썸네일 스튜디오 · 설정은 이 브라우저에 자동 저장';
     var note = $('ratioNote');
@@ -4005,35 +4023,75 @@ button,input,select,textarea{font-family:inherit}
     }
   }
 
+  function isWide(){
+    return !!(window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : (window.innerWidth > 860));
+  }
+
   function selectTab(key, opts){
     if(TABS.indexOf(key) < 0) return;
     var changed = activeTab !== key;
     activeTab = key;
     applyTabs();
     if(changed && opts && opts.scroll){
-      try{ window.scrollTo(0, 0); }catch(e){}
+      try{
+        if(isWide()){
+          /* 데스크톱: 패널이 바뀌면 편집 컬럼 상단이 보이도록 스크롤을 되돌림 (왼쪽 프리뷰는 sticky라 그대로) */
+          var lay = document.querySelector('.layout');
+          var top = lay ? Math.max(0, lay.getBoundingClientRect().top + window.pageYOffset - 4) : 0;
+          if(window.pageYOffset > top) window.scrollTo(0, top);
+        } else {
+          window.scrollTo(0, 0);
+        }
+      }catch(e){}
     }
   }
 
-  /* 모바일에서는 위치 블록을 '위치' 탭 패널로 옮기고, 데스크톱에서는 원래 카드 안으로 되돌림 */
-  function syncPosPanel(wide){
-    var posBlock = $('posBlock'), posPanel = $('posPanel'), typePanel = $('typePanel');
-    if(!posBlock || !posPanel || !typePanel) return;
+  /* 위치 블록은 모바일·데스크톱 모두 '위치' 탭 패널 안에 둔다 */
+  function syncPosPanel(){
+    var posBlock = $('posBlock'), posPanel = $('posPanel');
+    if(!posBlock || !posPanel) return;
+    if(posBlock.parentNode !== posPanel) posPanel.appendChild(posBlock);
+  }
+
+  /* 모바일: 탭 바는 프리뷰 바로 아래(.left) · 데스크톱: 오른쪽 편집 컬럼(.editor) 최상단에 sticky */
+  function syncTabbar(wide){
+    var hold = $('tabHold'), editor = document.querySelector('.editor'), left = document.querySelector('.left');
+    if(!hold || !editor || !left) return;
     if(wide){
-      if(posBlock.parentNode !== typePanel){
-        typePanel.appendChild(posBlock);
-      }
-    } else if(posBlock.parentNode !== posPanel){
-      posPanel.appendChild(posBlock);
+      if(hold.parentNode !== editor || editor.firstChild !== hold) editor.insertBefore(hold, editor.firstChild);
+    } else if(hold.parentNode !== left || hold.nextSibling !== left.querySelector('.stage-tools')){
+      left.insertBefore(hold, left.querySelector('.stage-tools'));
     }
+  }
+
+  /* 프리셋 배지(좌상단)와 3:4 가이드 라벨이 실제로 겹치는 얇은 프리뷰에서만 label-tuck을 붙여 라벨을 한 칸 내림 */
+  function syncGuideLabel(){
+    var box = $('canvasBox'), badge = $('presetBadge');
+    if(!box || !badge) return;
+    box.classList.remove('label-tuck');
+    if(!isWide() || !badge.classList.contains('show')) return;
+    var lbl = null;
+    if(box.getAttribute('data-ratio') === 'carousel'){
+      lbl = box.querySelector('.crop-mask-top .crop-tag');
+    } else {
+      var ov = $('guideOverlay');
+      if(ov && ov.classList.contains('show')) lbl = ov.querySelector('span');
+    }
+    if(!lbl) return;
+    var br = badge.getBoundingClientRect(), lr = lbl.getBoundingClientRect();
+    if(br.width < 1 || lr.width < 1) return;
+    var hit = br.left < lr.right && lr.left < br.right && br.top < lr.bottom && lr.top < br.bottom;
+    if(hit) box.classList.add('label-tuck');
   }
 
   function updateWide(){
-    var wide = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : (window.innerWidth > 860);
+    var wide = isWide();
     if(wide) document.documentElement.setAttribute('data-wide', '');
     else document.documentElement.removeAttribute('data-wide');
-    syncPosPanel(wide);
+    syncPosPanel();
+    syncTabbar(wide);
     applyTabs();
+    syncGuideLabel();
   }
 
   function preloadInitial(){
@@ -4044,10 +4102,12 @@ button,input,select,textarea{font-family:inherit}
       if(pendingFontLoads === 0) hideVeil();
       if(res && res.some(function(x){ return !x; })) toast('기본 글꼴을 불러오지 못했어요 — 시스템 글꼴로 표시돼요');
       scheduleRender();
+      syncGuideLabel();
     }, function(){
       pendingFontLoads = Math.max(0, pendingFontLoads - 1);
       if(pendingFontLoads === 0) hideVeil();
       scheduleRender();
+      syncGuideLabel();
     });
   }
 
