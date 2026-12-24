@@ -458,6 +458,18 @@ button,input,select,textarea{font-family:inherit}
 .scrim-preset.on .p-tag{color:var(--on-key);opacity:.8}
 .scrim-box .ctrl{margin-bottom:4px}
 .scrim-box .hint{margin-top:2px}
+.scrim-auto-badge{display:inline-flex;align-items:center;gap:4px;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--quiet);font-size:11.5px;font-weight:700;line-height:1.35}
+.scrim-auto-badge.on{background:var(--fill-strong);color:var(--text)}
+.scrim-auto-badge.on.bright{background:rgba(197,226,248,.30);color:var(--text)}
+.scrim-auto-badge.manual{opacity:.85}
+.scrim-auto-badge[hidden]{display:none}
+.scrim-divider{height:1px;background:var(--track);margin:12px 0;border-radius:1px}
+.scrim-dy-sec .scrim-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+.text-set-seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:7px 6px;line-height:1.15}
+.text-set-seg .ts-main{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.text-set-seg .ts-dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18);flex:0 0 auto}
+.text-set-seg button.on .ts-dot{box-shadow:0 0 0 2px var(--on-key)}
+.text-set-seg .ts-sub{font-size:11px;font-weight:700;opacity:.72;font-variant-numeric:tabular-nums}
 
 .pos-fields{border:0;padding:0;margin:0;min-width:0}
 .pos-fields:disabled .ctrl,.pos-fields:disabled .seg,.pos-fields:disabled .btn{opacity:.4}
@@ -813,6 +825,7 @@ button,input,select,textarea{font-family:inherit}
             <span class="scrim-title">하단 스크림 오퍼시티</span>
             <span class="val" id="scrimVal" style="font-size:15px;font-weight:800">85%</span>
           </div>
+          <p class="scrim-auto-badge" id="scrimAutoBadge" hidden></p>
           <div class="scrim-presets" id="scrimPresets" role="group" aria-label="스크림 오퍼시티 프리셋">
             <button type="button" class="scrim-preset" data-scrim="0" aria-pressed="false">
               <span class="p-num">0%</span>
@@ -835,7 +848,30 @@ button,input,select,textarea{font-family:inherit}
             <input class="range range-fill" type="range" aria-label="하단 스크림 오퍼시티 슬라이더" style="--pct:85%" />
             <div class="step-row"></div>
           </div>
-          <p class="hint" id="scrimHint">0% · 80% · 85% · 90% 버튼 또는 슬라이더로 0~100% 조절. 85%가 기본값이고, 90%는 Y1000→1680 ease-out 곡선으로 0→90%, Y1680→1920은 90→95%로 깊어져요. 다른 값은 같은 곡선을 비례 조절해요. Y960 위는 원본 그대로 보존되고, 밝은 사진에선 글자 뒤 밴드를 자동으로 한 겹 더 깔아요.</p>
+          <p class="hint" id="scrimHint">0% · 80% · 85% · 90% 버튼 또는 슬라이더로 0~100% 조절. 85%가 기본값이고, 90%는 Y1147→1827 ease-out 곡선으로 0→90%, Y1827→1920은 90→95%로 깊어져요. 다른 값은 같은 곡선을 비례 조절해요. Y1107 위는 원본 그대로 보존되고, 사진이 밝으면 글자 뒤에 밴드를 자동으로 한 겹 더 깔아 가독성을 맞춰요. 사진을 올리거나 바꾸면 글자 뒤 하단 영역 평균 밝기를 자동으로 재서, 밝은 컷은 60%로 옅게·어두운/일반 컷은 85%로 자동으로 맞춰요. 슬라이더로 직접 바꾸면 그 값(수동)이 우선해요.</p>
+          <div class="scrim-divider" aria-hidden="true"></div>
+          <div class="scrim-dy-sec" id="scrimDySec">
+            <div class="scrim-head">
+              <label class="scrim-title" for="scrimDyRange">스크림 위치 (위 ↔ 아래)</label>
+              <span class="val" id="scrimDyVal" style="font-size:15px;font-weight:800">+147px</span>
+            </div>
+            <div class="scrim-presets" id="scrimDyPresets" role="group" aria-label="스크림 위치 프리셋">
+              <button type="button" class="scrim-preset" data-scrimdy="0" aria-pressed="false">
+                <span class="p-num">0px</span>
+                <span class="p-tag">예전 위치</span>
+              </button>
+              <button type="button" class="scrim-preset on" data-scrimdy="147" aria-pressed="true">
+                <span class="p-num">+147px</span>
+                <span class="p-tag">기본 · 확정</span>
+              </button>
+              <button type="button" class="scrim-preset" data-scrimdy="194" aria-pressed="false">
+                <span class="p-num">+194px</span>
+                <span class="p-tag">더 내림</span>
+              </button>
+            </div>
+            <input class="range range-fill" id="scrimDyRange" type="range" min="0" max="260" step="1" value="147" style="--pct:56.5%" aria-label="스크림 위치 0~+260px 슬라이더" />
+            <p class="hint" id="scrimDyHint">스크림과 자동 밴드를 위↔아래로 함께 옮겨요. 기본 +147px은 확정 윗줄 중간, +194px은 두 줄 사이, +260px은 하단 밀착, 0px은 예전 높은 위치예요. 미리보기·릴스 9:16·캐러셀 3:4 내보내기에 똑같이 반영돼요.</p>
+          </div>
         </div>
 
         <!-- 3:4 가이드선 -->
@@ -1035,6 +1071,15 @@ button,input,select,textarea{font-family:inherit}
         <div class="sec-head">
           <h2 class="sec-title" id="styleTitle">색상 · 강조 · 그림자</h2>
           <span class="sec-note">강조는 *별표* 단어에 적용</span>
+        </div>
+
+        <div class="field">
+          <span class="field-label"><span>텍스트 컬러 세트</span><span class="val" id="textSetState">화이트</span></span>
+          <div class="seg text-set-seg" id="segTextSet" role="group" aria-label="텍스트 컬러 세트 선택">
+            <button type="button" data-textset="white" class="on" aria-pressed="true"><span class="ts-main"><span class="ts-dot" style="--c:#FFFFFF"></span>화이트</span><span class="ts-sub">#FFFFFF · 일반 릴스</span></button>
+            <button type="button" data-textset="blue" aria-pressed="false"><span class="ts-main"><span class="ts-dot" style="--c:#C5E2F8"></span>블루 · 특별판</span><span class="ts-sub">#C5E2F8 · 모음집·아카이브</span></button>
+          </div>
+          <p class="hint" id="textSetHint">일반 릴스용 #FFFFFF — 기본 화이트예요.</p>
         </div>
 
         <div class="field">
@@ -1274,7 +1319,7 @@ button,input,select,textarea{font-family:inherit}
   var DEFAULT_Y = 960; // 블록 하단 기준 · @ryanive 좌하단(1580)과 겹치지 않는 중앙~상단 영역(560~1060)
   var SAMPLE_TEXT = '가나다라마바사 아자차카타파하 ABC abc 123';
   var PFX = 'tm.';
-  var DEFAULTS_VERSION = '4'; // v2: 스크림 기본값 90% → 85% · v3 (2026-12-22): 공개용 기본 예시 문구·서브 타이틀 기본 켜짐·비율 기본값 · v4 (2026-12-22): 기본 폰트 Noto Sans KR·기본 정렬 중앙·위치 중앙~상단(560~1060)·프리셋/랜덤에서 Pretendard·좌하단 제거·해외 UI 제거
+  var DEFAULTS_VERSION = '5'; // v2: 스크림 기본값 90% → 85% · v3 (2026-12-22): 공개용 기본 예시 문구·서브 타이틀 기본 켜짐·비율 기본값 · v4 (2026-12-22): 기본 폰트 Noto Sans KR·기본 정렬 중앙·위치 중앙~상단(560~1060)·프리셋/랜덤에서 Pretendard·좌하단 제거·해외 UI 제거 · v5 (2026-12-24): 스크림·적응형 밴드 dy +147px 기본값·스크림 위치(tm.scrim_dy)·밝은 배경 자동 완화·텍스트 컬러 세트(#C5E2F8)
   var PFX_FONT = 'tm.userfont.';
   var PFX_FAVS = 'tm.accent_favs';
   var FAV_LIMIT = 12;
@@ -1292,11 +1337,47 @@ button,input,select,textarea{font-family:inherit}
   };
   function canvasCfg(){ return (state && state.canvas_ratio === 'carousel') ? CANVAS.carousel : CANVAS.reels; }
 
-  // 하단 스크림: Y1000→1680 Hermite ease-out 0→90%, Y1680→1920 smoothstep 90→95%, Y<=1000은 0%
+  // 최종 확정 스펙 (2026-12-24 · 스크림·적응형 밴드 전체 dy +147px 하향 기본값) — 1080×1920 기준
+  // 하단 스크림: 기준 곡선(Y1000→1680 Hermite ease-out(m0=0.6) 0→90%, Y1680→1920 smoothstep 90→95%)을
+  // 모양 그대로 평행 이동(dy +147) → Y1147→1827 ease-out 0→90%, Y1827→1920 90→95%, Y<=1147은 0%
+  // dy +147 = 적응형 밴드 상단(blur 50% 경계) 1150을 윗줄 잉크 중간(1297.5≈1297)에 맞춘 값
   // 슬라이더 값(기본 85%)은 90% 기준 곡선을 비례 스케일한다(90 → 기준 곡선과 정확히 일치, 85 → 같은 곡선의 85% 스케일)
-  var SCRIM_SPEC = { y0: 1000, yk: 1680, y1: 1920, akPct: 90, a1Pct: 95, easeM0: 0.6, maxPct: 100, defaultPct: 85 };
+  // 스크림 위치(dy)는 슬라이더(tm.scrim_dy, 0~+260, 기본 +147)로 조절 — SCRIM_SPEC과 ADAPTIVE_BAND가 함께 평행 이동한다
+  var SCRIM_DY_DEFAULT = 147, SCRIM_DY_MIN = 0, SCRIM_DY_MAX = 260;
+  var SCRIM_DY = SCRIM_DY_DEFAULT;
+  var SCRIM_SPEC = { y0: 1000 + SCRIM_DY, yk: 1680 + SCRIM_DY, y1: 1920 + SCRIM_DY, akPct: 90, a1Pct: 95, easeM0: 0.6, maxPct: 100, defaultPct: 85 };
   // 적응형 밴드: 밝은 사진에서 스크림 위에 한 겹 더 (스크림이 켜져 있을 때만)
-  var ADAPTIVE_BAND = { target: 42, cap: 0.82, zone: [80, 1250, 1000, 1500], rect: [0, 1150, 1080, 1620], blur: 80, zeroAbove: 960, fullFrom: 1120 };
+  // rect·zeroAbove·fullFrom 모두 기준값 1150~1620·960·1120에서 dy 평행 이동 · zone(텍스트 계측창)은 기존 고정
+  var ADAPTIVE_BAND = { target: 42, cap: 0.82, zone: [80, 1250, 1000, 1500], rect: [0, 1150 + SCRIM_DY, 1080, 1620 + SCRIM_DY], blur: 80, zeroAbove: 960 + SCRIM_DY, fullFrom: 1120 + SCRIM_DY };
+  // dy 적용: 스크림 곡선(y0·yk·y1)과 적응형 밴드(rect·zeroAbove·fullFrom)를 한 번에 평행 이동하고 캐시를 비운다
+  function setScrimDy(dy){
+    dy = numVal(dy, SCRIM_DY_DEFAULT, SCRIM_DY_MIN, SCRIM_DY_MAX);
+    SCRIM_DY = dy;
+    SCRIM_SPEC.y0 = 1000 + dy;
+    SCRIM_SPEC.yk = 1680 + dy;
+    SCRIM_SPEC.y1 = 1920 + dy;
+    ADAPTIVE_BAND.rect = [0, 1150 + dy, 1080, 1620 + dy];
+    ADAPTIVE_BAND.zeroAbove = 960 + dy;
+    ADAPTIVE_BAND.fullFrom = 1120 + dy;
+    scrimCacheKey = '';
+    adaptiveCacheKey = '';
+    return dy;
+  }
+  // 밝은 배경 자동 완화: 사진을 올리거나 바꿀 때 글자 뒤 하단 영역(텍스트 계측창과 같은 x 80~1000, y 1250~1500)의
+  // 평균 밝기(sRGB L 0~255)를 재서 brightMeanL(110) 이상인 밝은 컷이면 스크림 기본 농도를 85% → 60%로 자동 전환한다.
+  // 어두운/일반 컷은 85% 유지. 사용자가 슬라이더·프리셋으로 직접 바꾸면 그 값(수동)이 우선한다.
+  var AUTO_SCRIM = { zone: [80, 1250, 1000, 1500], brightMeanL: 110, normalPct: 85, brightPct: 60 };
+  // 텍스트 컬러 세트 — 화이트(#FFFFFF, 기본·일반 릴스) / 블루(#C5E2F8, 모음집·특별판·아카이브)
+  var TEXT_SETS = {
+    white: { key: 'white', name: '화이트', hex: '#FFFFFF' },
+    blue:  { key: 'blue',  name: '블루 · 특별판', hex: '#C5E2F8' }
+  };
+  function textSetKeyOf(a, b){
+    a = normHex(a, ''); b = normHex(b, '');
+    if(a === TEXT_SETS.blue.hex && b === TEXT_SETS.blue.hex) return 'blue';
+    if(a === TEXT_SETS.white.hex && b === TEXT_SETS.white.hex) return 'white';
+    return 'custom';
+  }
   var SOFT_SHADOW = { color: '#000000', blur: 26, offsetX: 0, offsetY: 0 };
 
   var STYLE_KEYS = ['main_family','main_weight','main_size','main_lh','main_track','sub_family','sub_weight','sub_size','sub_lh','sub_track','text_color','accent_color','accent_style','sub_style','text_shadow','shadow_strength','scrim_strength','text_align','pos_x','pos_y'];
@@ -1346,7 +1427,12 @@ button,input,select,textarea{font-family:inherit}
     pos_locked: '0',
     photo_zoom: '100',
     photo_x: '0',
-    photo_y: '0'
+    photo_y: '0',
+    scrim_dy: '147',
+    scrim_auto: '0',
+    scrim_auto_bright: '0',
+    scrim_auto_luma: '',
+    text_set: 'white'
   };
   STYLE_KEYS.forEach(function(k){ DEFAULTS[k] = PRESETS.deep[k]; });
 
@@ -1717,6 +1803,10 @@ button,input,select,textarea{font-family:inherit}
     s.sub_gap = (gapRawV === '') ? '' : String(numVal(gapRawV, 23, 0, 120));
     s.shadow_strength = String(numVal(s.shadow_strength, 62, 0, 100));
     s.scrim_strength = String(numVal(s.scrim_strength, SCRIM_SPEC.defaultPct, 0, SCRIM_SPEC.maxPct));
+    s.scrim_dy = String(numVal(s.scrim_dy, SCRIM_DY_DEFAULT, SCRIM_DY_MIN, SCRIM_DY_MAX));
+    s.scrim_auto = truthy(s.scrim_auto) ? '1' : '0';
+    s.scrim_auto_bright = truthy(s.scrim_auto_bright) ? '1' : '0';
+    s.scrim_auto_luma = /^[0-9]{1,3}$/.test(String(s.scrim_auto_luma)) ? String(s.scrim_auto_luma) : '';
     // 기본값 마이그레이션 (v2, 2026-12-21): 스크림 기본값 90% → 85%.
     // 아직 사용자가 직접 바꾸지 않은 예전 기본값(90%)에만 새 기본값을 한 번 적용한다.
     var dvRaw = getRaw(PFX + 'defaults_version');
@@ -1802,6 +1892,8 @@ button,input,select,textarea{font-family:inherit}
     if(dvRaw !== DEFAULTS_VERSION) put(PFX + 'defaults_version', DEFAULTS_VERSION);
     s.text_color = normHex(s.text_color, DEFAULTS.text_color);
     s.accent_color = normHex(s.accent_color, DEFAULTS.accent_color);
+    // 텍스트 컬러 세트는 실제 두 색에서 파생한다 — 둘 다 화이트면 'white', 둘 다 #C5E2F8이면 'blue', 아니면 'custom'
+    s.text_set = textSetKeyOf(s.text_color, s.accent_color);
     if(s.accent_style !== 'marker') s.accent_style = 'color';
     if(s.sub_style !== 'pill') s.sub_style = 'plain';
     if(s.style_preset !== 'custom' && s.style_preset !== 'random' && !PRESETS[s.style_preset]) s.style_preset = 'custom';
@@ -1953,7 +2045,7 @@ button,input,select,textarea{font-family:inherit}
   }
 
   function getScrimCanvas(pct){
-    var key = String(Math.round(pct * 1000));
+    var key = String(Math.round(pct * 1000)) + '|' + SCRIM_SPEC.y0;
     if(scrimCacheCanvas && scrimCacheKey === key) return scrimCacheCanvas;
     if(!scrimCacheCanvas){
       scrimCacheCanvas = document.createElement('canvas');
@@ -1962,14 +2054,12 @@ button,input,select,textarea{font-family:inherit}
     var sctx = scrimCacheCanvas.getContext('2d');
     if(!scrimCacheData) scrimCacheData = sctx.createImageData(W, H);
     var d = scrimCacheData.data;
-    var startRow = Math.floor(SCRIM_SPEC.y0) + 1;
-    for(var y = startRow; y < H; y++){
-      var a8 = Math.round(scrimAlphaAt(y, pct) * 255);
+    var startRow = Math.floor(SCRIM_SPEC.y0) + 1; // y<=y0은 항상 0% — 위치(dy)를 내려도 윗행이 남지 않게 0으로 덮어쓴다
+    for(var y = 0; y < H; y++){
+      var a8 = (y < startRow) ? 0 : Math.round(scrimAlphaAt(y, pct) * 255);
       var idx = y * W * 4 + 3;
       for(var x = 0; x < W; x++){ d[idx] = a8; idx += 4; }
     }
-    // 위쪽(y<=1000)은 항상 0으로 유지
-    for(var i = 0; i < startRow * W * 4; i += 4){ d[i + 3] = 0; }
     sctx.putImageData(scrimCacheData, 0, 0);
     scrimCacheKey = key;
     return scrimCacheCanvas;
@@ -2026,8 +2116,67 @@ button,input,select,textarea{font-family:inherit}
     return a + frac * (b - a);
   }
 
+  function photoMeanLumaInZone(){
+    // 사진(현재 확대·이동 반영 · 스크림 전)의 글자 뒤 하단 영역 평균 밝기 — sRGB L(0~255)
+    if(!(photoImg && photoImg.complete && photoImg.naturalWidth > 0)) return -1;
+    ensureBuffers();
+    var aw = analysisCanvas.width, ah = analysisCanvas.height;
+    analysisCtx.setTransform(1, 0, 0, 1, 0, 0);
+    analysisCtx.globalAlpha = 1;
+    analysisCtx.globalCompositeOperation = 'source-over';
+    analysisCtx.clearRect(0, 0, aw, ah);
+    analysisCtx.fillStyle = '#0A0A0C';
+    analysisCtx.fillRect(0, 0, aw, ah);
+    analysisCtx.imageSmoothingEnabled = true;
+    analysisCtx.imageSmoothingQuality = 'high';
+    drawPhoto(analysisCtx);
+    var z = AUTO_SCRIM.zone;
+    var x0 = Math.round(z[0] * aw / W), y0 = Math.round(z[1] * ah / H);
+    var zw = Math.max(1, Math.round((z[2] - z[0]) * aw / W)), zh = Math.max(1, Math.round((z[3] - z[1]) * ah / H));
+    var data = analysisCtx.getImageData(x0, y0, zw, zh).data;
+    var sum = 0, n = 0;
+    for(var i = 0; i < data.length; i += 4){
+      sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      n++;
+    }
+    return n ? sum / n : -1;
+  }
+
+  function applyAutoScrim(announce){
+    // 사진을 올리거나 바꿀 때: 글자 뒤 하단 영역 평균 밝기가 기준 이상인 밝은 컷이면 60%, 아니면 85%로 자동 전환
+    var meanL = photoMeanLumaInZone();
+    if(meanL < 0) return false;
+    var bright = meanL >= AUTO_SCRIM.brightMeanL;
+    var pct = bright ? AUTO_SCRIM.brightPct : AUTO_SCRIM.normalPct;
+    state.scrim_auto = '1';
+    state.scrim_auto_bright = bright ? '1' : '0';
+    state.scrim_auto_luma = String(Math.round(meanL));
+    put(PFX + 'scrim_auto', state.scrim_auto);
+    put(PFX + 'scrim_auto_bright', state.scrim_auto_bright);
+    put(PFX + 'scrim_auto_luma', state.scrim_auto_luma);
+    if(String(state.scrim_strength) !== String(pct)){
+      state.scrim_strength = String(pct);
+      put(PFX + 'scrim_strength', state.scrim_strength);
+      markCustomPreset();
+    }
+    adaptiveCacheKey = '';
+    syncScrimExtras();
+    if(announce && bright) toast('밝은 컷이에요 — 스크림을 60%로 자동으로 옅게 맞췄어요');
+    return bright;
+  }
+
+  function clearAutoScrim(){
+    // 사진을 지우거나 사용자가 직접 농도를 바꿀 때: 자동 표시 해제
+    state.scrim_auto = '0';
+    state.scrim_auto_bright = '0';
+    state.scrim_auto_luma = '';
+    put(PFX + 'scrim_auto', state.scrim_auto);
+    put(PFX + 'scrim_auto_bright', state.scrim_auto_bright);
+    put(PFX + 'scrim_auto_luma', state.scrim_auto_luma);
+  }
+
   function adaptiveBandExtra(){
-    var key = photoSig + '|' + state.photo_zoom + '|' + state.photo_x + '|' + state.photo_y + '|' + state.scrim_strength;
+    var key = photoSig + '|' + state.photo_zoom + '|' + state.photo_x + '|' + state.photo_y + '|' + state.scrim_strength + '|' + SCRIM_DY;
     if(key === adaptiveCacheKey) return adaptiveCacheExtra;
     var p80 = p80LumaFromScene();
     var extra = (p80 > ADAPTIVE_BAND.target) ? Math.min(ADAPTIVE_BAND.cap, 1 - ADAPTIVE_BAND.target / p80) : 0;
@@ -2583,9 +2732,11 @@ button,input,select,textarea{font-family:inherit}
         photoImg = img; photoSig++;
         photoName = file.name || '사진';
         resetPhotoTransform();
+        // 밝은 배경 자동 완화 — 사진을 올리거나 바꿀 때마다 다시 잰다(밝은 컷 60% / 어두운·일반 컷 85%)
+        var autoBright = applyAutoScrim(true);
         syncPhoto();
         scheduleRender();
-        toast('사진을 불러왔어요');
+        if(!autoBright) toast('사진을 불러왔어요 · 어두운/일반 컷이라 스크림 85%로 맞췄어요');
       };
       img.onerror = function(){ toast('이미지를 열지 못했어요. 다른 사진을 골라 주세요'); };
       img.src = String(reader.result);
@@ -2775,6 +2926,8 @@ button,input,select,textarea{font-family:inherit}
           photoImg = img; photoSig++; photoIsVideoFrame = true;
           photoName = label;
           resetPhotoTransform();
+          // 영상 장면도 사진과 같은 기준으로 글자 뒤 하단 영역 평균 밝기를 재서 60%/85% 자동 적용
+          applyAutoScrim(false);
           syncPhoto();
           scheduleRender();
           if(announce) toast(label + '을 배경으로 적용했어요');
@@ -2916,7 +3069,7 @@ button,input,select,textarea{font-family:inherit}
     put(PFX + key, state[key]);
     if(cfg.style) markCustomPreset();
     syncNum(key);
-    if(key === 'scrim_strength') syncScrimExtras();
+    if(key === 'scrim_strength'){ clearAutoScrim(); syncScrimExtras(); }
     if(key === 'shadow_strength') syncShadow();
     if(key === 'main_size' || key === 'sub_style') syncNum('sub_gap');
     if(cfg.font) preloadTextFonts();
@@ -3028,6 +3181,20 @@ button,input,select,textarea{font-family:inherit}
     var hw = $('accentHexWarn');
     if(hw && document.activeElement !== hi) hw.hidden = true;
     renderAccentFavs();
+    var tk = textSetKeyOf(state.text_color, state.accent_color);
+    var tb = document.querySelectorAll('#segTextSet button[data-textset]');
+    for(var j = 0; j < tb.length; j++){
+      var ton = tb[j].getAttribute('data-textset') === tk;
+      tb[j].classList.toggle('on', ton);
+      tb[j].setAttribute('aria-pressed', ton ? 'true' : 'false');
+    }
+    var sel = TEXT_SETS[tk];
+    if($('textSetState')) $('textSetState').textContent = sel ? sel.name : '직접 지정';
+    if($('textSetHint')) $('textSetHint').textContent = tk === 'blue'
+      ? '모음집·특별판·아카이브용 #C5E2F8 — 메인 타이틀과 서브가 모두 블루로 바뀌어요.'
+      : (tk === 'white'
+        ? '일반 릴스용 #FFFFFF — 기본 화이트예요.'
+        : '기본·강조 글자색을 직접 고른 상태예요. 화이트/블루를 누르면 한 번에 맞춰져요.');
   }
 
   /* ───────────── subtitle panel (접기/열기 + 색·배치) ───────────── */
@@ -3226,6 +3393,53 @@ button,input,select,textarea{font-family:inherit}
       btns[i].classList.toggle('on', on);
       btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    syncScrimDy();
+    // 자동 완화 상태 표시 — 지금 농도가 밝은 컷 자동 전환인지 수동인지 작게 보여준다
+    var badge = $('scrimAutoBadge');
+    if(badge){
+      var auto = state.scrim_auto === '1';
+      if(auto){
+        var bright = state.scrim_auto_bright === '1';
+        var luma = state.scrim_auto_luma;
+        badge.textContent = '⚙ 자동 · ' + (bright ? '밝은 컷' : '어두운/일반 컷') + (luma ? ' (밝기 ' + luma + ')' : '') + ' → ' + pct + '%';
+        badge.className = 'scrim-auto-badge on' + (bright ? ' bright' : '');
+        badge.hidden = false;
+      } else if(photoImg){
+        badge.textContent = '✦ 수동 조절 · ' + pct + '% (사진을 바꾸면 다시 자동으로 맞춰요)';
+        badge.className = 'scrim-auto-badge manual';
+        badge.hidden = false;
+      } else {
+        badge.textContent = '';
+        badge.className = 'scrim-auto-badge';
+        badge.hidden = true;
+      }
+    }
+  }
+
+  function syncScrimDy(){
+    var dy = numVal(state.scrim_dy, SCRIM_DY_DEFAULT, SCRIM_DY_MIN, SCRIM_DY_MAX);
+    var range = $('scrimDyRange');
+    if(range){
+      range.value = String(dy);
+      if(range.style.setProperty) range.style.setProperty('--pct', (dy / SCRIM_DY_MAX * 100) + '%');
+    }
+    if($('scrimDyVal')) $('scrimDyVal').textContent = (dy === 0 ? '0' : '+' + dy) + 'px';
+    var dbtns = document.querySelectorAll('#scrimDyPresets button[data-scrimdy]');
+    for(var k = 0; k < dbtns.length; k++){
+      var don = dbtns[k].getAttribute('data-scrimdy') === String(dy);
+      dbtns[k].classList.toggle('on', don);
+      dbtns[k].setAttribute('aria-pressed', don ? 'true' : 'false');
+    }
+  }
+
+  function setScrimDyVal(v, announce){
+    var dy = numVal(v, SCRIM_DY_DEFAULT, SCRIM_DY_MIN, SCRIM_DY_MAX);
+    state.scrim_dy = String(dy);
+    put(PFX + 'scrim_dy', state.scrim_dy);
+    setScrimDy(dy);
+    syncScrimDy();
+    scheduleRender();
+    if(announce) toast('스크림 위치 ' + (dy === 0 ? '0' : '+' + dy) + 'px로 옮겼어요');
   }
 
   function syncPos(){
@@ -3350,9 +3564,30 @@ button,input,select,textarea{font-family:inherit}
     var v = normHex(hex, def);
     state[key] = v;
     put(PFX + key, v);
+    state.text_set = textSetKeyOf(state.text_color, state.accent_color);
+    put(PFX + 'text_set', state.text_set);
     markCustomPreset();
     syncColors();
     scheduleRender();
+  }
+
+  function setTextSet(key){
+    // 화이트(#FFFFFF) ↔ 블루 · 특별판(#C5E2F8) — 메인 타이틀과 서브 텍스트를 한 번에 전환
+    var set = TEXT_SETS[key];
+    if(!set) return;
+    state.text_color = set.hex;
+    state.accent_color = set.hex;
+    state.sub_color = ''; // 소제목도 본문 색을 따라 함께 전환
+    state.text_set = key;
+    put(PFX + 'text_color', state.text_color);
+    put(PFX + 'accent_color', state.accent_color);
+    put(PFX + 'sub_color', state.sub_color);
+    put(PFX + 'text_set', key);
+    markCustomPreset();
+    syncColors();
+    syncSubColor();
+    scheduleRender();
+    toast(key === 'blue' ? '텍스트를 블루 #C5E2F8로 바꿨어요 — 모음집·특별판용' : '텍스트를 화이트 #FFFFFF로 되돌렸어요');
   }
 
   function setScrim(v, announce){
@@ -3763,11 +3998,32 @@ button,input,select,textarea{font-family:inherit}
       state.accent_style = v; put(PFX + 'accent_style', v);
       markCustomPreset(); syncAccentStyle(); scheduleRender();
     });
+    // segmented: 텍스트 컬러 세트 (화이트 기본 / 블루 · 특별판 #C5E2F8)
+    $('segTextSet').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-textset]') : null;
+      if(!b) return;
+      var v = b.getAttribute('data-textset');
+      if(!TEXT_SETS[v]) return;
+      if(textSetKeyOf(state.text_color, state.accent_color) === v){ syncColors(); return; }
+      setTextSet(v);
+    });
 
     $('scrimPresets').addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('button[data-scrim]') : null;
       if(!b) return;
       setScrim(b.getAttribute('data-scrim'), true);
+    });
+    $('scrimDyRange').addEventListener('input', function(){
+      state.scrim_dy = String(numVal(this.value, SCRIM_DY_DEFAULT, SCRIM_DY_MIN, SCRIM_DY_MAX));
+      put(PFX + 'scrim_dy', state.scrim_dy);
+      setScrimDy(state.scrim_dy);
+      syncScrimDy();
+      scheduleRender();
+    });
+    $('scrimDyPresets').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-scrimdy]') : null;
+      if(!b) return;
+      setScrimDyVal(b.getAttribute('data-scrimdy'), true);
     });
     $('shadowSwitch').addEventListener('click', function(){
       var on = !truthy(state.text_shadow);
@@ -3832,14 +4088,24 @@ button,input,select,textarea{font-family:inherit}
       if(f) handleFile(f);
     });
     $('photoRemoveBtn').addEventListener('click', function(){
+      var wasAuto = state.scrim_auto === '1';
       resetVideo();
       photoImg = null; photoSig++; photoIsVideoFrame = false; photoName = '';
+      clearAutoScrim();
+      // 자동으로 바꿔 두었던 농도만 기본값(85%)으로 되돌린다 — 수동 조절값은 그대로 둔다
+      if(wasAuto && String(state.scrim_strength) !== String(SCRIM_SPEC.defaultPct)){
+        state.scrim_strength = String(SCRIM_SPEC.defaultPct);
+        put(PFX + 'scrim_strength', state.scrim_strength);
+      }
+      adaptiveCacheKey = '';
+      syncScrimExtras();
       syncPhoto();
       scheduleRender();
       toast('기본 샘플 배경으로 돌아갔어요');
     });
     $('photoResetBtn').addEventListener('click', function(){
       resetPhotoTransform();
+      if(state.scrim_auto === '1') applyAutoScrim(false);
       syncPhoto();
       scheduleRender();
       toast('사진 확대·위치를 초기화했어요');
@@ -3848,18 +4114,21 @@ button,input,select,textarea{font-family:inherit}
     $('zoomRange').addEventListener('input', function(){
       state.photo_zoom = String(numVal(this.value, 100, 100, PHOTO_ZOOM_MAX)); put(PFX + 'photo_zoom', state.photo_zoom);
       $('zoomVal').textContent = state.photo_zoom + '%';
+      if(state.scrim_auto === '1') applyAutoScrim(false); // 자동 모드일 때만 확대에 맞춰 밝기를 다시 잰다
       scheduleRender();
     });
     $('panXRange').addEventListener('input', function(){
       state.photo_x = String(numVal(this.value, 0, -100, 100)); put(PFX + 'photo_x', state.photo_x);
       var v = numVal(state.photo_x, 0, -100, 100);
       $('panXVal').textContent = (v > 0 ? '+' : '') + v;
+      if(state.scrim_auto === '1') applyAutoScrim(false);
       scheduleRender();
     });
     $('panYRange').addEventListener('input', function(){
       state.photo_y = String(numVal(this.value, 0, -100, 100)); put(PFX + 'photo_y', state.photo_y);
       var v = numVal(state.photo_y, 0, -100, 100);
       $('panYVal').textContent = (v > 0 ? '+' : '') + v;
+      if(state.scrim_auto === '1') applyAutoScrim(false);
       scheduleRender();
     });
 
@@ -4116,6 +4385,7 @@ button,input,select,textarea{font-family:inherit}
     loadAccentFavs();
     injectLocalFontFaces();
     state = loadState();
+    setScrimDy(state.scrim_dy);
     initNumControls();
     syncAll();
     attachEvents();
