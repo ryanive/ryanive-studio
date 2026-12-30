@@ -1,0 +1,2584 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Huggy — 3D Internal Structure Viewer v2 · Air-Bladder Mechanism</title>
+<meta name="description" content="Huggy (허그테라피 사운드 쿠션) v2 — 2채널 TPU 에어블래더·밀폐 스피커 챔버·배터리 격벽 7계층 3D 뷰어 &amp; BOM·판매가 시뮬레이터" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090c;
+  --ink:#ecebe6;
+  --muted:#8b929d;
+  --dim:#5c636d;
+  --line:rgba(255,255,255,.085);
+  --line2:rgba(255,255,255,.14);
+  --glass:rgba(13,15,19,.68);
+  --glass2:rgba(255,255,255,.035);
+  --accent:#e0894c;
+  --accent-ink:#1b1108;
+  --panel-w:404px;
+  --panel-gap:24px;
+  --pad:26px;
+  --free-w: calc(100vw - var(--panel-w) - var(--panel-gap) - var(--pad));
+  --free-cx: calc(var(--free-w) / 2);
+  --sans:'Inter','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --disp:'Space Grotesk','Inter',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--sans);-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;}
+.vignette{position:fixed;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(6,8,11,.62) 0%, rgba(6,8,11,0) 17%),
+    linear-gradient(0deg, rgba(5,6,8,.72) 0%, rgba(5,6,8,0) 22%),
+    radial-gradient(115% 95% at var(--free-cx) 45%, rgba(0,0,0,0) 42%, rgba(2,3,5,.62) 100%);
+}
+
+/* ---------- brand ---------- */
+.brand{position:fixed;top:22px;left:var(--pad);display:flex;align-items:center;gap:15px;z-index:6;pointer-events:none;}
+.logo{display:inline-block;font-family:var(--disp);font-weight:700;font-size:21px;letter-spacing:-.03em;line-height:1;color:var(--ink);
+  border:1.6px solid rgba(236,235,230,.9);border-radius:50%;padding:7px 17px 9px 16px;transform:rotate(-4deg);white-space:nowrap;}
+.logo i{font-style:normal;font-weight:700;}
+.brand-txt h1{margin:0;font-family:var(--disp);font-weight:600;font-size:14.5px;letter-spacing:.01em;color:var(--ink);}
+.brand-txt h1 span{color:var(--muted);font-weight:500;}
+.brand-txt p{margin:3px 0 0;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--dim);}
+.hint{position:fixed;left:var(--pad);top:84px;z-index:6;pointer-events:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;color:var(--dim);}
+.hint b{color:var(--muted);font-weight:500;}
+.credit{position:fixed;top:26px;right:calc(var(--panel-w) + var(--panel-gap) + var(--pad) + 4px);z-index:6;pointer-events:none;text-align:right;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;line-height:1.75;color:var(--dim);}
+.credit b{display:block;color:var(--muted);font-weight:500;}
+
+/* ---------- exploded labels ---------- */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;}
+.lbl{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--ink);
+  opacity:0;transition:opacity .25s ease;will-change:transform;}
+.lbl .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(255,255,255,.10);flex:none;}
+.lbl .stem{width:1px;height:12px;background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.08));flex:none;}
+.lbl .txt{background:rgba(10,12,16,.72);border:1px solid var(--line);padding:5px 9px 5px 8px;border-radius:8px;backdrop-filter:blur(6px);display:flex;gap:7px;align-items:baseline;}
+.lbl .txt b{color:var(--accent);font-weight:600;font-size:10px;}
+.lbl .txt em{font-style:normal;color:#cfd2d6;font-size:10px;font-family:var(--sans);}
+.lbl.sel .txt{border-color:var(--accent);}
+.lbl.sel .txt em{color:#fff;}
+
+/* ---------- right panel ---------- */
+#panel{position:fixed;top:22px;right:var(--panel-gap);bottom:22px;width:var(--panel-w);z-index:8;display:flex;flex-direction:column;
+  background:var(--glass);backdrop-filter:blur(20px) saturate(1.1);-webkit-backdrop-filter:blur(20px) saturate(1.1);
+  border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden;}
+.ptabs{display:flex;gap:2px;padding:10px 10px 0;border-bottom:1px solid var(--line);flex:none;}
+.ptab{flex:1;padding:11px 8px 12px;font-family:var(--disp);font-weight:600;font-size:12.5px;letter-spacing:.02em;color:var(--muted);border-bottom:2px solid transparent;transition:color .2s,border-color .2s;}
+.ptab:hover{color:var(--ink);}
+.ptab.active{color:var(--ink);border-bottom-color:var(--accent);}
+.pbody{flex:1;overflow-y:auto;padding:18px 20px 24px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent;}
+.pbody::-webkit-scrollbar{width:8px;}
+.pbody::-webkit-scrollbar-thumb{background:rgba(255,255,255,.13);border-radius:8px;border:2px solid transparent;background-clip:padding-box;}
+.pbody[hidden]{display:none;}
+
+/* info */
+.o-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--accent);margin:0 0 10px;}
+.p-idx{display:flex;align-items:baseline;gap:8px;font-family:var(--mono);font-size:11px;color:var(--dim);margin-bottom:4px;}
+.p-idx b{font-family:var(--disp);font-size:34px;line-height:1;font-weight:700;color:var(--ink);letter-spacing:-.02em;}
+.p-idx span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);}
+.p-name{margin:6px 0 2px;font-family:var(--disp);font-weight:600;font-size:20px;letter-spacing:-.01em;line-height:1.28;color:var(--ink);}
+.p-en{margin:0 0 14px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--dim);}
+.p-desc{margin:0 0 16px;font-size:13px;line-height:1.72;color:#c6c8cc;word-break:keep-all;}
+.spec{border-top:1px solid var(--line);margin:0 0 14px;}
+.spec .row{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5;}
+.spec .row label{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--dim);padding-top:2px;}
+.spec .row span{color:#d5d6d9;word-break:keep-all;}
+.costbox{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+.costbox label{flex:0 0 100%;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim);}
+.costbox strong{font-family:var(--mono);font-weight:600;font-size:20px;color:var(--ink);letter-spacing:-.01em;}
+.costbox span{font-family:var(--mono);font-size:11px;color:var(--muted);}
+.fine{font-size:10.5px;line-height:1.6;color:var(--dim);margin:8px 0 0;word-break:keep-all;}
+.fine b{color:var(--muted);font-weight:500;}
+.ovlist{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;}
+.ovlist li{display:flex;gap:12px;align-items:baseline;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--glass2);font-size:12px;color:#c9cace;}
+.ovlist li b{font-family:var(--mono);font-size:10px;color:var(--accent);font-weight:600;min-width:30px;letter-spacing:.06em;}
+.ovlist li span{color:var(--dim);margin-left:auto;font-family:var(--mono);font-size:10px;}
+.callout{border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:14px 0 0;font-size:12px;line-height:1.65;color:var(--muted);word-break:keep-all;}
+
+/* ---------- BOM ---------- */
+.bom-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#e8b487;background:rgba(224,137,76,.12);border:1px solid rgba(224,137,76,.3);padding:4px 8px;border-radius:6px;margin-bottom:12px;}
+.bom-badge i{width:5px;height:5px;border-radius:50%;background:var(--accent);font-style:normal;}
+.seg{display:flex;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;margin-bottom:14px;}
+.seg button{flex:1;padding:8px 4px;border-radius:8px;font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--muted);letter-spacing:.01em;transition:.18s;}
+.seg button:hover{color:var(--ink);}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3);}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.kpi{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px;min-width:0;}
+.kpi label{display:block;font-family:var(--mono);font-size:8.8px;letter-spacing:.1em;color:var(--dim);margin-bottom:5px;white-space:nowrap;}
+.kpi strong{display:block;font-family:var(--mono);font-weight:600;font-size:17px;letter-spacing:-.02em;color:var(--ink);line-height:1.15;}
+.kpi small{display:block;font-family:var(--mono);font-size:9.3px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.kpi.wrap small{white-space:normal;line-height:1.45;overflow:visible;}
+.kpi.hero{border-color:rgba(224,137,76,.45);background:linear-gradient(160deg, rgba(224,137,76,.11), rgba(255,255,255,.025));}
+.kpi.hero strong{font-size:20px;}
+.kpi .pos{color:#8fd19e;}
+.kpi .neg{color:#ef8d7a;}
+.pricebox{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:11px 13px 12px;margin-bottom:10px;}
+.pricebox .prow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px;}
+.pricebox label{font-family:var(--mono);font-size:9px;letter-spacing:.11em;color:var(--dim);}
+.pricebox output{font-family:var(--mono);font-weight:600;font-size:17px;color:var(--ink);}
+.pricebox output small{font-size:9.5px;color:var(--muted);font-weight:400;margin-left:6px;}
+.pricebox .presets{display:flex;gap:5px;margin-top:9px;}
+.pricebox .presets button{flex:1;font-family:var(--mono);font-size:9.3px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:5px 2px;transition:.15s;white-space:nowrap;}
+.pricebox .presets button:hover{color:var(--ink);border-color:var(--line2);}
+.pricebox .presets button.on{border-color:var(--accent);color:var(--accent);}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer;margin:0;display:block;}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;
+  background:linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--val,0%), rgba(255,255,255,.16) var(--val,0%), rgba(255,255,255,.16) 100%);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#f4f1ea;border:0;margin-top:-5.5px;box-shadow:0 0 0 4px rgba(255,255,255,.09), 0 2px 6px rgba(0,0,0,.5);}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:rgba(255,255,255,.16);}
+input[type=range]::-moz-range-progress{height:3px;border-radius:3px;background:var(--accent);}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#f4f1ea;border:0;}
+.sect{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 8px;}
+.sect h3{margin:0;font-family:var(--disp);font-weight:600;font-size:12.5px;letter-spacing:.02em;color:var(--ink);}
+.sect span{font-family:var(--mono);font-size:9.5px;color:var(--dim);letter-spacing:.06em;}
+.scen{width:100%;border-collapse:collapse;font-size:11px;}
+.scen th{font-family:var(--mono);font-size:8.8px;font-weight:500;letter-spacing:.08em;color:var(--dim);text-align:right;padding:0 0 6px;border-bottom:1px solid var(--line);}
+.scen th:first-child{text-align:left;}
+.scen td{padding:8px 0;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:11px;color:#d3d5d9;}
+.scen td:first-child{text-align:left;font-family:var(--sans);font-size:11.5px;color:var(--ink);}
+.scen td:first-child small{display:block;font-family:var(--mono);font-size:9px;color:var(--dim);margin-top:2px;}
+.scen tr.act td:first-child{color:var(--accent);}
+.scen .pos{color:#8fd19e;} .scen .neg{color:#ef8d7a;}
+.bomtable{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;}
+.bomtable col.c-name{width:52%;} .bomtable col.c-num{width:16%;}
+.bomtable thead th{position:sticky;top:0;background:rgba(13,15,19,.96);z-index:2;font-family:var(--mono);font-size:8.8px;font-weight:500;letter-spacing:.06em;color:var(--dim);text-align:right;padding:8px 0 6px;border-bottom:1px solid var(--line2);}
+.bomtable thead th:first-child{text-align:left;}
+.bomtable thead th.on{color:var(--accent);}
+.bomtable tr.grp td{padding:11px 0 4px;border-bottom:1px solid var(--line);}
+.bomtable tr.grp .gt{display:flex;justify-content:space-between;align-items:baseline;}
+.bomtable tr.grp b{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--accent);font-weight:600;margin-right:6px;}
+.bomtable tr.grp span{font-size:11px;color:var(--muted);}
+.bomtable tr.grp em{font-family:var(--mono);font-style:normal;font-size:10px;color:var(--dim);}
+.bomtable tr.it td{padding:5px 0;vertical-align:top;border-bottom:1px dashed rgba(255,255,255,.05);}
+.bomtable tr.it .nm{color:#d7d8db;font-size:11px;line-height:1.35;}
+.bomtable tr.it .sp{display:block;font-family:var(--mono);font-size:8.8px;color:var(--dim);margin-top:1px;line-height:1.35;}
+.bomtable td.num{text-align:right;font-family:var(--mono);font-size:10px;color:var(--dim);padding-left:4px;white-space:nowrap;}
+.bomtable td.num.on{color:var(--ink);font-weight:600;}
+.bomtable tr.tot td{padding:10px 0 4px;border-top:1px solid var(--line2);font-family:var(--mono);font-size:11px;}
+.bomtable tr.tot .nm{font-family:var(--disp);font-weight:600;color:var(--ink);font-size:11.5px;}
+.bomtable tr.tot td.num.on{color:var(--accent);}
+details.nre{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--glass2);overflow:hidden;}
+details.nre summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:11px 13px;cursor:pointer;font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em;}
+details.nre summary::-webkit-details-marker{display:none;}
+details.nre summary b{color:var(--ink);font-weight:600;}
+details.nre summary::after{content:'+';color:var(--dim);font-size:14px;margin-left:8px;}
+details.nre[open] summary::after{content:'–';}
+.nrelist{padding:2px 13px 12px;}
+.nreh{font-family:var(--mono);font-size:8.8px;letter-spacing:.12em;color:var(--accent);margin:10px 0 4px;}
+.nrerow{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.05);font-size:10.5px;color:#c2c4c9;}
+.nrerow span{flex:1;word-break:keep-all;}
+.nrerow b{font-family:var(--mono);font-weight:500;color:var(--muted);white-space:nowrap;}
+
+/* ---------- bottom: chips + dock ---------- */
+.chips{position:fixed;bottom:96px;left:var(--free-cx);transform:translateX(-50%);z-index:7;display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;max-width:calc(100vw - 40px);}
+.chip{display:flex;align-items:center;gap:6px;padding:7px 11px 7px 9px;border-radius:100px;background:rgba(13,15,19,.62);border:1px solid var(--line);backdrop-filter:blur(12px);font-size:11px;color:var(--muted);white-space:nowrap;transition:.18s;font-family:var(--sans);}
+.chip b{font-family:var(--mono);font-size:9.5px;font-weight:600;color:var(--dim);letter-spacing:.02em;}
+.chip:hover{color:var(--ink);border-color:var(--line2);transform:translateY(-1px);}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600;}
+.chip.on b{color:var(--accent-ink);opacity:.75;}
+.dock{position:fixed;bottom:24px;left:var(--free-cx);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:16px;padding:11px 16px 11px 20px;border-radius:100px;
+  background:rgba(13,15,19,.74);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(20px) saturate(1.15);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);}
+.dock .sep{width:1px;height:22px;background:var(--line);flex:none;}
+.dgrp{display:flex;align-items:center;gap:10px;flex:none;}
+.dgrp .k{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim);white-space:nowrap;}
+.dgrp .v{font-family:var(--mono);font-size:11px;color:var(--ink);min-width:38px;text-align:right;font-weight:500;font-variant-numeric:tabular-nums;}
+.dgrp input[type=range]{width:170px;}
+.tgl{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:100px;border:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);transition:.18s;white-space:nowrap;}
+.tgl em{font-style:normal;font-family:var(--sans);font-size:10.5px;letter-spacing:0;color:var(--dim);}
+.tgl:hover{color:var(--ink);border-color:var(--line2);}
+.tgl[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600;}
+.tgl[aria-pressed=true] em{color:var(--accent-ink);opacity:.85;}
+.swatches{display:flex;gap:6px;align-items:center;}
+.sw{position:relative;width:26px;height:26px;border-radius:50%;padding:0;border:1.5px solid rgba(255,255,255,.14);overflow:hidden;display:block;transition:.18s;background:#222;}
+.sw .f{position:absolute;inset:0;border-radius:50%;}
+.sw .c{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.55);}
+.sw:hover{transform:scale(1.08);}
+.sw.on{border-color:#f3efe8;box-shadow:0 0 0 3px rgba(255,255,255,.16);}
+.cwName{font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--dim);min-width:118px;white-space:nowrap;}
+.cta{display:flex;align-items:center;gap:7px;padding:9px 14px 9px 16px;border-radius:100px;background:rgba(255,255,255,.06);border:1px solid var(--line2);font-family:var(--disp);font-weight:600;font-size:11.5px;letter-spacing:.01em;color:var(--ink);transition:.18s;white-space:nowrap;}
+.cta span{font-family:var(--mono);color:var(--accent);font-size:12px;}
+.cta:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.cta:hover span{color:var(--accent-ink);}
+.cta.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.cta.on span{color:var(--accent-ink);}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#07090c;transition:opacity .5s ease;}
+#loader.off{opacity:0;pointer-events:none;}
+#loader .ld-logo{font-family:var(--disp);font-weight:700;font-size:30px;border:2px solid rgba(236,235,230,.85);border-radius:50%;padding:10px 26px 13px 24px;transform:rotate(-4deg);}
+#loader .ld-txt{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--dim);}
+#loader .ld-err{max-width:520px;text-align:center;font-size:12px;line-height:1.6;color:#ef8d7a;font-family:var(--mono);padding:0 20px;}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  :root{--panel-w:360px;--panel-gap:16px;}
+  .cwName{display:none;}
+  .dgrp input[type=range]{width:120px;}
+}
+@media (max-width:1020px){
+  :root{--free-w:100vw;--free-cx:50vw;}
+  #panel{top:auto;bottom:12px;left:12px;right:12px;width:auto;height:46vh;transform:translateY(120%);transition:transform .3s ease;}
+  body.panel-open #panel{transform:none;}
+  .credit{display:none;}
+  .dock{transform:translateX(-50%) scale(.82);transform-origin:bottom center;bottom:14px;}
+  .chips{bottom:80px;overflow-x:auto;justify-content:flex-start;padding:0 12px;}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Huggy 3D viewer"></canvas>
+<div class="vignette"></div>
+<div id="labels"></div>
+
+<header class="brand">
+  <div class="logo">huggy<i>'</i></div>
+  <div class="brand-txt">
+    <h1>HUGGY <span>— 허그테라피 사운드 쿠션</span></h1>
+    <p>3D INTERNAL STRUCTURE STUDY · B-PLAN AIR-BLADDER MECHANISM · 7-LAYER TEARDOWN</p>
+  </div>
+</header>
+<div class="hint"><b>DRAG</b> 회전 · <b>SCROLL</b> 줌 · <b>DOUBLE-CLICK</b> 리셋 · <b>CLICK</b> 부품 선택</div>
+<div class="credit"><b>JUNGHUN KWAK — INDUSTRIAL DESIGN</b>PROJECT 01 · 2021 / CONCEPT REMAKE 2026</div>
+
+<aside id="panel">
+  <div class="ptabs">
+    <button class="ptab active" data-tab="info" id="tabBtnInfo">부품 정보</button>
+    <button class="ptab" data-tab="bom" id="tabBtnBom">BOM &amp; 판매가</button>
+  </div>
+  <div class="pbody" id="pInfo"></div>
+  <div class="pbody" id="pBom" hidden></div>
+</aside>
+
+<div class="chips" id="chips"></div>
+
+<div class="dock" id="dock">
+  <div class="dgrp">
+    <span class="k">EXPLODE</span>
+    <input id="explode" type="range" min="0" max="100" step="1" value="0" aria-label="Explode" />
+    <span class="v" id="explodeVal">0%</span>
+  </div>
+  <span class="sep"></span>
+  <div class="dgrp">
+    <button class="tgl" id="btnXray" aria-pressed="false">X-RAY <em>투시</em></button>
+    <button class="tgl" id="btnPulse" aria-pressed="false">PULSE <em>포옹 모드</em></button>
+  </div>
+  <span class="sep"></span>
+  <div class="dgrp">
+    <span class="k">COLOR</span>
+    <div class="swatches" id="swatches"></div>
+    <span class="cwName" id="cwName"></span>
+  </div>
+  <span class="sep"></span>
+  <button class="cta" id="btnBom">BOM &amp; 판매가 <span>↗</span></button>
+</div>
+
+<div id="loader">
+  <div class="ld-logo">huggy'</div>
+  <div class="ld-txt" id="ldTxt">INITIALIZING 3D VIEWER…</div>
+</div>
+<script>
+  setTimeout(function(){
+    if (!window.__ready){
+      var t = document.getElementById('ldTxt');
+      if (t) t.textContent = '3D 모듈을 불러오지 못했습니다 — 네트워크(CDN: unpkg.com) 연결을 확인해 주세요';
+    }
+  }, 20000);
+</script>
+
+<script>
+  window.__errors = [];
+  window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e)); });
+  window.addEventListener('unhandledrejection', function(e){ window.__errors.push(String(e.reason && e.reason.message || e.reason)); });
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* =====================================================================
+   0. CONSTANTS & DATA  (v2 — B-PLAN AIR-BLADDER MECHANISM)
+   ===================================================================== */
+const CFG = {
+  a: 1.42, b: 1.80, n: 2.5,            // cushion superellipse (half width / half height) → 284 × 360 mm @ 1u = 10cm
+  rim: 0.175, domeH: 0.585,            // cushion dome: rim z → peak z = 0.760  (mirror symmetric about Z=0)
+  frameIn: 0.854, frameMid: 0.878, frameOut: 0.902, frameHalf: 0.168,  // recessed midframe ring (90% of cushion)
+  foamIn: 0.55,                        // inner face of memory foam (hollow cavity)
+  blTin: 0.34, blTout: 0.80,           // TPU air bladder ring (superellipse fractions)
+  dishCurv: 0.255, dishWall: 0.022,    // rear PC+ABS dish housing
+  tile: 0.95,                          // planar fabric UV tile size (units)
+};
+const FLOOR_Y = -CFG.b - 0.018;
+
+// assembled Z centres (front +Z / rear −Z)
+const Z = { baffle: 0.190, speaker: 0.150, chamber: 0.0, pcb: -0.200, subboard: -0.020, battery: -0.325, tray: -0.335, housing: 0.0 };
+// explode offsets (× e)
+const EX = { l1: 3.55, l4f: 2.60, l2: 1.85, l3: 0.42, spkSub: 0.55, l5: -0.60, l6: -1.70, batSub: 0.72, l7: -2.30, l4r: -2.92, l7r: -3.52 };
+
+const COLORWAYS = [
+  { id:'warm',     name:'Warm Grey × Terracotta', fabric:0xb7b4ae, frame:0xb65b2b, button:0xc76d3a, tab:0xd9843f, css:'#e0894c', swF:'#c2beb7', swC:'#b65b2b', ring:'#ff9a55' },
+  { id:'lavender', name:'Lavender × Dusty Purple', fabric:0xa49ccd, frame:0x7d729f, button:0x8e84b5, tab:0xd88f52, css:'#a99adf', swF:'#a79fce', swC:'#7d729f', ring:'#ffb27a' },
+  { id:'blue',     name:'Dusty Blue × Slate Blue', fabric:0x8fa8c0, frame:0x6f88a3, button:0x849db8, tab:0xd88f52, css:'#8fb3d6', swF:'#93abc2', swC:'#6f88a3', ring:'#ffb27a' },
+];
+
+const PARTS = {
+  ext: {
+    idx:'EXT', short:'외관', lbl:'미드프레임 & 컨트롤',
+    name:'미드프레임 링 & 컨트롤', en:'MIDFRAME RING · BUTTONS · USB-C · STRAP & WOVEN LABEL',
+    desc:'PC+ABS 사출 미드프레임 링(쿠션 대비 약 90% 지름)이 앞·뒤 패브릭 쿠션 쉘을 마카롱처럼 샌드위치로 물린다. 링은 쿠션 림 안쪽으로 쏙 들어가 측면에서 얇은 그림자 홈만 보인다. 한쪽 측면에 5키(전원 0 · 재생/일시정지 · − · +)와 상태 LED, 반대편에 USB-C 포트, 상단에는 직조 스트랩 루프, 하단 측면에는 직조 라벨 탭이 달린다. 링 측면에는 양각 huggy\' 로고가 성형된다.',
+    material:'PC+ABS (소프트터치 마감) · 폴리에스터 직조 스트랩·라벨',
+    process:'사출 성형(슬라이드 코어) · 양각 사출 · 패드 인쇄',
+    qty:'1세트 (버튼 5키 · LED 1 · USB-C 커버 포함)',
+  },
+  l1: {
+    idx:'01', short:'전면 쿠션', lbl:'전면 쿠션 쉘',
+    name:'전면 패브릭 커버 & 메모리폼 쉘', en:'FRONT FABRIC COVER & MEMORY-FOAM SHELL',
+    desc:'몰드 PU 메모리폼(25mm)을 멜란지 리넨 패브릭으로 라미네이팅한 통통한 마카롱형 전면 쉘. 중앙의 소프트 딤플과 외곽 파이핑, 두께·지름·곡률이 후면 쿠션 쉘(07)과 Z=0 평면 기준 100% 거울 대칭이다. 안쪽에는 전면 에어블래더(CH-A)가 밀착되어, 부풀면 쿠션이 앞으로 부드럽게 밀려 나간다.',
+    material:'멜란지 리넨 패브릭(라미네이팅) · 몰드 PU 메모리폼 25mm',
+    process:'원단 라미네이팅 · 압축 몰드 성형 · 다이컷 · 파이핑 봉제',
+    qty:'1개 (전면) · 후면과 대칭',
+  },
+  l2: {
+    idx:'02', short:'배플', lbl:'어쿠스틱 배플',
+    name:'어쿠스틱 배플 플레이트', en:'ACOUSTIC BAFFLE PLATE · Ø75 BORE · 4 BOSS',
+    desc:'미드프레임 상면에 얹히는 ABS 사출 배플. 중앙 Ø75 드라이버 보어와 4개의 마운팅 보스로 밀폐 스피커 챔버를 매단다. 전면 에어블래더(CH-A)의 바닥면이 이 플레이트 위에 밀착되고, 스피커 소리는 보어를 통해 전면 쿠션 중앙으로 빠져나간다.',
+    material:'ABS 사출 · 실리콘 가스켓 · M3 인서트 보스',
+    process:'ABS 사출 · 인서트 압입 · 나사 체결',
+    qty:'1개 (배플 플레이트)',
+  },
+  l3: {
+    idx:'03', short:'스피커 챔버', lbl:'스피커 & 밀폐 챔버',
+    name:'Ø75mm 풀레인지 스피커 & 독립 밀폐 챔버', en:'Ø75mm FULL-RANGE DRIVER IN SEALED PC+ABS ENCLOSURE · 0.28 L',
+    desc:'네오디뮴 마그넷의 Ø75mm 풀레인지 드라이버(4Ω · 10W)가 PC+ABS 독립 인클로저에 실링 가스켓으로 체결된다. 챔버 뒷공간(0.28L)이 완전 밀폐되어 PCB·배터리·에어펌프와 음향·진동 간섭 없이 백볼륨을 확보한다. 드라이버 리드선은 챔버 후벽 그로멧으로만 빠져나간다.',
+    material:'네오디뮴 마그넷 · 알루미늄 바스켓 · 페이퍼/케블라 콘 · PC+ABS 챔버',
+    process:'스피커 모듈 조립 · 사출 인클로저 + 실리콘 가스켓 실링 · 나사 체결',
+    qty:'1세트 (드라이버 + Ø89 챔버 + 가스켓)',
+  },
+  l4: {
+    idx:'04', short:'에어블래더', lbl:'에어블래더 & 펌프/밸브',
+    name:'2채널 TPU 에어블래더 & 에어펌프·밸브 모듈', en:'2-CHANNEL TPU AIR BLADDER · MICRO DIAPHRAGM PUMP · SOLENOID EXHAUST VALVE',
+    desc:'듀얼 LRA 액추에이터를 대체하는 실제 양산형 허그테라피 기구(플랜 B). 전면(CH-A)·후면(CH-B) 두 장의 TPU 에어블래더가 앞·뒤 메모리폼 안쪽에 밀착되고, 미드프레임 하단 방진 마운트에 고정된 저소음 마이크로 다이아프램 에어펌프와 솔레노이드 배기 밸브가 실리콘 공압 튜브(2채널)로 연결한다. PULSE 포옹 모드에서는 두 채널이 번갈아 숨 쉬듯 천천히 부풀고 빠지며, 스피커가 미세한 사운드 펄스를 더한다.',
+    material:'0.15t TPU 필름(고주파 열융착) · PPS 펌프 하우징 · 니켈 다이아프램 · 솔레노이드 코일 · 실리콘 튜브 Ø4/2.5',
+    process:'TPU 열융착(2채널) · 펌프·밸브 모듈 조립 · 튜브 압입 · 방진 그로멧 체결',
+    qty:'2채널 블래더(CH-A 0.18L · CH-B 0.06L) + 펌프 1 + 밸브 1 + 튜브 4열',
+  },
+  l5: {
+    idx:'05', short:'PCB', lbl:'메인 PCB & FPCB',
+    name:'메인 PCB 어셈블리 · FPCB 배선', en:'MAIN PCB · BT 5.3 SoC · CLASS-D AMP · PUMP H-DRIVER · BUTTON SUB-BOARD & FPCB',
+    desc:'Bluetooth 5.3 SoC(차폐 캔), Class-D 앰프, PMIC/충전 IC, 펌프 H-브리지 드라이버·밸브 FET, 파워 인덕터, MLCC와 커넥터 6종(J1~J6)이 올라간 6층 메인보드. 우측 버튼 서브보드(택트 5키)와 좌측 USB-C 브레이크아웃은 FPCB 리본으로 연결되고, 스피커·배터리·펌프·밸브가 각각 실리콘 배선과 커넥터로 붙는다.',
+    material:'6층 FR-4(ENIG) · 차폐 캔 · QFN IC · 파워 인덕터 · MLCC · 폴리이미드 FPCB · 실리콘 배선',
+    process:'SMT 리플로우 · AOI · ICT · 펌웨어 플래싱 · FPCB 핫바 압착',
+    qty:'1세트 (메인보드 + 버튼 서브보드 + USB-C FPCB + 버튼 FPCB + 하네스)',
+  },
+  l6: {
+    idx:'06', short:'배터리', lbl:'배터리 & 격벽 트레이',
+    name:'Li-Po 3.7V 5,000mAh 배터리 팩 & 격벽 트레이', en:'Li-Po 3.7V 5,000mAh POUCH · V-0 PARTITION TRAY · SILICONE WIRES',
+    desc:'알루미늄 라미네이트 파우치 셀(3.7V · 5,000mAh · 18.5Wh)에 보호회로(PCM), Kapton 테이프, 실리콘 방진 패드를 붙인 배터리 팩. 난연 PC+ABS(V-0) 격벽 트레이가 스피커 마그넷·펌프 발열·충격으로부터 배터리를 분리하고, 실리콘 2선(18AWG)이 메인 PCB J2 커넥터로 라우팅된다.',
+    material:'알루미늄 라미네이트 파우치 셀 · PCM 보호회로 · PC+ABS V-0 격벽 트레이 · 실리콘 패드 · Kapton · 18AWG 실리콘 배선',
+    process:'PCM 스팟 용접 · 절연 테이프 마감 · 트레이 사출 · 실리콘 패드 접착 · 배선 커넥터 압착',
+    qty:'1팩 (3.7V · 5,000mAh · 18.5Wh) + 격벽 트레이 1',
+  },
+  l7: {
+    idx:'07', short:'하우징', lbl:'후면 하우징 & 쿠션',
+    name:'후면 PC+ABS 하우징(디시) & 후면 쿠션 쉘', en:'REAR PC+ABS DISH HOUSING · RIBS · MIRROR-SYMMETRIC REAR CUSHION SHELL',
+    desc:'내부 리브와 스크루 보스가 일체 성형된 PC+ABS 후면 하우징. 후면 쿠션 돔 안쪽을 따라 오목한 디시(Dish) 형태로 파여 배터리 격벽 트레이와 후면 에어블래더(CH-B)를 감싼다. 조립 상태에서는 디시 테두리(쿠션 대비 85%)가 쿠션·미드프레임 안에 100% 매립되어 겉으로 1mm도 튀어나오지 않는다. 그 뒤로 전면과 완전 대칭인 후면 패브릭·메모리폼 쿠션 쉘이 덮인다.',
+    material:'PC+ABS(리브 일체) · 후면 멜란지 리넨 + 메모리폼 25mm · 방열 패드',
+    process:'사출(리브 코어) · 라미네이팅 · 다이컷 · 파이핑 봉제 · 나사 고정',
+    qty:'1세트 (디시 하우징 + 후면 쿠션 쉘)',
+  },
+};
+const CHIP_ORDER = ['ext','l1','l2','l3','l4','l5','l6','l7'];
+const LABEL_ANCHOR = {
+  l1:[0.0, -1.32, 0.36], l2:[0.0, -1.12, 0.19], l3:[0.0, -0.52, 0.02], l4:[-0.10, -1.40, 0.0],
+  l5:[0.0, -1.08, Z.pcb], l6:[0.0, -0.80, -0.33], l7:[0.0, -1.05, -0.30],
+};
+
+/* ---------- BOM / PRICING DATA (USD, 업계 평균 추정치) ---------- */
+const FX = 1450;
+const MOQS = [1000, 3000, 5000];
+const BOM = [
+  { part:'l1',  name:'전면 패브릭 커버', spec:'멜란지 니트 · 라미네이팅 · 다이컷', cost:[1.85,1.55,1.35] },
+  { part:'l1',  name:'전면 메모리폼 쉘', spec:'몰드 PU 포밍 25mm', cost:[1.40,1.15,0.98] },
+  { part:'l2',  name:'어쿠스틱 배플 플레이트', spec:'ABS 사출 · Ø75 보어 · 버스포트 · 4 보스', cost:[0.55,0.42,0.36] },
+  { part:'l3',  name:'Ø75mm 풀레인지 드라이버', spec:'4Ω 10W · 네오디뮴 마그넷', cost:[4.20,3.55,3.15] },
+  { part:'l3',  name:'독립 밀폐 스피커 챔버', spec:'PC+ABS 인클로저 · Ø89 · 0.28L · 일체 격벽', cost:[1.25,1.05,0.92] },
+  { part:'l3',  name:'챔버 실링 가스켓 · 방음 폼', spec:'실리콘 가스켓 · PU 방음 링', cost:[0.30,0.25,0.22] },
+  { part:'l4',  name:'TPU 에어블래더 ×2 (CH-A/B)', spec:'0.15t TPU · 고주파 열융착 · 전면 0.18L·후면 0.06L', cost:[2.10,1.75,1.55] },
+  { part:'l4',  name:'마이크로 다이아프램 에어펌프', spec:'저소음 <25dBA · 2.5L/min · 3V', cost:[3.40,2.85,2.55] },
+  { part:'l4',  name:'솔레노이드 배기 밸브', spec:'2-way NC · 3V · 저소음', cost:[1.35,1.15,1.05] },
+  { part:'l4',  name:'매니폴드 블록 + 방진 마운트', spec:'PPS · 실리콘 그로멧 4점', cost:[0.45,0.38,0.34] },
+  { part:'l4',  name:'실리콘 공압 튜브 (2채널)', spec:'Ø4/Ø2.5 · 4열 라우팅', cost:[0.32,0.27,0.24] },
+  { part:'l5',  name:'메인 PCB 베어보드', spec:'6층 FR-4 · ENIG', cost:[0.95,0.82,0.74] },
+  { part:'l5',  name:'Bluetooth 5.3 SoC 모듈 + 차폐 캔', spec:'SoC · RF 쉴드 · 안테나', cost:[1.90,1.70,1.58] },
+  { part:'l5',  name:'Class-D 앰프 + PMIC/충전 IC', spec:'2×8W 앰프 · 리튬 충전', cost:[0.98,0.88,0.81] },
+  { part:'l5',  name:'수동부품 (MLCC·인덕터·저항)', spec:'파워 인덕터 2종 · MLCC 약 40개', cost:[0.62,0.52,0.46] },
+  { part:'l5',  name:'펌프 H-브리지 드라이버 · 밸브 FET', spec:'U5 · U6 · 보호 회로', cost:[0.42,0.36,0.32] },
+  { part:'l5',  name:'FPCB·커넥터·버튼 서브보드', spec:'ZIF 6 · 택트 5키 · 버튼/USB-C FPCB', cost:[0.86,0.75,0.68] },
+  { part:'l6',  name:'Li-Po 3.7V 5,000mAh 파우치 셀', spec:'18.5Wh · PCM 포함', cost:[4.60,4.15,3.85] },
+  { part:'l6',  name:'배터리 격벽 트레이', spec:'PC+ABS V-0 · 방열·방자석 격벽', cost:[0.68,0.56,0.49] },
+  { part:'l6',  name:'실리콘 방진 패드 + 보호 테이프', spec:'저반발 실리콘 · Kapton', cost:[0.25,0.20,0.18] },
+  { part:'l6',  name:'배터리 실리콘 배선 + 커넥터', spec:'18AWG 2선 · JST 계열', cost:[0.22,0.18,0.16] },
+  { part:'ext', name:'미드프레임 링', spec:'PC+ABS 사출 · 소프트터치 · 쿠션 90% 인셋', cost:[2.30,1.95,1.75] },
+  { part:'ext', name:'버튼 5키 + LED 도광판', spec:'PC/아크릴 · 실리콘 돔', cost:[0.35,0.29,0.25] },
+  { part:'ext', name:'USB-C 포트 커버·그로밋', spec:'실리콘 그로밋 · 스테인리스 림', cost:[0.18,0.15,0.13] },
+  { part:'ext', name:'패브릭 스트랩 + 직조 라벨', spec:'폴리에스터 직조 탭', cost:[0.32,0.27,0.24] },
+  { part:'l7',  name:'후면 하우징 (디시)', spec:'PC+ABS 사출 · 내부 리브 일체', cost:[1.55,1.30,1.15] },
+  { part:'l7',  name:'후면 패브릭 커버 + 메모리폼 쉘', spec:'멜란지 니트 · 몰드 PU 25mm', cost:[3.25,2.70,2.33] },
+  { part:'l7',  name:'접착제·열전도 패드·나사·소모품', spec:'양면 테이프 · 방열 패드 · M2.5', cost:[0.45,0.38,0.33] },
+];
+const BOM_GROUPS = [
+  { id:'l1',  tag:'01', name:'전면 쿠션' },
+  { id:'l2',  tag:'02', name:'어쿠스틱 배플' },
+  { id:'l3',  tag:'03', name:'스피커 · 밀폐 챔버' },
+  { id:'l4',  tag:'04', name:'에어블래더 · 펌프/밸브' },
+  { id:'l5',  tag:'05', name:'메인 PCB' },
+  { id:'l6',  tag:'06', name:'배터리 · 격벽' },
+  { id:'ext', tag:'EXT', name:'외관 · 미드프레임' },
+  { id:'l7',  tag:'07', name:'하우징 · 후면 쿠션' },
+];
+const LABOR = [2.90, 2.45, 2.20];
+const LABOR_PARTS = [
+  { name:'조립 인건비', spec:'모듈 조립·튜브 배선·완성 조립 (약 4.2분)', cost:[1.90,1.60,1.42] },
+  { name:'QC · 기능 테스트', spec:'전수 검사 · 번인 · 페어링 · 공압 리크 테스트', cost:[1.00,0.85,0.78] },
+];
+const PACK = [2.60, 2.20, 1.95];
+const PACK_PARTS = [
+  { name:'패키징', spec:'리지드 박스 · 펄프 트레이 · 슬리브 인쇄', cost:[1.95,1.65,1.45] },
+  { name:'액세서리·문서', spec:'USB-C 케이블 · 퀵 가이드 · 보증 카드', cost:[0.65,0.55,0.50] },
+];
+const FIXED = [
+  { grp:'금형', name:'미드프레임 링 사출 금형 (PC+ABS · 1출 · 슬라이드 코어)', cost:18000 },
+  { grp:'금형', name:'후면 하우징(디시) 사출 금형 (PC+ABS · 리브 코어)', cost:16000 },
+  { grp:'금형', name:'스피커 밀폐 챔버 사출 금형 (PC+ABS · 1출)', cost:9500 },
+  { grp:'금형', name:'배터리 격벽 트레이 사출 금형 (V-0 · 1출)', cost:7000 },
+  { grp:'금형', name:'배플 플레이트 사출 금형 (ABS)', cost:7000 },
+  { grp:'금형', name:'버튼·LED 도광판 사출 금형 (PC/아크릴 · 다캐비티)', cost:5500 },
+  { grp:'금형', name:'메모리폼 압축 몰드 + 패브릭 커버 다이컷 (2종)', cost:7000 },
+  { grp:'금형', name:'TPU 에어블래더 열융착 금형 (전면·후면 2종)', cost:8500 },
+  { grp:'금형', name:'패키징 다이컷·성형 금형 (트레이·박스)', cost:3500 },
+  { grp:'인증', name:'KC 인증 (전파적합성 · EMC · 배터리 안전)', cost:5500 },
+  { grp:'인증', name:'FCC (Part 15C · 무선 기기)', cost:4000 },
+  { grp:'인증', name:'CE (RED · EMC · RoHS/REACH)', cost:7500 },
+  { grp:'인증', name:'UN38.3 + IEC 62133 배터리 운송·안전 시험', cost:3500 },
+  { grp:'인증', name:'Bluetooth SIG Qualification / Declaration', cost:6000 },
+  { grp:'기타', name:'테스트 지그 · 검사 장비', cost:3000 },
+  { grp:'기타', name:'EVT/DVT 샘플 · 초도품 제작', cost:4000 },
+  { grp:'기타', name:'공압 모듈 신뢰성·소음 시험 (펌프 10만 사이클 · 리크)', cost:2500 },
+];
+const PRICES = { d2c:169, earlybird:119, retailWholesale:82, msrp:179 };
+
+/* =====================================================================
+   1. STATE
+   ===================================================================== */
+const state = {
+  explodeTarget: 0, explode: 0,
+  xray: false, pulse: false, pulseBlend: 0,
+  colorway: 0, selected: null, tab: 'info',
+  moqIndex: 1, price: PRICES.d2c,
+  time: 0,
+};
+
+/* =====================================================================
+   2. DOM HELPERS
+   ===================================================================== */
+const $ = (s) => document.querySelector(s);
+const canvas = $('#gl');
+const labelsEl = $('#labels');
+const pInfo = $('#pInfo'), pBom = $('#pBom');
+const fmtUSD = (v) => (v < 0 ? '−$' + Math.abs(v).toFixed(2) : '$' + v.toFixed(2));
+const fmtUSD0 = (v) => (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US');
+const fmtKRW = (v) => (v < 0 ? '−₩' : '₩') + Math.round(Math.abs(v) * FX).toLocaleString('ko-KR');
+const fmtPct = (v) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
+
+/* =====================================================================
+   3. RENDERER / SCENE / LIGHTS
+   ===================================================================== */
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.98;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 140);
+
+(function makeBackground(){
+  const c = document.createElement('canvas'); c.width = 16; c.height = 512;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#1a1e26'); g.addColorStop(0.36, '#11141a'); g.addColorStop(0.72, '#0a0c10'); g.addColorStop(1, '#06070a');
+  x.fillStyle = g; x.fillRect(0, 0, 16, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  scene.background = t;
+})();
+scene.fog = new THREE.FogExp2(0x080a0d, 0.030);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
+scene.environmentIntensity = 0.42;
+
+const key = new THREE.DirectionalLight(0xfff2e2, 2.55);
+key.position.set(4.6, 6.8, 5.8);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -5.6; key.shadow.camera.right = 5.6;
+key.shadow.camera.top = 5.6; key.shadow.camera.bottom = -5.6;
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 32;
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.028; key.shadow.radius = 5;
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0xa8c6ff, 0.85);
+fill.position.set(-6.0, 2.6, 4.2);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(0xffffff, 2.1);
+rim.position.set(-2.8, 4.8, -6.5);
+scene.add(rim);
+
+const hemi = new THREE.HemisphereLight(0x9fb4d6, 0x14161a, 0.40);
+scene.add(hemi);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(34, 72),
+  new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 1.0, metalness: 0.0 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = FLOOR_Y;
+floor.receiveShadow = true;
+scene.add(floor);
+
+(function contactShadow(){
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(128, 128, 8, 128, 128, 128);
+  g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(0.45, 'rgba(0,0,0,0.34)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 4.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(0.15, FLOOR_Y + 0.004, 0.1);
+  scene.add(m);
+})();
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.075;
+controls.enablePan = false;
+controls.rotateSpeed = 0.62; controls.zoomSpeed = 0.75;
+controls.minDistance = 3.4; controls.maxDistance = 24;
+controls.minPolarAngle = 0.12; controls.maxPolarAngle = 1.56;
+
+/* =====================================================================
+   4. PROCEDURAL TEXTURES
+   ===================================================================== */
+function makeCanvas(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// --- fine melange linen / heather weave (planar UV, neutral so material.color tints it) ---
+function makeFabricTextures(){
+  const S = 1024, T = 16;                       // 64 threads per tile → ~1.5 mm melange weave at tile 0.95u
+  const cMap = makeCanvas(S, S), cBump = makeCanvas(S, S), cRgh = makeCanvas(S, S);
+  const cm = cMap.getContext('2d'), cb = cBump.getContext('2d'), cr = cRgh.getContext('2d');
+  cm.fillStyle = '#eeece8'; cm.fillRect(0, 0, S, S);
+  cb.fillStyle = '#808080'; cb.fillRect(0, 0, S, S);
+  cr.fillStyle = '#cfcfcf'; cr.fillRect(0, 0, S, S);
+  const r = rng(3012);
+  // heather melange clouds (very soft, low contrast — no directionality)
+  for (let i = 0; i < 420; i++){
+    const x = r() * S, y = r() * S, rad = 14 + r() * 54, dark = r() < 0.5;
+    let g = cm.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, dark ? 'rgba(116,112,106,0.085)' : 'rgba(255,255,255,0.085)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    cm.fillStyle = g; cm.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    g = cr.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    cr.fillStyle = g; cr.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  // plain weave with yarn-level melange tone variation + random marl cells
+  const nT = S / T;
+  for (let row = 0; row < nT; row++){
+    const yarnRow = 0.5 + 0.5 * Math.sin(row * 12.9898 + 1.3) * Math.sin(row * 4.1414 + 0.4);
+    for (let col = 0; col < nT; col++){
+      const over = ((row + col) & 1) === 0;
+      const yarnCol = 0.5 + 0.5 * Math.sin(col * 7.425 + 2.1) * Math.sin(col * 3.131 + 0.9);
+      const marl = r() < 0.08 ? -34 : (r() < 0.06 ? 14 : 0);
+      let v = over ? 206 + yarnRow * 26 + (r() - 0.5) * 14 + marl : 247 - yarnCol * 12 + (r() - 0.5) * 8 + marl * 0.6;
+      v = Math.max(170, Math.min(255, v));
+      cm.fillStyle = `rgb(${v | 0},${(v - 1) | 0},${(v - 3) | 0})`;
+      cm.fillRect(col * T, row * T, T, T);
+      const b = over ? 134 + yarnRow * 52 : 210 - yarnCol * 26;
+      cb.fillStyle = `rgb(${b | 0},${b | 0},${b | 0})`; cb.fillRect(col * T, row * T, T, T);
+      const q = over ? 180 + yarnCol * 36 : 230;
+      cr.fillStyle = `rgb(${q | 0},${q | 0},${q | 0})`; cr.fillRect(col * T, row * T, T, T);
+    }
+  }
+  // thread grooves
+  for (let y = 0; y < S; y += T){ cm.fillStyle = 'rgba(84,80,74,0.26)'; cm.fillRect(0, y + T * 0.70, S, 3); cb.fillStyle = 'rgba(48,48,48,0.6)'; cb.fillRect(0, y + T * 0.66, S, 3.5); }
+  for (let x = 0; x < S; x += T){ cm.fillStyle = 'rgba(84,80,74,0.22)'; cm.fillRect(x + T * 0.70, 0, 3, S); cb.fillStyle = 'rgba(48,48,48,0.55)'; cb.fillRect(x + T * 0.66, 0, 3.5, S); }
+  // linen slub yarns (short, subtle — no long stripes)
+  for (let i = 0; i < 26; i++){
+    const horiz = r() < 0.5, pos = Math.floor(r() * nT) * T, start = r() * S, len = 24 + r() * 70;
+    cm.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.20)' : 'rgba(108,104,98,0.16)';
+    if (horiz) cm.fillRect(start, pos + 2, len, T - 4); else cm.fillRect(pos + 2, start, T - 4, len);
+  }
+  // melange flecks
+  for (let i = 0; i < 7000; i++){
+    const x = Math.floor(r() * nT) * T + Math.floor(r() * T), y = Math.floor(r() * nT) * T + Math.floor(r() * T), dark = r() < 0.55;
+    cm.fillStyle = dark ? `rgba(82,78,72,${0.10 + r() * 0.22})` : `rgba(255,255,255,${0.10 + r() * 0.2})`;
+    cm.fillRect(x, y, 2, 2);
+  }
+  const mk = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  return { map: mk(cMap, true), bumpMap: mk(cBump, false), roughnessMap: mk(cRgh, false) };
+}
+function cloneTex(t, rx, ry){ const c = t.clone(); c.repeat.set(rx, ry); c.needsUpdate = true; return c; }
+
+// --- foam bump ---
+function makeFoamBump(){
+  const S = 256; const c = makeCanvas(S, S); const x = c.getContext('2d');
+  x.fillStyle = '#808080'; x.fillRect(0, 0, S, S);
+  const r = rng(5);
+  for (let i = 0; i < 900; i++){
+    const px = r() * S, py = r() * S, rad = 2 + r() * 7;
+    const g = x.createRadialGradient(px, py, 0, px, py, rad);
+    const w = r() < 0.5;
+    g.addColorStop(0, w ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
+// --- PCB layout (board-local XY → texture) ---
+const PCB = {
+  a: CFG.a * 0.80, b: CFG.b * 0.80,
+  shield: [-0.48, 0.62], shieldSize: 0.36,
+  amp: [0.44, 0.56], pmic: [0.51, -0.06], dsp: [-0.52, -0.06],
+  pumpDrv: [0.28, -0.18], valveFet: [-0.30, -0.18],
+  ind1: [0.42, 0.25], ind2: [0.62, 0.02], indSize: 0.165,
+  cap1: [0.80, 0.43], cap2: [-0.20, 0.63],
+  crystal: [-0.48, 0.27], flash: [-0.30, 0.30],
+  jBatt: [0.32, 0.80], jSpk: [0.0, 0.44], jFpc: [1.0, -0.06], jUsb: [-1.0, 0.06],
+  jPump: [0.20, -1.04], jValve: [-0.18, -1.04],
+  subX: 1.155, subY: -0.01, subW: 0.06, subH: 0.98,
+};
+const PCB_PLANE = { w: PCB.a * 2 + 0.04, h: PCB.b * 2 + 0.04 };
+function pcbToTex(x, y, W, H){
+  return [ (x / PCB_PLANE.w + 0.5) * W, (0.5 - y / PCB_PLANE.h) * H ];
+}
+function makePCBTexture(){
+  const W = 1024, H = Math.round(1024 * PCB_PLANE.h / PCB_PLANE.w);
+  const c = makeCanvas(W, H); const x = c.getContext('2d');
+  x.clearRect(0, 0, W, H);
+  const ax = (PCB.a / PCB_PLANE.w) * W, by = (PCB.b / PCB_PLANE.h) * H;
+  const sePathCtx = () => {
+    x.beginPath();
+    for (let i = 0; i <= 220; i++){
+      const th = i / 220 * Math.PI * 2, cs = Math.cos(th), sn = Math.sin(th);
+      const px = W / 2 + ax * Math.sign(cs) * Math.pow(Math.abs(cs), 2 / CFG.n);
+      const py = H / 2 - by * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / CFG.n);
+      i ? x.lineTo(px, py) : x.moveTo(px, py);
+    }
+    x.closePath();
+  };
+  x.save(); sePathCtx(); x.clip();
+  const bg = x.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0f3c2c'); bg.addColorStop(0.5, '#0b3224'); bg.addColorStop(1, '#0c3527');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const r = rng(2026);
+  for (let i = 0; i < 26; i++){
+    const [cx, cy] = [r() * W, r() * H]; const rw = 60 + r() * 190, rh = 50 + r() * 170;
+    x.fillStyle = `rgba(46,120,86,${0.10 + r() * 0.10})`;
+    x.beginPath(); x.roundRect(cx - rw / 2, cy - rh / 2, rw, rh, 14); x.fill();
+  }
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  for (let i = 0; i < 150; i++){
+    let px = r() * W, py = r() * H;
+    x.strokeStyle = `rgba(206,164,84,${0.22 + r() * 0.25})`;
+    x.lineWidth = 1.4 + r() * 1.8;
+    x.beginPath(); x.moveTo(px, py);
+    const segs = 2 + Math.floor(r() * 4);
+    let horiz = r() < 0.5;
+    for (let s = 0; s < segs; s++){
+      if (horiz) px += (r() - 0.5) * 240; else py += (r() - 0.5) * 200;
+      x.lineTo(px, py); horiz = !horiz;
+    }
+    x.stroke();
+  }
+  for (let i = 0; i < 240; i++){
+    const vx = r() * W, vy = r() * H;
+    x.fillStyle = 'rgba(214,176,96,0.85)'; x.beginPath(); x.arc(vx, vy, 3.2, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#082019'; x.beginPath(); x.arc(vx, vy, 1.3, 0, Math.PI * 2); x.fill();
+  }
+  const padRing = (wx, wy, ww, wh, n) => {
+    const [cx, cy] = pcbToTex(wx, wy, W, H); const pw = ww / PCB_PLANE.w * W, ph = wh / PCB_PLANE.h * H;
+    x.fillStyle = 'rgba(214,176,96,0.9)';
+    for (let i = 0; i < n; i++){ const t = (i + 0.5) / n; x.fillRect(cx - pw / 2 + t * pw - 2, cy - ph / 2 - 7, 4, 12); x.fillRect(cx - pw / 2 + t * pw - 2, cy + ph / 2 - 5, 4, 12); }
+    x.strokeStyle = 'rgba(235,238,240,0.55)'; x.lineWidth = 1.5; x.strokeRect(cx - pw / 2 - 5, cy - ph / 2 - 5, pw + 10, ph + 10);
+  };
+  padRing(...PCB.amp, 0.14, 0.14, 7);
+  padRing(...PCB.pmic, 0.10, 0.10, 6);
+  padRing(...PCB.dsp, 0.09, 0.09, 6);
+  padRing(...PCB.shield, PCB.shieldSize, PCB.shieldSize, 8);
+  padRing(...PCB.pumpDrv, 0.085, 0.085, 6);
+  padRing(...PCB.valveFet, 0.07, 0.07, 5);
+  [[0.82, 1.02], [-0.82, 1.02], [0.82, -1.02], [-0.82, -1.02]].forEach(([mx, my]) => {
+    const [cx, cy] = pcbToTex(mx, my, W, H);
+    x.fillStyle = 'rgba(214,176,96,0.95)'; x.beginPath(); x.arc(cx, cy, 13, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#04120d'; x.beginPath(); x.arc(cx, cy, 6.5, 0, Math.PI * 2); x.fill();
+  });
+  x.fillStyle = 'rgba(238,240,238,0.86)';
+  const T = (txt, wx, wy, size, align='center', weight=600) => {
+    const [cx, cy] = pcbToTex(wx, wy, W, H);
+    x.font = `${weight} ${size}px "JetBrains Mono", monospace`;
+    x.textAlign = align; x.textBaseline = 'middle';
+    x.fillText(txt, cx, cy);
+  };
+  T('HUGGY MAIN REV 2.0', -0.52, 1.24, 16, 'left', 700);
+  T('2026.12 · HGT-MB02', 0.52, 1.24, 13, 'right', 500);
+  T('U1', -0.48, 0.81, 12);
+  T('BT 5.3 SOC', -0.48, 0.42, 12);
+  T('U2  CLASS-D 2×8W', 0.44, 0.70, 12);
+  T('U3 PMIC', 0.51, -0.16, 11);
+  T('U4 AUDIO DSP', -0.52, -0.16, 11);
+  T('U5 PUMP H-DRV', 0.28, -0.05, 10, 'center', 600);
+  T('U6 VALVE FET', -0.30, -0.05, 10, 'center', 600);
+  T('L1', 0.42, 0.37, 10, 'center', 500);
+  T('L2', 0.62, 0.14, 10, 'center', 500);
+  T('C1', 0.80, 0.56, 10, 'center', 500);
+  T('J3 SPK 4Ω', 0.0, 0.50, 10);
+  T('J2 BAT 3.7V', 0.32, 0.70, 10);
+  T('J1  KEY FPC', 0.92, 0.03, 9, 'center', 500);
+  T('J6 USB-C FPC', -0.86, 0.04, 9, 'center', 500);
+  T('J4 PUMP', 0.20, -0.96, 9, 'center', 600);
+  T('J5 VALVE', -0.18, -0.96, 9, 'center', 600);
+  T('Y1 26MHz', -0.48, 0.20, 9, 'center', 500);
+  T('ANT1 2.4G', 0.0, 1.36, 11, 'center', 600);
+  T('PNEUMATIC CTRL · AIR CH A/B', 0.0, -0.44, 9, 'center', 500);
+  T('TP1 TP2 TP3 TP4 TP5', -0.55, -0.30, 9, 'left', 500);
+  T('CE FC', 0.30, -1.22, 12, 'center', 700);
+  T('HUGGY', 0.62, -1.22, 13, 'center', 700);
+  x.strokeStyle = 'rgba(222,184,100,0.92)'; x.lineWidth = 3.2;
+  x.beginPath();
+  for (let i = 0; i <= 10; i++){ const wx = -0.22 + i * 0.044, wy = 1.30 - (i % 2 ? 0.055 : 0); const [cx, cy] = pcbToTex(wx, wy, W, H); i ? x.lineTo(cx, cy) : x.moveTo(cx, cy); }
+  x.stroke();
+  const tp = [[-0.72, -0.30], [-0.56, -0.30], [-0.40, -0.30], [-0.24, -0.30], [-0.08, -0.30]];
+  tp.forEach(([wx, wy]) => { const [cx, cy] = pcbToTex(wx, wy, W, H); x.fillStyle = 'rgba(214,176,96,0.9)'; x.beginPath(); x.arc(cx, cy, 5, 0, Math.PI * 2); x.fill(); });
+  sePathCtx(); x.strokeStyle = 'rgba(180,230,200,0.30)'; x.lineWidth = 4; x.stroke();
+  x.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+// --- battery label ---
+function makeBatteryLabelTexture(){
+  const W = 640, H = 420; const c = makeCanvas(W, H); const x = c.getContext('2d');
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = 'rgba(38,42,47,0.88)';
+  x.font = '700 44px "JetBrains Mono", monospace'; x.fillText('Li-Po Battery Pack', 30, 62);
+  x.font = '500 30px "JetBrains Mono", monospace'; x.fillText('3.7V  5000mAh  18.5Wh', 30, 112);
+  x.font = '400 22px "JetBrains Mono", monospace'; x.fillText('Model HG-B5000 · 1S PCM · V-0 BAY · 2026.12', 30, 152);
+  x.strokeStyle = 'rgba(38,42,47,0.8)'; x.lineWidth = 3;
+  x.strokeRect(30, 182, 580, 1);
+  x.beginPath(); x.moveTo(66, 286); x.lineTo(30, 226); x.lineTo(102, 226); x.closePath();
+  x.lineWidth = 5; x.strokeStyle = 'rgba(38,42,47,0.9)'; x.stroke();
+  x.beginPath(); x.moveTo(66, 240); x.lineTo(66, 262); x.stroke(); x.beginPath(); x.arc(66, 273, 3.5, 0, Math.PI * 2); x.fillStyle = 'rgba(38,42,47,0.9)'; x.fill();
+  x.fillStyle = 'rgba(38,42,47,0.85)';
+  x.font = '500 21px "JetBrains Mono", monospace';
+  x.fillText('Do not puncture · crush · heat', 125, 244);
+  x.fillText('Keep away from fire · Disposal: e-waste', 125, 274);
+  const r = rng(77); let bx = 30;
+  while (bx < 600){ const w = 2 + Math.floor(r() * 5); x.fillStyle = 'rgba(38,42,47,0.85)'; x.fillRect(bx, 318, w, 56); bx += w + 2 + Math.floor(r() * 4); }
+  x.font = '400 17px "JetBrains Mono", monospace'; x.fillText('H G - B 5 0 0 0 - 2 6 1 2', 30, 398);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+// --- sealed chamber back-wall decal ---
+function makeChamberLabelTexture(){
+  const S = 512; const c = makeCanvas(S, S); const x = c.getContext('2d');
+  x.clearRect(0, 0, S, S);
+  x.strokeStyle = 'rgba(52,58,66,0.75)'; x.lineWidth = 6;
+  x.beginPath(); x.arc(S / 2, S / 2, 228, 0, Math.PI * 2); x.stroke();
+  x.beginPath(); x.arc(S / 2, S / 2, 206, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = 'rgba(44,50,58,0.9)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 52px "Space Grotesk", Arial, sans-serif'; x.fillText("huggy'", S / 2, 196);
+  x.font = '600 26px "JetBrains Mono", monospace'; x.fillText('SEALED ACOUSTIC CHAMBER', S / 2, 262);
+  x.font = '500 22px "JetBrains Mono", monospace'; x.fillText('0.28 L · PC+ABS · Ø89', S / 2, 302);
+  x.fillText('SEALED BACK VOLUME', S / 2, 336);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// --- bladder print decal ---
+function makeBladderLabelTexture(txt, sub){
+  const W = 512, H = 128; const c = makeCanvas(W, H); const x = c.getContext('2d');
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = 'rgba(62,86,98,0.72)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '600 36px "JetBrains Mono", monospace'; x.fillText(txt, W / 2, 44);
+  x.font = '500 24px "JetBrains Mono", monospace'; x.fillText(sub, W / 2, 88);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// --- symbols for buttons ---
+function makeSymbolTexture(kind){
+  const S = 128; const c = makeCanvas(S, S); const x = c.getContext('2d');
+  x.clearRect(0, 0, S, S);
+  x.strokeStyle = 'rgba(255,250,244,0.95)'; x.fillStyle = 'rgba(255,250,244,0.95)';
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  if (kind === 'power'){
+    x.lineWidth = 9;
+    x.beginPath(); x.arc(64, 68, 30, -Math.PI / 2 + 0.62, Math.PI * 1.5 - 0.62); x.stroke();
+    x.beginPath(); x.moveTo(64, 30); x.lineTo(64, 64); x.stroke();
+  } else if (kind === 'play'){
+    x.lineWidth = 9;
+    x.beginPath(); x.arc(64, 64, 36, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.moveTo(53, 46); x.lineTo(80, 64); x.lineTo(53, 82); x.closePath(); x.fill();
+  } else if (kind === 'minus'){
+    x.lineWidth = 10; x.beginPath(); x.moveTo(34, 64); x.lineTo(94, 64); x.stroke();
+  } else if (kind === 'plus'){
+    x.lineWidth = 10; x.beginPath(); x.moveTo(34, 64); x.lineTo(94, 64); x.moveTo(64, 34); x.lineTo(64, 94); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// --- embossed logo decal ---
+function makeLogoTexture(text = "huggy'"){
+  const W = 1024, H = 360; const c = makeCanvas(W, H); const x = c.getContext('2d');
+  x.clearRect(0, 0, W, H);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 230px "Space Grotesk", "Inter", Arial, sans-serif';
+  x.fillStyle = 'rgba(0,0,0,0.30)'; x.fillText(text, W / 2 + 6, H / 2 + 12);
+  x.fillStyle = 'rgba(255,255,255,0.30)'; x.fillText(text, W / 2 - 5, H / 2 - 6);
+  x.fillStyle = 'rgba(0,0,0,0.26)'; x.fillText(text, W / 2, H / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// --- woven label tab ---
+function makeTabTexture(){
+  const S = 256; const c = makeCanvas(S, S); const x = c.getContext('2d');
+  x.fillStyle = '#e79a5d'; x.fillRect(0, 0, S, S);
+  const r = rng(9);
+  for (let i = 0; i < 40; i++){ x.fillStyle = `rgba(90,50,20,${0.04 + r() * 0.07})`; x.fillRect(0, r() * S, S, 2 + r() * 3); }
+  for (let i = 0; i < 40; i++){ x.fillStyle = `rgba(255,235,210,${0.05 + r() * 0.08})`; x.fillRect(r() * S, 0, 2 + r() * 2, S); }
+  x.strokeStyle = 'rgba(80,42,16,0.55)'; x.lineWidth = 5; x.setLineDash([10, 8]); x.strokeRect(14, 14, S - 28, S - 28); x.setLineDash([]);
+  x.fillStyle = 'rgba(70,34,10,0.88)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 74px "Space Grotesk", Arial, sans-serif';
+  x.save(); x.translate(S / 2, S / 2 + 2); x.rotate(-Math.PI / 2); x.fillText("huggy'", 0, 8); x.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// --- speaker back label ---
+function makeSpeakerLabelTexture(){
+  const S = 256; const c = makeCanvas(S, S); const x = c.getContext('2d');
+  x.clearRect(0, 0, S, S);
+  x.fillStyle = '#14161a'; x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(200,205,210,0.65)'; x.lineWidth = 4; x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 12, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = 'rgba(228,230,234,0.92)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 38px "Space Grotesk", Arial, sans-serif'; x.fillText("huggy'", S / 2, 84);
+  x.font = '500 20px "JetBrains Mono", monospace'; x.fillText('ACOUSTICS', S / 2, 118);
+  x.font = '400 19px "JetBrains Mono", monospace'; x.fillText('Ø75mm FULL-RANGE', S / 2, 152);
+  x.fillText('4Ω · 10W · 2026', S / 2, 180);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// --- soft circular glow ---
+function makeGlowTexture(){
+  const S = 128; const c = makeCanvas(S, S); const x = c.getContext('2d');
+  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, 'rgba(255,225,170,0.95)'); g.addColorStop(0.35, 'rgba(255,200,130,0.42)'); g.addColorStop(1, 'rgba(255,180,100,0)');
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/* =====================================================================
+   5. MATERIALS
+   ===================================================================== */
+try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
+const fabricTex = makeFabricTextures();
+const foamBump = makeFoamBump();
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+[ fabricTex.map, fabricTex.bumpMap, fabricTex.roughnessMap ].forEach(t => { t.anisotropy = maxAniso; });
+
+const M = {};
+M.fabric = new THREE.MeshPhysicalMaterial({
+  map: fabricTex.map, bumpMap: fabricTex.bumpMap, bumpScale: 2.4, roughnessMap: fabricTex.roughnessMap,
+  roughness: 1.0, metalness: 0.0, color: COLORWAYS[0].fabric,
+  sheen: 1.0, sheenRoughness: 0.70, sheenColor: new THREE.Color(0xffffff),
+  side: THREE.DoubleSide,
+});
+M.fabricStrap = new THREE.MeshPhysicalMaterial({
+  map: cloneTex(fabricTex.map, 5, 1), bumpMap: cloneTex(fabricTex.bumpMap, 5, 1), bumpScale: 0.8, roughnessMap: cloneTex(fabricTex.roughnessMap, 5, 1),
+  roughness: 1.0, metalness: 0.0, color: COLORWAYS[0].fabric, sheen: 0.8, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff),
+});
+M.seam = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0.0 });
+M.foam = new THREE.MeshStandardMaterial({ color: 0xdcd6c8, roughness: 1.0, metalness: 0.0, bumpMap: cloneTex(foamBump, 3, 3), bumpScale: 0.5, side: THREE.DoubleSide });
+M.frame = new THREE.MeshPhysicalMaterial({ color: COLORWAYS[0].frame, roughness: 0.38, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.36 });
+M.frameLine = new THREE.MeshStandardMaterial({ color: 0x7a3d1d, roughness: 0.5, metalness: 0.0 });
+M.button = new THREE.MeshPhysicalMaterial({ color: COLORWAYS[0].button, roughness: 0.28, metalness: 0.0, clearcoat: 0.8, clearcoatRoughness: 0.22 });
+M.tab = new THREE.MeshStandardMaterial({ color: COLORWAYS[0].tab, roughness: 0.85, metalness: 0.0 });
+M.tabDecal = new THREE.MeshStandardMaterial({ map: makeTabTexture(), roughness: 0.85, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -1 });
+M.logoDecal = new THREE.MeshBasicMaterial({ map: makeLogoTexture("huggy'"), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: true });
+M.led = new THREE.MeshStandardMaterial({ color: 0xfff2d2, emissive: 0xffcf86, emissiveIntensity: 1.1, roughness: 0.3 });
+M.glow = new THREE.SpriteMaterial({ map: makeGlowTexture(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.38 });
+
+M.steel = new THREE.MeshStandardMaterial({ color: 0xb9bec5, roughness: 0.3, metalness: 1.0 });
+M.steelDark = new THREE.MeshStandardMaterial({ color: 0x6e747c, roughness: 0.42, metalness: 1.0 });
+M.brushed = new THREE.MeshStandardMaterial({ color: 0xb3b8bf, roughness: 0.38, metalness: 1.0 });
+M.nickel = new THREE.MeshStandardMaterial({ color: 0xc4c8ce, roughness: 0.24, metalness: 1.0 });
+M.copper = new THREE.MeshStandardMaterial({ color: 0xc9793d, roughness: 0.32, metalness: 1.0 });
+M.brass = new THREE.MeshStandardMaterial({ color: 0xc8a25a, roughness: 0.35, metalness: 1.0 });
+M.gold = new THREE.MeshStandardMaterial({ color: 0xd2ab5c, roughness: 0.3, metalness: 1.0 });
+M.rubber = new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.95, metalness: 0.0 });
+M.gasket = new THREE.MeshStandardMaterial({ color: 0x2a2c31, roughness: 0.9, metalness: 0.0 });
+M.cone = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.72, metalness: 0.15, side: THREE.DoubleSide });
+M.dustcap = new THREE.MeshPhysicalMaterial({ color: 0x222327, roughness: 0.32, metalness: 0.1, clearcoat: 0.7, clearcoatRoughness: 0.25 });
+M.abs = new THREE.MeshStandardMaterial({ color: 0x22262c, roughness: 0.58, metalness: 0.05 });
+M.absLite = new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide });
+M.plastic = new THREE.MeshPhysicalMaterial({ color: 0x9fa6ae, roughness: 0.55, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.5, side: THREE.DoubleSide });
+M.plasticRib = new THREE.MeshStandardMaterial({ color: 0x8b929a, roughness: 0.6, metalness: 0.0, side: THREE.DoubleSide });
+M.plasticV0 = new THREE.MeshPhysicalMaterial({ color: 0xb4b9be, roughness: 0.52, metalness: 0.0, clearcoat: 0.15, clearcoatRoughness: 0.45, side: THREE.DoubleSide });
+M.chamber = new THREE.MeshPhysicalMaterial({ color: 0x9aa2ab, roughness: 0.48, metalness: 0.0, clearcoat: 0.2, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
+M.pcb = new THREE.MeshPhysicalMaterial({ color: 0x0c3527, roughness: 0.5, metalness: 0.12, clearcoat: 0.35, clearcoatRoughness: 0.4 });
+M.pcbDecal = new THREE.MeshPhysicalMaterial({ map: makePCBTexture(), transparent: true, roughness: 0.44, metalness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.35, polygonOffset: true, polygonOffsetFactor: -1 });
+M.chip = new THREE.MeshStandardMaterial({ color: 0x0e0f12, roughness: 0.5, metalness: 0.05 });
+M.inductor = new THREE.MeshStandardMaterial({ color: 0x3b3e44, roughness: 0.6, metalness: 0.1 });
+M.ceramic = new THREE.MeshStandardMaterial({ color: 0xa4855e, roughness: 0.55, metalness: 0.05 });
+M.connector = new THREE.MeshStandardMaterial({ color: 0xd9d2c0, roughness: 0.55, metalness: 0.0 });
+M.flex = new THREE.MeshStandardMaterial({ color: 0xc27a35, roughness: 0.48, metalness: 0.25, side: THREE.DoubleSide });
+M.batt = new THREE.MeshPhysicalMaterial({ color: 0xc6cad0, roughness: 0.3, metalness: 0.88, clearcoat: 0.2, clearcoatRoughness: 0.3 });
+M.battFlange = new THREE.MeshStandardMaterial({ color: 0x989da4, roughness: 0.4, metalness: 0.85 });
+M.kapton = new THREE.MeshStandardMaterial({ color: 0xd9a02a, roughness: 0.42, metalness: 0.15 });
+M.silicone = new THREE.MeshStandardMaterial({ color: 0xd6d2c9, roughness: 0.92, metalness: 0.0 });
+M.tube = new THREE.MeshPhysicalMaterial({ color: 0xe6e9ea, roughness: 0.34, metalness: 0.0, clearcoat: 0.35, clearcoatRoughness: 0.3, transmission: 0.0 });
+M.nozzle = new THREE.MeshPhysicalMaterial({ color: 0xd9dee1, roughness: 0.38, metalness: 0.0, clearcoat: 0.3 });
+M.tpu = new THREE.MeshPhysicalMaterial({
+  color: 0xcfe6ef, roughness: 0.12, metalness: 0.0, clearcoat: 0.95, clearcoatRoughness: 0.12,
+  transparent: true, opacity: 0.56, depthWrite: false, side: THREE.DoubleSide,
+  sheen: 0.5, sheenRoughness: 0.3, sheenColor: new THREE.Color(0xffffff),
+});
+M.tpuEdge = new THREE.MeshPhysicalMaterial({ color: 0xeaf3f6, roughness: 0.3, metalness: 0.0, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+M.pumpBody = new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.52, metalness: 0.05 });
+M.pumpMetal = new THREE.MeshStandardMaterial({ color: 0xc9ced4, roughness: 0.26, metalness: 1.0 });
+M.valveBody = new THREE.MeshStandardMaterial({ color: 0x1d2024, roughness: 0.5, metalness: 0.05 });
+M.coil = new THREE.MeshStandardMaterial({ color: 0xb8703a, roughness: 0.36, metalness: 0.95 });
+M.wireRed = new THREE.MeshStandardMaterial({ color: 0xb43a2e, roughness: 0.5 });
+M.wireBlack = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.5 });
+M.wireYellow = new THREE.MeshStandardMaterial({ color: 0xd2ac3a, roughness: 0.5 });
+M.wireBlue = new THREE.MeshStandardMaterial({ color: 0x4277b8, roughness: 0.5 });
+M.speakerLabel = new THREE.MeshBasicMaterial({ map: makeSpeakerLabelTexture(), transparent: true, toneMapped: true });
+M.chamberLabel = new THREE.MeshStandardMaterial({ map: makeChamberLabelTexture(), transparent: true, roughness: 0.55, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -1 });
+M.chamberBack = new THREE.MeshStandardMaterial({ color: 0xb1b8bf, roughness: 0.52, metalness: 0.0, side: THREE.DoubleSide });
+M.blLabelA = new THREE.MeshBasicMaterial({ map: makeBladderLabelTexture('TPU AIR BLADDER · CH-A', 'FRONT · 0.18 L · 0.15t · HEAT-SEALED'), transparent: true, depthWrite: false, toneMapped: true });
+M.blLabelB = new THREE.MeshBasicMaterial({ map: makeBladderLabelTexture('TPU AIR BLADDER · CH-B', 'REAR · 0.06 L · 0.15t · HEAT-SEALED'), transparent: true, depthWrite: false, toneMapped: true });
+M.ledGlow = null;
+
+/* =====================================================================
+   6. GEOMETRY HELPERS
+   ===================================================================== */
+function sePoint(theta, a, b, n){
+  const c = Math.cos(theta), s = Math.sin(theta);
+  return [ a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n) ];
+}
+function seShape(a, b, n, seg = 220){
+  const sh = new THREE.Shape();
+  for (let i = 0; i <= seg; i++){ const [x, y] = sePoint(i / seg * Math.PI * 2, a, b, n); i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+  sh.closePath(); return sh;
+}
+function sePath(a, b, n, seg = 220){
+  const p = new THREE.Path();
+  for (let i = seg; i >= 0; i--){ const [x, y] = sePoint(i / seg * Math.PI * 2, a, b, n); i === seg ? p.moveTo(x, y) : p.lineTo(x, y); }
+  p.closePath(); return p;
+}
+function rrectShape(w, h, r){
+  const s = new THREE.Shape(); const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+function rrectPath(w, h, r){
+  const s = new THREE.Path(); const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+function extrude(shape, depth, bevel = 0, bevelSeg = 4, curveSeg = 32){
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: bevelSeg, curveSegments: curveSeg, steps: 1 });
+  g.translate(0, 0, -depth / 2); return g;
+}
+function mesh(geo, mat, x = 0, y = 0, z = 0){ const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; }
+function rod(p1, p2, r, mat, radial = 10){
+  const a = new THREE.Vector3(...p1), b = new THREE.Vector3(...p2);
+  const dir = b.clone().sub(a); const len = dir.length();
+  const g = new THREE.CylinderGeometry(r, r, len, radial);
+  const m = new THREE.Mesh(g, mat);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  m.castShadow = true; m.receiveShadow = true; return m;
+}
+function rrectExtrudeSmall(w, h, d){ return extrude(rrectShape(w, h, Math.min(w, h) * 0.3), d, 0.004, 2, 8); }
+
+/* ---- master surfaces (all mirror-symmetric about Z = 0) ---- */
+function gDome(t){ t = Math.max(0, Math.min(1, t)); return Math.pow(1 - Math.pow(t, 2.4), 0.62); }
+function cushionZ(t){ return CFG.rim + CFG.domeH * gDome(t); }
+function dimpleZ(t){ return 0.070 * Math.exp(-Math.pow(t / 0.135, 2)) + 0.024 * Math.exp(-Math.pow(t / 0.36, 2)); }
+function foamInnerZ(t){ return CFG.rim + (CFG.foamIn - CFG.rim) * gDome(Math.min(1, t / 0.86)); }
+function dishInnerDepth(t){
+  let z = CFG.rim + CFG.dishCurv * gDome(Math.min(1, t / 0.86));
+  if (t > 0.78){ const k = Math.min(1, (t - 0.78) / (0.855 - 0.78)); const s = k * k * (3 - 2 * k); z = z * (1 - s) + CFG.rim * s; }
+  return z;
+}
+function dishOuterDepth(t){ return dishInnerDepth(t) + CFG.dishWall; }
+
+/* ---- cushion shell: plump macaron pillow — dome + outer edge bulge at mid-thickness + tuck into frame joint, planar XY UV ---- */
+const CUSH_ZS = 0.50; // dome shoulder height
+function cushionTopZ(t){ return CUSH_ZS + (0.76 - CUSH_ZS) * gDome(t); }
+function cushionGeometry({ sign = 1 }){
+  const rows = [];
+  const NR = 44;
+  for (let i = 0; i <= NR; i++){
+    const t = i / NR;
+    rows.push([t, cushionTopZ(t) - dimpleZ(t)]);
+  }
+  // outer edge bulge (widest at mid-thickness) then roll inward to the frame joint (t = 0.885)
+  const bulge = [[1.005, 0.462], [1.006, 0.415], [1.003, 0.360], [0.992, 0.305], [0.970, 0.255], [0.940, 0.215], [0.900, 0.185], [0.860, 0.168]];
+  for (const b of bulge) rows.push(b);
+  const seg = 300, cols = seg + 1;
+  const pos = [], uv = [], idx = [];
+  // ring perimeter at the piping line (~superellipse t=1.006) → uniform weave density on the roll-under
+  const P_RING = 10.30;
+  let arc = 0, prev = null;
+  for (let r = 0; r < rows.length; r++){
+    const [tt, zz] = rows[r];
+    const planar = zz >= 0.415;
+    if (!planar && prev){ arc += Math.hypot((tt - prev[0]) * 0.5 * (CFG.a + CFG.b), zz - prev[1]); }
+    prev = [tt, zz];
+    for (let c = 0; c < cols; c++){
+      const th = (c / seg) * Math.PI * 2;
+      const [x, y] = sePoint(th, CFG.a * tt, CFG.b * tt, CFG.n);
+      pos.push(x, y, zz * sign);
+      if (planar) uv.push(x / CFG.tile + 0.5, y / CFG.tile + 0.5);          // PLANAR XY — no radial stretch, no concentric rings
+      else uv.push((c / seg) * (P_RING / CFG.tile), arc / CFG.tile + 0.5);   // arc-length patch under the piping
+    }
+  }
+  for (let r = 0; r < rows.length - 1; r++){
+    for (let c = 0; c < seg; c++){
+      const A = r * cols + c, B = r * cols + c + 1, C = (r + 1) * cols + c, D = (r + 1) * cols + c + 1;
+      if (sign > 0) idx.push(A, C, B, B, C, D); else idx.push(A, B, C, B, D, C);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+/* ---- memory-foam lining (inner hollow shell, planar UV) ---- */
+function foamGeometry({ sign = 1 }){
+  const rows = [];
+  const NR = 34;
+  for (let i = 0; i <= NR; i++){ const t = (i / NR) * 0.86; rows.push([t, foamInnerZ(t)]); }
+  rows.push([0.855, CFG.rim - 0.020]); rows.push([0.820, CFG.rim - 0.045]); rows.push([0.800, CFG.rim - 0.060]);
+  const seg = 240, cols = seg + 1;
+  const pos = [], uv = [], idx = [];
+  for (let r = 0; r < rows.length; r++){
+    const [tt, zz] = rows[r];
+    for (let c = 0; c < cols; c++){
+      const th = (c / seg) * Math.PI * 2;
+      const [x, y] = sePoint(th, CFG.a * tt, CFG.b * tt, CFG.n);
+      pos.push(x, y, zz * sign);
+      uv.push(x / 0.72 + 0.5, y / 0.72 + 0.5);
+    }
+  }
+  for (let r = 0; r < rows.length - 1; r++){
+    for (let c = 0; c < seg; c++){
+      const A = r * cols + c, B = r * cols + c + 1, C = (r + 1) * cols + c, D = (r + 1) * cols + c + 1;
+      if (sign > 0) idx.push(A, C, B, B, C, D); else idx.push(A, B, C, B, D, C);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+/* ---- piping / stitch line around the cushion ---- */
+function seamMesh(sign, t = 1.006, zAbs = 0.415, radius = 0.020){
+  const pts = []; const N = 200;
+  for (let i = 0; i < N; i++){
+    const th = i / N * Math.PI * 2;
+    const [x, y] = sePoint(th, CFG.a * t, CFG.b * t, CFG.n);
+    pts.push(new THREE.Vector3(x, y, sign * zAbs));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  const g = new THREE.TubeGeometry(curve, 360, radius, 10, true);
+  return mesh(g, M.seam);
+}
+function stitchMesh(sign){
+  const pts = []; const N = 200; const t = 0.93;
+  for (let i = 0; i < N; i++){
+    const th = i / N * Math.PI * 2;
+    const [x, y] = sePoint(th, CFG.a * t, CFG.b * t, CFG.n);
+    pts.push(new THREE.Vector3(x, y, sign * (cushionTopZ(t) - dimpleZ(t) + 0.004)));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  const g = new THREE.TubeGeometry(curve, 300, 0.0065, 6, true);
+  return mesh(g, M.seam);
+}
+
+/* ---- midframe ring: smooth superellipse torus swept with rounded-rect cross-section ---- */
+function frameRingGeometry(){
+  const seg = 320, pseg = 44, np = 3.2;
+  const pos = [], idx = [];
+  for (let i = 0; i <= seg; i++){
+    const th = i / seg * Math.PI * 2;
+    const [px, py] = sePoint(th, CFG.a, CFG.b, CFG.n);
+    for (let j = 0; j <= pseg; j++){
+      const ph = j / pseg * Math.PI * 2, c = Math.cos(ph), s = Math.sin(ph);
+      const ds = (c >= 0 ? (CFG.frameOut - CFG.frameMid) : (CFG.frameMid - CFG.frameIn));
+      const ss = CFG.frameMid + ds * Math.sign(c) * Math.pow(Math.abs(c), 2 / np);
+      const z = CFG.frameHalf * Math.sign(s) * Math.pow(Math.abs(s), 2 / np);
+      pos.push(px * ss, py * ss, z);
+    }
+  }
+  const cols = pseg + 1;
+  for (let i = 0; i < seg; i++){
+    for (let j = 0; j < pseg; j++){
+      const A = i * cols + j, B = A + 1, C = (i + 1) * cols + j, D = C + 1;
+      idx.push(A, C, B, B, C, D);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  // planar-equirect uv for safety
+  const uv = [];
+  for (let i = 0; i <= seg; i++) for (let j = 0; j <= pseg; j++) uv.push(i / seg * 8, j / pseg);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return g;
+}
+
+/* ---- TPU air bladder: superellipse ring pillow that fills the gap between housing/baffle and foam ---- */
+function bladderGeometry(sign){
+  const tIn = CFG.blTin, tOut = CFG.blTout, tc = (tIn + tOut) / 2, hh = (tOut - tIn) / 2;
+  const segT = 340, segP = 30;
+  const base = 0.218;
+  function gapTotal(t){
+    if (sign > 0) return Math.max(0.012, foamInnerZ(t) - 0.014 - base);
+    return Math.max(0.012, foamInnerZ(t) - 0.014 - dishOuterDepth(t));
+  }
+  function thick(t){
+    const u = (t - tIn) / (tOut - tIn);
+    const k = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.35);
+    return 0.010 + (gapTotal(t) - 0.010) * k;
+  }
+  const pos = [], idx = [];
+  for (let i = 0; i <= segP; i++){
+    const psi = i / segP * Math.PI * 2, cs = Math.cos(psi), sn = Math.sin(psi);
+    const t = tc + hh * Math.sign(cs) * Math.pow(Math.abs(cs), 0.9);
+    const th = thick(t);
+    const shape = Math.sign(sn) * Math.pow(Math.abs(sn), 0.85);
+    for (let j = 0; j <= segT; j++){
+      const theta = j / segT * Math.PI * 2;
+      const [px, py] = sePoint(theta, CFG.a * t, CFG.b * t, CFG.n);
+      let z;
+      if (sign > 0){ const zc = base + 0.002 + th / 2; z = zc + (th / 2) * shape; }
+      else { const zc = -(dishOuterDepth(t) + 0.010 + th / 2); z = zc - (th / 2) * shape; }
+      pos.push(px, py, z);
+    }
+  }
+  const cols = segT + 1;
+  for (let i = 0; i < segP; i++){
+    for (let j = 0; j < segT; j++){
+      const A = i * cols + j, B = A + 1, C = (i + 1) * cols + j, D = C + 1;
+      idx.push(A, C, B, B, C, D);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+/* ---- rear housing dish (single continuous inner→rim→outer shell) ---- */
+function dishGeometry(){
+  const seg = 300, NR = 44;
+  const rows = [];
+  for (let i = 0; i <= NR; i++){ const t = (i / NR) * 0.855; rows.push([t, -(dishInnerDepth(t))]); }
+  rows.push([0.855, -(dishInnerDepth(0.855) + CFG.dishWall * 0.5)]);
+  for (let i = NR; i >= 0; i--){ const t = (i / NR) * 0.855; rows.push([t, -(dishInnerDepth(t) + CFG.dishWall)]); }
+  const cols = seg + 1, pos = [], idx = [], uv = [];
+  for (let r = 0; r < rows.length; r++){
+    const [tt, zz] = rows[r];
+    for (let c = 0; c < cols; c++){
+      const th = (c / seg) * Math.PI * 2;
+      const [x, y] = sePoint(th, CFG.a * tt, CFG.b * tt, CFG.n);
+      pos.push(x, y, zz); uv.push(x, y);
+    }
+  }
+  for (let r = 0; r < rows.length - 1; r++){
+    for (let c = 0; c < seg; c++){
+      const A = r * cols + c, B = A + 1, C = (r + 1) * cols + c, D = C + 1;
+      idx.push(A, B, C, B, D, C);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+/* ---- generic wall strip (for housing ribs): path pts2D, per-sample zBot, height, thick ---- */
+function stripWallGeometry(pts, zBot, height, thick){
+  const N = pts.length;
+  const pos = [], idx = [];
+  for (let i = 0; i < N; i++){
+    const p = pts[i], pn = pts[Math.min(N - 1, i + 1)], pp = pts[Math.max(0, i - 1)];
+    let dx = pn[0] - pp[0], dy = pn[1] - pp[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+    const px = -dy, py = dx;
+    const zb = zBot[i], zt = zb + height;
+    pos.push(p[0] - px * thick / 2, p[1] - py * thick / 2, zb);   // 0 L bottom
+    pos.push(p[0] - px * thick / 2, p[1] - py * thick / 2, zt);   // 1 L top
+    pos.push(p[0] + px * thick / 2, p[1] + py * thick / 2, zb);   // 2 R bottom
+    pos.push(p[0] + px * thick / 2, p[1] + py * thick / 2, zt);   // 3 R top
+  }
+  for (let i = 0; i < N - 1; i++){
+    const a = i * 4, b = (i + 1) * 4;
+    idx.push(a, b, a + 1, a + 1, b, b + 1);         // left face
+    idx.push(a + 2, a + 3, b + 2, a + 3, b + 3, b + 2); // right face
+    idx.push(a + 1, b + 1, a + 3, a + 3, b + 1, b + 3); // top face
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+/* ---- flat FPCB ribbon sweep ---- */
+function ribbonGeometry(pts, width, thick, segs = 44){
+  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+  const pos = [], uv = [], idx = [];
+  const ref = new THREE.Vector3(0, 0, 1);
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  for (let i = 0; i <= segs; i++){
+    const t = i / segs;
+    const p = curve.getPointAt(t), tan = curve.getTangentAt(t);
+    let side = new THREE.Vector3().crossVectors(tan, ref);
+    if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
+    side.normalize();
+    const nrm = new THREE.Vector3().crossVectors(side, tan).normalize();
+    for (const [a, b] of corners){
+      pos.push(p.x + side.x * a * width / 2 + nrm.x * b * thick / 2,
+               p.y + side.y * a * width / 2 + nrm.y * b * thick / 2,
+               p.z + side.z * a * width / 2 + nrm.z * b * thick / 2);
+      uv.push((a + 1) / 2, t * 10);
+    }
+  }
+  for (let i = 0; i < segs; i++){
+    for (let k = 0; k < 4; k++){
+      const a = i * 4 + k, b = i * 4 + (k + 1) % 4, c = (i + 1) * 4 + k, d = (i + 1) * 4 + (k + 1) % 4;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+/* =====================================================================
+   7. BUILD MODEL
+   ===================================================================== */
+const product = new THREE.Group();
+scene.add(product);
+
+const LAYERS = {};
+const PICKABLES = [];
+const anchors = {};
+const lblEls = {};
+const FOCUS = { mesh: null };
+
+function tagLayer(group, id, isOuter = false){
+  group.traverse(o => { if (o.isMesh){ o.userData.layerId = id; o.userData.outer = isOuter; PICKABLES.push(o); } });
+}
+
+/* ---------- EXT: midframe ring, buttons, LED, USB-C, logo, strap, label tab ---------- */
+function buildExterior(){
+  const g = new THREE.Group();
+  const fa = CFG.a * CFG.frameOut, fb = CFG.b * CFG.frameOut;
+
+  g.add(mesh(frameRingGeometry(), M.frame));
+
+  // subtle parting line around the ring equator
+  {
+    const pts = []; const N = 240;
+    for (let i = 0; i < N; i++){
+      const th = i / N * Math.PI * 2;
+      const [x, y] = sePoint(th, CFG.a * (CFG.frameOut + 0.001), CFG.b * (CFG.frameOut + 0.001), CFG.n);
+      pts.push(new THREE.Vector3(x, y, 0));
+    }
+    const line = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 360, 0.0045, 6, true), M.frameLine);
+    line.castShadow = false; g.add(line);
+  }
+
+  const edgeAt = (y, side = 1) => {
+    const s = Math.pow(Math.min(0.999, Math.abs(y) / fb), CFG.n / 2);
+    const th = Math.asin(s);
+    const cs = Math.cos(th);
+    const x = fa * Math.pow(cs, 2 / CFG.n);
+    const nx = Math.pow(x, CFG.n - 1) / Math.pow(fa, CFG.n), ny = Math.pow(Math.abs(y), CFG.n - 1) / Math.pow(fb, CFG.n) * Math.sign(y);
+    const len = Math.hypot(nx, ny);
+    return { x: side * x, y, nx: side * nx / len, ny: ny / len };
+  };
+
+  // buttons on right edge
+  const btnDefs = [
+    { y: 0.45, kind: 'power' }, { y: 0.225, kind: 'play' }, { y: 0.0, kind: 'minus' }, { y: -0.225, kind: 'plus' },
+  ];
+  const btnShape = rrectShape(0.075, 0.142, 0.036);
+  const btnGeo = extrude(btnShape, 0.03, 0.01, 3, 8); btnGeo.rotateY(Math.PI / 2);
+  for (const b of btnDefs){
+    const e = edgeAt(b.y, 1);
+    const pivot = new THREE.Group();
+    pivot.position.set(e.x, e.y, 0);
+    pivot.rotation.z = Math.atan2(e.ny, e.nx);
+    const bm = mesh(btnGeo, M.button); bm.position.x = 0.006;
+    pivot.add(bm);
+    const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.088, 0.122), new THREE.MeshBasicMaterial({ map: makeSymbolTexture(b.kind), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    decal.geometry.rotateY(Math.PI / 2); decal.position.x = 0.034;
+    pivot.add(decal);
+    g.add(pivot);
+  }
+  // LED (below buttons)
+  {
+    const e = edgeAt(-0.45, 1);
+    const pivot = new THREE.Group(); pivot.position.set(e.x, e.y, 0); pivot.rotation.z = Math.atan2(e.ny, e.nx);
+    const bezel = mesh(new THREE.CircleGeometry(0.05, 32).rotateY(Math.PI / 2), M.button); bezel.position.x = 0.004; pivot.add(bezel);
+    const led = new THREE.Mesh(new THREE.CircleGeometry(0.03, 32).rotateY(Math.PI / 2), M.led); led.position.x = 0.009; pivot.add(led);
+    const glow = new THREE.Sprite(M.glow); glow.scale.set(0.20, 0.20, 1); glow.position.set(0.055, 0, 0); pivot.add(glow);
+    M.ledGlow = glow;
+    g.add(pivot);
+  }
+  // USB-C port on left edge (y = 0)
+  {
+    const e = edgeAt(0.0, -1);
+    const pivot = new THREE.Group(); pivot.position.set(e.x, e.y, 0); pivot.rotation.z = Math.atan2(e.ny, e.nx);
+    const rimShape = rrectShape(0.20, 0.078, 0.036);
+    const rimGeo = extrude(rimShape, 0.022, 0.004, 2, 8);
+    rimGeo.rotateX(Math.PI / 2); rimGeo.rotateZ(Math.PI / 2);
+    const rimM = mesh(rimGeo, M.steel); rimM.position.x = 0.004; pivot.add(rimM);
+    const holeShape = rrectShape(0.158, 0.04, 0.02);
+    const holeGeo = extrude(holeShape, 0.06, 0.002, 1, 6);
+    holeGeo.rotateX(Math.PI / 2); holeGeo.rotateZ(Math.PI / 2);
+    const hole = new THREE.Mesh(holeGeo, new THREE.MeshStandardMaterial({ color: 0x05060a, roughness: 0.7 })); hole.position.x = 0.0; pivot.add(hole);
+    const tongue = mesh(new THREE.BoxGeometry(0.05, 0.125, 0.012), M.nickel); tongue.position.x = 0.018; pivot.add(tongue);
+    g.add(pivot);
+  }
+  // embossed logo lower-right (below the LED, same side as controls)
+  {
+    const th = THREE.MathUtils.degToRad(-31);
+    const [x, y] = sePoint(th, fa, fb, CFG.n);
+    const nx = Math.pow(Math.abs(x), CFG.n - 1) / Math.pow(fa, CFG.n) * Math.sign(x);
+    const ny = Math.pow(Math.abs(y), CFG.n - 1) / Math.pow(fb, CFG.n) * Math.sign(y);
+    const pivot = new THREE.Group(); pivot.position.set(x, y, 0); pivot.rotation.z = Math.atan2(ny, nx);
+    const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.21), M.logoDecal);
+    const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0));
+    decal.quaternion.setFromRotationMatrix(basis);
+    decal.position.x = 0.014; pivot.add(decal);
+    g.add(pivot);
+  }
+  // top strap loop
+  {
+    const yb = fb - 0.005;
+    const pts = [[-0.160, yb], [-0.176, yb + 0.095], [-0.112, yb + 0.205], [0, yb + 0.252], [0.112, yb + 0.205], [0.176, yb + 0.095], [0.160, yb]];
+    for (const dz of [-0.022, 0.022]){
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], dz)));
+      const strap = mesh(new THREE.TubeGeometry(curve, 48, 0.025, 8, false), M.fabricStrap);
+      g.add(strap);
+    }
+  }
+  // woven label tab lower-right
+  {
+    const th = THREE.MathUtils.degToRad(-64);
+    const [x, y] = sePoint(th, fa, fb, CFG.n);
+    const nx = Math.pow(Math.abs(x), CFG.n - 1) / Math.pow(fa, CFG.n) * Math.sign(x);
+    const ny = Math.pow(Math.abs(y), CFG.n - 1) / Math.pow(fb, CFG.n) * Math.sign(y);
+    const pivot = new THREE.Group(); pivot.position.set(x, y, 0); pivot.rotation.z = Math.atan2(ny, nx) - 0.28;
+    const base = mesh(extrude(rrectShape(0.18, 0.17, 0.022), 0.018, 0.004, 2, 8), M.tab);
+    base.position.set(0.085, 0, 0); pivot.add(base);
+    const decalF = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.14), M.tabDecal);
+    decalF.position.set(0.09, 0, 0.0118); pivot.add(decalF);
+    const decalB = decalF.clone(); decalB.position.z = -0.0118; decalB.rotation.y = Math.PI; pivot.add(decalB);
+    g.add(pivot);
+  }
+
+  product.add(g);
+  LAYERS.ext = g;
+  tagLayer(g, 'ext', true);
+  return g;
+}
+
+/* ---------- Layer 1: front cushion shell (fabric cover + foam) ---------- */
+function buildL1(){
+  const g = new THREE.Group();
+  const coverGroup = new THREE.Group();
+  const cover = mesh(cushionGeometry({ sign: 1 }), M.fabric);
+  const seam = seamMesh(1);
+  const stitch = stitchMesh(1);
+  coverGroup.add(cover, seam, stitch);
+  const foam = mesh(foamGeometry({ sign: 1 }), M.foam);
+  g.add(coverGroup, foam);
+  g.userData.coverGroup = coverGroup;
+  product.add(g);
+  LAYERS.l1 = g;
+  anchors.l1 = new THREE.Vector3(...LABEL_ANCHOR.l1);
+
+  // pulse sound-wave rings
+  const ringGroup = new THREE.Group();
+  const rings = [];
+  for (let i = 0; i < 4; i++){
+    const rm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff9a55), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.452, 120), rm);
+    ring.position.z = 0.80; ring.visible = false; ringGroup.add(ring); rings.push(ring);
+  }
+  g.add(ringGroup);
+  g.userData.rings = rings;
+
+  tagLayer(g, 'l1', true);
+  return g;
+}
+
+/* ---------- Layer 2: acoustic baffle plate ---------- */
+function buildL2(){
+  const g = new THREE.Group();
+  const sh = seShape(CFG.a * 0.876, CFG.b * 0.876, CFG.n, 220);
+  const bore = new THREE.Path(); bore.absarc(0, 0, 0.375, 0, Math.PI * 2, true); sh.holes.push(bore);
+  g.add(mesh(extrude(sh, 0.045, 0.008, 3, 48), M.abs, 0, 0, Z.baffle));
+  // raised lip around the acoustic bore
+  g.add(mesh(new THREE.TorusGeometry(0.378, 0.016, 14, 128), M.absLite, 0, 0, Z.baffle + 0.030));
+  // 4 mounting bosses (chamber) below
+  for (let i = 0; i < 4; i++){
+    const a = Math.PI / 4 + i * Math.PI / 2;
+    const bx = Math.cos(a) * 0.415, by = Math.sin(a) * 0.415;
+    g.add(mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.05, 20).rotateX(Math.PI / 2), M.absLite, bx, by, Z.baffle - 0.035));
+    g.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.052, 12).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x08090b, roughness: 0.8 }), bx, by, Z.baffle - 0.035));
+  }
+  // acoustic vent slots (8 small dark holes ring)
+  for (let i = 0; i < 8; i++){
+    const a = Math.PI / 8 + i * Math.PI / 4;
+    const hx = Math.cos(a) * 0.54, hy = Math.sin(a) * 0.54;
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.062, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.9 }));
+    h.position.set(hx, hy, Z.baffle); g.add(h);
+  }
+  product.add(g);
+  LAYERS.l2 = g;
+  anchors.l2 = new THREE.Vector3(...LABEL_ANCHOR.l2);
+  tagLayer(g, 'l2', false);
+  return g;
+}
+
+/* ---------- Layer 3: Ø75mm speaker + independent sealed chamber ---------- */
+function buildSpeakerUnit(){
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.TorusGeometry(0.362, 0.016, 12, 128), M.steel, 0, 0, 0));
+  for (let i = 0; i < 4; i++){
+    const a = Math.PI / 4 + i * Math.PI / 2;
+    const tab = mesh(new THREE.BoxGeometry(0.10, 0.065, 0.014), M.steel, Math.cos(a) * 0.385, Math.sin(a) * 0.385, -0.002);
+    tab.rotation.z = a; g.add(tab);
+    const scr = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.022, 16).rotateX(Math.PI / 2), M.steelDark, Math.cos(a) * 0.405, Math.sin(a) * 0.405, 0.006);
+    g.add(scr);
+  }
+  const sur = mesh(new THREE.TorusGeometry(0.315, 0.048, 20, 128), M.rubber, 0, 0, -0.010); sur.scale.z = 0.82; g.add(sur);
+  const conePts = [[0.305, -0.018], [0.285, -0.032], [0.25, -0.048], [0.205, -0.064], [0.16, -0.078], [0.138, -0.085]].map(p => new THREE.Vector2(p[0], p[1]));
+  const coneGeo = new THREE.LatheGeometry(conePts, 128); coneGeo.rotateX(Math.PI / 2);
+  g.add(mesh(coneGeo, M.cone));
+  const capR = 0.142, capTheta = 1.08;
+  const capGeo = new THREE.SphereGeometry(capR, 64, 22, 0, Math.PI * 2, 0, capTheta); capGeo.rotateX(Math.PI / 2);
+  const capZ = -0.085 - capR * Math.cos(capTheta);
+  const cap = mesh(capGeo, M.dustcap, 0, 0, capZ);
+  g.add(cap); g.userData.dustcap = cap; g.userData.capZ = capZ;
+  g.add(mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.06, 48, 1, true).rotateX(Math.PI / 2), M.copper, 0, 0, -0.115));
+  g.add(mesh(new THREE.TorusGeometry(0.155, 0.011, 8, 80), M.brass, 0, 0, -0.10));
+  for (let i = 0; i < 6; i++){
+    const a = i * Math.PI / 3;
+    g.add(rod([Math.cos(a) * 0.345, Math.sin(a) * 0.345, -0.018], [Math.cos(a) * 0.20, Math.sin(a) * 0.20, -0.125], 0.019, M.steelDark, 8));
+  }
+  g.add(mesh(new THREE.TorusGeometry(0.205, 0.018, 10, 96), M.steel, 0, 0, -0.128));
+  g.add(mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.015, 80).rotateX(Math.PI / 2), M.steelDark, 0, 0, -0.1105));
+  g.add(mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.018, 80).rotateX(Math.PI / 2), M.nickel, 0, 0, -0.1275));
+  g.add(mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.018, 80).rotateX(Math.PI / 2), M.nickel, 0, 0, -0.1455));
+  g.add(mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.016, 80).rotateX(Math.PI / 2), M.steel, 0, 0, -0.1625));
+  g.add(mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.055, 32).rotateX(Math.PI / 2), M.nickel, 0, 0, -0.122));
+  const t1 = mesh(new THREE.BoxGeometry(0.075, 0.04, 0.014), M.copper, -0.26, -0.255, -0.015); t1.rotation.z = 0.7; g.add(t1);
+  const t2 = mesh(new THREE.BoxGeometry(0.075, 0.04, 0.014), M.copper, -0.30, -0.20, -0.015); t2.rotation.z = 0.7; g.add(t2);
+  const lbl = new THREE.Mesh(new THREE.CircleGeometry(0.172, 48).rotateY(Math.PI), M.speakerLabel); lbl.position.z = -0.1715; g.add(lbl);
+  return g;
+}
+function latheZ(points, mat, segments = 128){
+  // points: [r, z]; lathe about Y then rotate so height → +Z
+  const g = new THREE.LatheGeometry(points.map(p => new THREE.Vector2(Math.max(0, p[0]), p[1])), segments);
+  g.rotateX(Math.PI / 2);
+  return mesh(g, mat);
+}
+function buildChamber(){
+  const g = new THREE.Group();
+  // outer shell + front rim
+  g.add(latheZ([
+    [0.402, 0.165], [0.436, 0.165], [0.445, 0.155], [0.445, -0.120], [0.436, -0.143], [0.402, -0.152], [0.0, -0.152],
+  ], M.chamber, 160));
+  // inner cavity wall + back
+  g.add(latheZ([
+    [0.402, 0.165], [0.402, -0.100], [0.392, -0.122], [0.0, -0.125],
+  ], M.chamberBack, 160));
+  // sealing gasket at the rim (driver flange seats here)
+  g.add(mesh(new THREE.TorusGeometry(0.402, 0.012, 10, 160), M.gasket, 0, 0, 0.168));
+  // 4 internal screw bosses
+  for (let i = 0; i < 4; i++){
+    const a = Math.PI / 4 + i * Math.PI / 2;
+    const bx = Math.cos(a) * 0.422, by = Math.sin(a) * 0.422;
+    g.add(mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.10, 20).rotateX(Math.PI / 2), M.chamberBack, bx, by, 0.085));
+  }
+  // speaker wire grommet through the back wall
+  g.add(mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.036, 24).rotateX(Math.PI / 2), M.gasket, -0.255, -0.255, -0.150));
+  // label on inner back wall
+  const lbl = new THREE.Mesh(new THREE.CircleGeometry(0.30, 64), M.chamberLabel);
+  lbl.position.set(0, 0, -0.1225); g.add(lbl);
+  return g;
+}
+function buildL3(){
+  const g = new THREE.Group();
+  const chamber = buildChamber();
+  const spk = buildSpeakerUnit();
+  spk.position.z = Z.speaker;
+  g.add(chamber, spk);
+  g.userData.spk = spk;
+  product.add(g);
+  LAYERS.l3 = g;
+  anchors.l3 = new THREE.Vector3(...LABEL_ANCHOR.l3);
+  tagLayer(g, 'l3', false);
+  return g;
+}
+
+/* ---------- Layer 4: 2-channel TPU air bladders + micro pump / solenoid valve module ---------- */
+const PORT_FRONT = new THREE.Vector3(0.0, -1.470, 0.226);
+const PORT_REAR = new THREE.Vector3(0.0, -1.470, -0.290);
+function buildL4(){
+  const g = new THREE.Group();
+
+  // --- front bladder (CH-A) ---
+  const frontG = new THREE.Group();
+  frontG.add(mesh(bladderGeometry(1), M.tpu));
+  // nozzle
+  frontG.add(rod([0, -1.415, 0.226], [0, -1.505, 0.226], 0.032, M.nozzle, 18));
+  frontG.add(mesh(new THREE.TorusGeometry(0.040, 0.010, 8, 24), M.nozzle, 0, -1.448, 0.226));
+  {
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.075), M.blLabelA);
+    d.rotation.y = Math.PI / 2; d.position.set(1.140, 0.02, 0.250); frontG.add(d);
+  }
+  // --- rear bladder (CH-B) ---
+  const rearG = new THREE.Group();
+  rearG.add(mesh(bladderGeometry(-1), M.tpu));
+  rearG.add(rod([0, -1.415, -0.294], [0, -1.505, -0.294], 0.032, M.nozzle, 18));
+  rearG.add(mesh(new THREE.TorusGeometry(0.040, 0.010, 8, 24), M.nozzle, 0, -1.448, -0.294));
+  {
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.075), M.blLabelB);
+    d.rotation.y = Math.PI / 2; d.position.set(1.146, 0.02, -0.296); rearG.add(d);
+  }
+  g.add(frontG, rearG);
+  g.userData.frontG = frontG; g.userData.rearG = rearG;
+
+  // --- pump + valve + manifold (fixed to midframe bottom inner via anti-vibration bracket) ---
+  const pm = new THREE.Group();
+  // bracket
+  pm.add(mesh(extrude(rrectShape(0.50, 0.40, 0.07), 0.02, 0.004, 2, 12), M.absLite, 0.34, -1.27, -0.092));
+  for (const [gx, gy] of [[0.14, -1.43], [0.54, -1.43], [0.14, -1.11], [0.54, -1.11]]){
+    pm.add(mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.05, 20), M.silicone, gx * 0.97, gy * 0.97, -0.06));
+  }
+  // pump body
+  pm.add(mesh(extrude(rrectShape(0.34, 0.25, 0.06), 0.10, 0.018, 3, 14), M.pumpBody, 0.35, -1.27, 0.0));
+  // twin diaphragm heads
+  pm.add(mesh(new THREE.CylinderGeometry(0.088, 0.094, 0.075, 40), M.pumpMetal, 0.27, -1.24, 0.085));
+  pm.add(mesh(new THREE.CylinderGeometry(0.088, 0.094, 0.075, 40), M.pumpMetal, 0.43, -1.24, 0.085));
+  pm.add(mesh(new THREE.CylinderGeometry(0.054, 0.054, 0.014, 32), M.steelDark, 0.27, -1.24, 0.128));
+  pm.add(mesh(new THREE.CylinderGeometry(0.054, 0.054, 0.014, 32), M.steelDark, 0.43, -1.24, 0.128));
+  for (let i = 0; i < 4; i++){
+    const a = Math.PI / 4 + i * Math.PI / 2;
+    pm.add(mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.02, 12), M.brass, 0.27 + Math.cos(a) * 0.068, -1.24 + Math.sin(a) * 0.068, 0.133));
+    pm.add(mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.02, 12), M.brass, 0.43 + Math.cos(a) * 0.068, -1.24 + Math.sin(a) * 0.068, 0.133));
+  }
+  // pump outlet nozzle (toward manifold, −X) & inlet (intake)
+  pm.add(rod([0.18, -1.24, 0.03], [0.10, -1.24, 0.03], 0.026, M.nozzle, 16));
+  pm.add(rod([0.52, -1.33, 0.02], [0.60, -1.33, 0.02], 0.024, M.nozzle, 14));
+
+  // solenoid valve
+  pm.add(mesh(extrude(rrectShape(0.24, 0.14, 0.04), 0.09, 0.014, 3, 12), M.valveBody, -0.34, -1.27, 0.0));
+  pm.add(mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.16, 36).rotateZ(Math.PI / 2), M.coil, -0.36, -1.27, 0.062));
+  pm.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 20).rotateZ(Math.PI / 2), M.steelDark, -0.36, -1.27, 0.062));
+  pm.add(rod([-0.22, -1.24, 0.03], [-0.14, -1.24, 0.03], 0.026, M.nozzle, 16));
+  // exhaust diffuser
+  pm.add(rod([-0.46, -1.27, 0.03], [-0.54, -1.34, 0.03], 0.022, M.nozzle, 14));
+
+  // manifold block (junction)
+  pm.add(mesh(extrude(rrectShape(0.17, 0.12, 0.035), 0.085, 0.012, 2, 12), M.valveBody, 0.02, -1.245, 0.0));
+  pm.add(rod([0.02, -1.245, 0.045], [0.02, -1.245, 0.085], 0.026, M.nozzle, 16));   // → front port
+  pm.add(rod([0.02, -1.245, -0.045], [0.02, -1.245, -0.085], 0.026, M.nozzle, 16)); // → rear port
+  g.add(pm);
+  g.userData.pm = pm;
+
+  product.add(g);
+  LAYERS.l4 = g;
+  anchors.l4 = new THREE.Vector3(...LABEL_ANCHOR.l4);
+  tagLayer(g, 'l4', false);
+  return g;
+}
+
+/* ---------- Layer 5: main PCB, button sub-board, USB-C breakout, FPCB ribbons ---------- */
+function buildL5(){
+  const g = new THREE.Group();
+  const topZ = Z.pcb + 0.017;
+
+  const boardShape = seShape(PCB.a, PCB.b, CFG.n, 220);
+  g.add(mesh(extrude(boardShape, 0.026, 0.004, 3, 40), M.pcb, 0, 0, Z.pcb));
+  const decal = new THREE.Mesh(new THREE.PlaneGeometry(PCB_PLANE.w, PCB_PLANE.h), M.pcbDecal);
+  decal.position.set(0, 0, topZ + 0.0004); decal.receiveShadow = true; g.add(decal);
+
+  // RF shield can
+  {
+    const sh = extrude(rrectShape(PCB.shieldSize, PCB.shieldSize, 0.035), 0.052, 0.006, 3, 14);
+    g.add(mesh(sh, M.nickel, PCB.shield[0], PCB.shield[1], topZ + 0.028));
+    const c = makeCanvas(256, 64); const x = c.getContext('2d'); x.clearRect(0, 0, 256, 64);
+    x.fillStyle = 'rgba(30,34,40,.75)'; x.font = '600 26px "JetBrains Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BT 5.3 SOC', 128, 34);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const decalTxt = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.08), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+    decalTxt.position.set(PCB.shield[0], PCB.shield[1], topZ + 0.0565); g.add(decalTxt);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++){
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(0.011, 12), new THREE.MeshBasicMaterial({ color: 0x1a1d22 }));
+      dot.position.set(PCB.shield[0] - 0.12 + i * 0.035, PCB.shield[1] - 0.135 + j * 0.035, topZ + 0.0566); g.add(dot);
+    }
+  }
+  const qfn = (pos, size, h) => {
+    g.add(mesh(extrude(rrectShape(size, size, size * 0.08), h, 0.003, 2, 8), M.chip, pos[0], pos[1], topZ + h / 2 + 0.002));
+    for (let i = 0; i < 5; i++){
+      const tt = (i - 2) * size * 0.17;
+      g.add(mesh(new THREE.BoxGeometry(size * 0.08, 0.014, 0.008), M.gold, pos[0] + tt, pos[1] - size / 2 - 0.006, topZ + 0.006));
+      g.add(mesh(new THREE.BoxGeometry(size * 0.08, 0.014, 0.008), M.gold, pos[0] + tt, pos[1] + size / 2 + 0.006, topZ + 0.006));
+    }
+    const mark = new THREE.Mesh(new THREE.CircleGeometry(0.009, 10), new THREE.MeshBasicMaterial({ color: 0x8b8f96 }));
+    mark.position.set(pos[0] - size * 0.28, pos[1] + size * 0.28, topZ + h + 0.0035); g.add(mark);
+  };
+  qfn(PCB.amp, 0.14, 0.024); qfn(PCB.pmic, 0.10, 0.02); qfn(PCB.dsp, 0.09, 0.02);
+  qfn(PCB.pumpDrv, 0.085, 0.02); qfn(PCB.valveFet, 0.07, 0.018);
+  // flash + crystal
+  {
+    g.add(mesh(extrude(rrectShape(0.11, 0.075, 0.01), 0.02, 0.002, 1, 6), M.chip, PCB.flash[0], PCB.flash[1], topZ + 0.012));
+    for (let i = 0; i < 4; i++){
+      const tt = (i - 1.5) * 0.024;
+      g.add(mesh(new THREE.BoxGeometry(0.012, 0.018, 0.006), M.gold, PCB.flash[0] + tt, PCB.flash[1] - 0.047, topZ + 0.008));
+      g.add(mesh(new THREE.BoxGeometry(0.012, 0.018, 0.006), M.gold, PCB.flash[0] + tt, PCB.flash[1] + 0.047, topZ + 0.008));
+    }
+  }
+  g.add(mesh(extrude(rrectShape(0.11, 0.05, 0.014), 0.02, 0.003, 2, 8), M.nickel, PCB.crystal[0], PCB.crystal[1], topZ + 0.012));
+  // inductors
+  for (const pos of [PCB.ind1, PCB.ind2]){
+    g.add(mesh(extrude(rrectShape(PCB.indSize, PCB.indSize, 0.026), 0.105, 0.012, 3, 10), M.inductor, pos[0], pos[1], topZ + 0.06));
+    g.add(mesh(extrude(rrectShape(PCB.indSize * 0.6, PCB.indSize * 0.6, 0.02), 0.004, 0.002, 1, 8), M.steelDark, pos[0], pos[1], topZ + 0.126));
+  }
+  // electrolytic caps
+  for (const pos of [PCB.cap1, PCB.cap2]){
+    g.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.15, 36), M.steel, pos[0], pos[1], topZ + 0.075));
+    g.add(mesh(new THREE.CylinderGeometry(0.071, 0.071, 0.012, 36), M.chip, pos[0], pos[1], topZ + 0.152));
+  }
+  // MLCC / resistors
+  {
+    const r = rng(321);
+    const zones = [[PCB.amp[0] - 0.16, PCB.amp[1] - 0.02], [PCB.amp[0] + 0.05, PCB.amp[1] - 0.16], [PCB.pmic[0] + 0.10, PCB.pmic[1] + 0.02], [PCB.dsp[0] - 0.09, PCB.dsp[1] + 0.02], [0.18, -0.36], [-0.15, 0.10], [0.20, 0.18], [-0.12, -0.44]];
+    for (let i = 0; i < 26; i++){
+      const zn = zones[i % zones.length];
+      const px = zn[0] + (r() - 0.5) * 0.16, py = zn[1] + (r() - 0.5) * 0.14;
+      const w = 0.034 + r() * 0.016, h = 0.02 + r() * 0.008, d = 0.02 + r() * 0.01;
+      const isCap = r() < 0.5;
+      const cm = mesh(new THREE.BoxGeometry(w, h, d), isCap ? M.ceramic : M.chip, px, py, topZ + d / 2 + 0.002);
+      cm.rotation.z = r() < 0.5 ? 0 : Math.PI / 2; g.add(cm);
+    }
+  }
+  // connectors
+  const connBox = (w, h, d, pos, rotZ = 0) => { const m = mesh(rrectExtrudeSmall(w, h, d), M.connector, pos[0], pos[1], topZ + d / 2 + 0.002); m.rotation.z = rotZ; g.add(m); return m; };
+  connBox(0.22, 0.11, 0.062, PCB.jBatt);
+  for (let i = 0; i < 2; i++) g.add(mesh(new THREE.BoxGeometry(0.022, 0.07, 0.006), M.gold, PCB.jBatt[0] - 0.05 + i * 0.10, PCB.jBatt[1] + 0.02, topZ + 0.068));
+  connBox(0.14, 0.085, 0.05, PCB.jSpk);
+  for (let i = 0; i < 2; i++) g.add(mesh(new THREE.BoxGeometry(0.02, 0.055, 0.006), M.gold, PCB.jSpk[0] - 0.03 + i * 0.06, PCB.jSpk[1], topZ + 0.056));
+  connBox(0.075, 0.26, 0.03, PCB.jFpc);
+  for (let i = 0; i < 10; i++) g.add(mesh(new THREE.BoxGeometry(0.047, 0.008, 0.004), M.gold, PCB.jFpc[0], PCB.jFpc[1] - 0.105 + i * 0.023, topZ + 0.036));
+  connBox(0.075, 0.26, 0.03, PCB.jUsb);
+  connBox(0.16, 0.09, 0.045, PCB.jPump);
+  for (let i = 0; i < 2; i++) g.add(mesh(new THREE.BoxGeometry(0.02, 0.05, 0.006), M.gold, PCB.jPump[0] - 0.035 + i * 0.07, PCB.jPump[1] - 0.01, topZ + 0.051));
+  connBox(0.16, 0.09, 0.045, PCB.jValve);
+  for (let i = 0; i < 2; i++) g.add(mesh(new THREE.BoxGeometry(0.02, 0.05, 0.006), M.gold, PCB.jValve[0] - 0.035 + i * 0.07, PCB.jValve[1] - 0.01, topZ + 0.051));
+
+  // button sub-board (right edge, near frame centre plane)
+  {
+    const sub = mesh(extrude(rrectShape(PCB.subW, PCB.subH, 0.024), 0.024, 0.004, 2, 10), M.pcb, PCB.subX, PCB.subY, Z.subboard);
+    g.add(sub);
+    const swZ = Z.subboard + 0.014;
+    for (const y of [0.45, 0.225, 0.0, -0.225, -0.45]){
+      g.add(mesh(new THREE.BoxGeometry(0.052, 0.052, 0.012), M.chip, PCB.subX, y, swZ + 0.006));
+      g.add(mesh(new THREE.SphereGeometry(0.024, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), M.nickel, PCB.subX, y, swZ + 0.012));
+    }
+  }
+  // button FPCB ribbon: main board → sub-board
+  g.add(mesh(ribbonGeometry([
+    [1.01, -0.07, topZ - 0.004], [1.115, -0.16, topZ + 0.055], [1.165, -0.30, -0.05], [PCB.subX, -0.44, Z.subboard], [PCB.subX, -0.55, Z.subboard],
+  ], 0.075, 0.008, 40), M.flex));
+  // USB-C FPCB ribbon: left connector → USB-C breakout
+  g.add(mesh(ribbonGeometry([
+    [-1.0, 0.065, topZ - 0.004], [-1.085, 0.10, topZ + 0.055], [-1.145, 0.06, -0.055], [-1.158, 0.01, -0.01],
+  ], 0.085, 0.008, 32), M.flex));
+  // USB-C breakout board + receptacle shell
+  {
+    const brd = mesh(extrude(rrectShape(0.30, 0.13, 0.04), 0.018, 0.003, 2, 10), M.pcb); brd.rotation.y = Math.PI / 2; brd.position.set(-1.160, 0.0, 0.0); g.add(brd);
+    const shell = mesh(rrectExtrudeSmall(0.20, 0.09, 0.06), M.steel); shell.rotation.y = Math.PI / 2; shell.position.set(-1.195, 0.0, 0.0); g.add(shell);
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.15, 0.035), new THREE.MeshStandardMaterial({ color: 0x05060a, roughness: 0.7 })); mouth.position.set(-1.193, 0.0, 0.0); g.add(mouth);
+  }
+
+  product.add(g);
+  LAYERS.l5 = g;
+  anchors.l5 = new THREE.Vector3(...LABEL_ANCHOR.l5);
+  tagLayer(g, 'l5', false);
+  return g;
+}
+
+/* ---------- Layer 6: Li-Po battery pack + V-0 partition tray ---------- */
+function makeTrayLabelTexture(){
+  const W = 1024, H = 160; const c = makeCanvas(W, H); const x = c.getContext('2d');
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = 'rgba(52,58,66,0.82)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '600 46px "JetBrains Mono", monospace'; x.fillText('Li-Po BAY · V-0 PARTITION TRAY · HGT-V0', W / 2, 56);
+  x.font = '500 30px "JetBrains Mono", monospace'; x.fillText('ISOLATED FROM SPEAKER MAGNET · HEAT · SHOCK', W / 2, 116);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function buildL6(){
+  const g = new THREE.Group();
+  const bat = new THREE.Group();
+
+  const pouchShape = rrectShape(0.92, 1.22, 0.15);
+  bat.add(mesh(extrude(pouchShape, 0.06, 0.020, 5, 18), M.batt, 0, 0, Z.battery));
+  {
+    const flangeShape = rrectShape(0.976, 1.276, 0.16);
+    flangeShape.holes.push(rrectPath(0.92, 1.22, 0.15));
+    bat.add(mesh(extrude(flangeShape, 0.012, 0.003, 2, 18), M.battFlange, 0, 0, Z.battery));
+  }
+  bat.add(mesh(new THREE.BoxGeometry(0.80, 0.115, 0.008), M.kapton, 0, 0.555, Z.battery + 0.036));
+  bat.add(mesh(rrectExtrudeSmall(0.34, 0.11, 0.016), M.pcb, -0.08, 0.53, Z.battery + 0.044));
+  bat.add(mesh(rrectExtrudeSmall(0.06, 0.05, 0.01), M.chip, -0.15, 0.53, Z.battery + 0.056));
+  bat.add(mesh(rrectExtrudeSmall(0.035, 0.03, 0.008), M.chip, -0.04, 0.53, Z.battery + 0.054));
+  bat.add(mesh(new THREE.BoxGeometry(0.09, 0.03, 0.008), M.nickel, -0.27, 0.64, Z.battery + 0.038));
+  bat.add(mesh(new THREE.BoxGeometry(0.09, 0.03, 0.008), M.nickel, 0.27, 0.64, Z.battery + 0.038));
+  bat.add(mesh(rrectExtrudeSmall(0.15, 0.085, 0.045), M.connector, 0.30, 0.705, Z.battery + 0.030));
+  {
+    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.70, 0.46), new THREE.MeshStandardMaterial({ map: makeBatteryLabelTexture(), transparent: true, roughness: 0.35, metalness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
+    lbl.position.set(-0.02, -0.16, Z.battery + 0.0505); bat.add(lbl);
+  }
+  // silicone anti-vibration pads
+  for (const sy of [-0.4, 0.4]) bat.add(mesh(extrude(rrectShape(0.86, 0.14, 0.06), 0.016, 0.005, 2, 10), M.silicone, 0, sy, Z.battery - 0.054));
+  g.add(bat);
+  g.userData.bat = bat;
+
+  // V-0 partition tray — nested liner whose floor follows the housing dish curvature
+  {
+    const tIn = 0.36, tOut = 0.385;
+    // curved floor (superellipse patch, follows dish)
+    {
+      const seg = 220, NR = 10, pos = [], idx = [];
+      for (let i = 0; i <= NR; i++){
+        const tt = (i / NR) * tIn;
+        const zz = -dishInnerDepth(tt) + 0.012;
+        for (let c = 0; c <= seg; c++){
+          const th = c / seg * Math.PI * 2;
+          const [x, y] = sePoint(th, CFG.a * tt, CFG.b * tt, CFG.n);
+          pos.push(x, y, zz);
+        }
+      }
+      const cols = seg + 1;
+      for (let r = 0; r < NR; r++) for (let c = 0; c < seg; c++){
+        const A = r * cols + c, B = A + 1, C = (r + 1) * cols + c, D = C + 1;
+        idx.push(A, C, B, B, C, D);
+      }
+      const fg2 = new THREE.BufferGeometry();
+      fg2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      fg2.setIndex(idx); fg2.computeVertexNormals();
+      g.add(mesh(fg2, M.plasticV0));
+    }
+    // walls: superellipse ring from floor up to −0.255
+    {
+      const zBot = -dishInnerDepth(tIn) + 0.006, zTop = -0.255;
+      const ws = seShape(CFG.a * tOut, CFG.b * tOut, CFG.n, 220);
+      ws.holes.push(sePath(CFG.a * tIn, CFG.b * tIn, CFG.n, 220));
+      const depth = zTop - zBot;
+      g.add(mesh(extrude(ws, depth, 0.010, 3, 48), M.plasticV0, 0, 0, (zTop + zBot) / 2));
+    }
+    // outer stiffening buttresses
+    for (const deg of [0, 45, 90, 135, 180, 225, 270, 315]){
+      const th = THREE.MathUtils.degToRad(deg);
+      const [bx, by] = sePoint(th, CFG.a * (tOut + 0.012), CFG.b * (tOut + 0.012), CFG.n);
+      const br = mesh(new THREE.BoxGeometry(0.05, 0.03, 0.11), M.plasticV0, bx, by, -0.315);
+      br.rotation.z = th; g.add(br);
+    }
+    // inner floor label
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.09), new THREE.MeshStandardMaterial({ map: makeTrayLabelTexture(), transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -1 }));
+    d.position.set(0, -0.52, -0.401); g.add(d);
+  }
+  product.add(g);
+  LAYERS.l6 = g;
+  anchors.l6 = new THREE.Vector3(...LABEL_ANCHOR.l6);
+  tagLayer(g, 'l6', false);
+  return g;
+}
+
+/* ---------- Layer 7: rear dish housing (ribs) + mirror-symmetric rear cushion ---------- */
+function buildL7(){
+  const g = new THREE.Group();
+
+  // dish housing
+  g.add(mesh(dishGeometry(), M.plastic));
+
+  // ribs on the dish inner face (peripheral band, outside the battery tray footprint)
+  {
+    const H = 0.045, TH = 0.030;
+    for (const deg of [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]){
+      const th = THREE.MathUtils.degToRad(deg);
+      const pts = [], zb = []; const N = 14;
+      for (let i = 0; i <= N; i++){
+        const t = 0.47 + (0.84 - 0.47) * i / N;
+        const [x, y] = sePoint(th, CFG.a * t, CFG.b * t, CFG.n);
+        pts.push([x, y]); zb.push(-dishInnerDepth(t));
+      }
+      g.add(mesh(stripWallGeometry(pts, zb, H, TH), M.plasticRib));
+    }
+    for (const t of [0.50, 0.67, 0.84]){
+      const pts = [], zb = []; const N = 160;
+      for (let i = 0; i <= N; i++){
+        const th = i / N * Math.PI * 2;
+        const [x, y] = sePoint(th, CFG.a * t, CFG.b * t, CFG.n);
+        pts.push([x, y]); zb.push(-dishInnerDepth(t));
+      }
+      g.add(mesh(stripWallGeometry(pts, zb, H, TH), M.plasticRib));
+    }
+  }
+  // screw bosses + locator pins
+  for (const deg of [30, 90, 150, 210, 270, 330]){
+    const th = THREE.MathUtils.degToRad(deg);
+    const [bx, by] = sePoint(th, CFG.a * 0.80, CFG.b * 0.80, CFG.n);
+    const z0 = -dishInnerDepth(0.80);
+    g.add(mesh(new THREE.CylinderGeometry(0.052, 0.060, 0.085, 24).rotateX(Math.PI / 2), M.plasticRib, bx, by, z0 + 0.042));
+    g.add(mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.09, 14).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.9 }), bx, by, z0 + 0.044));
+  }
+  for (const [px, py] of [[-0.55, 0.88], [0.55, 0.88], [-0.55, -0.88], [0.55, -0.88]]){
+    const tt = Math.pow(Math.pow(Math.abs(px / CFG.a), CFG.n) + Math.pow(Math.abs(py / CFG.b), CFG.n), 1 / CFG.n);
+    g.add(mesh(new THREE.CylinderGeometry(0.020, 0.024, 0.09, 14).rotateX(Math.PI / 2), M.plasticRib, px, py, -dishInnerDepth(tt) + 0.04));
+  }
+
+  // rear cushion shell — exact mirror of front (same geometry helper, sign = -1)
+  const rc = new THREE.Group();
+  const rcoverGroup = new THREE.Group();
+  const rcover = mesh(cushionGeometry({ sign: -1 }), M.fabric);
+  const rseam = seamMesh(-1);
+  const rstitch = stitchMesh(-1);
+  rcoverGroup.add(rcover, rseam, rstitch);
+  const rfoam = mesh(foamGeometry({ sign: -1 }), M.foam);
+  rc.add(rcoverGroup, rfoam);
+  rc.userData.coverGroup = rcoverGroup;
+  g.add(rc);
+  g.userData.rearCushion = rc;
+
+  product.add(g);
+  LAYERS.l7 = g;
+  anchors.l7 = new THREE.Vector3(...LABEL_ANCHOR.l7);
+  tagLayer(g, 'l7', false);
+  // rear cushion shells treated as outer for xray
+  rc.traverse(o => { if (o.isMesh) o.userData.outer = true; });
+  return g;
+}
+
+buildExterior(); buildL1(); buildL2(); buildL3(); buildL4(); buildL5(); buildL6(); buildL7();
+
+/* =====================================================================
+   8. DYNAMIC HARNESS (silicone tubes + wires that follow exploded layers)
+   ===================================================================== */
+const DYN = [];
+function addDyn(mat, radius, segs, ptsFn, radial = 8){
+  const m = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+  m.castShadow = true; product.add(m);
+  DYN.push({ mesh: m, radius, segs, ptsFn, radial });
+  return m;
+}
+// static tubes (pump → manifold, valve → manifold)
+{
+  const c1 = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.10, -1.24, 0.03), new THREE.Vector3(0.06, -1.26, 0.05), new THREE.Vector3(0.02, -1.26, 0.03),
+  ]);
+  product.add(mesh(new THREE.TubeGeometry(c1, 20, 0.024, 12, false), M.tube));
+  const c2 = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.14, -1.24, 0.03), new THREE.Vector3(-0.06, -1.27, 0.05), new THREE.Vector3(0.0, -1.26, 0.03),
+  ]);
+  product.add(mesh(new THREE.TubeGeometry(c2, 20, 0.024, 12, false), M.tube));
+}
+// dynamic air tubes: manifold → front / rear bladder ports
+addDyn(M.tube, 0.024, 44, (o) => {
+  const zEnd = o.l4f + 0.02 * o.sv + 0.226 * (1 + 0.10 * o.sv);
+  return [
+    [0.02, -1.245, 0.085],
+    [0.03, -1.30, 0.14 + o.l4f * 0.30 + 0.03 * o.sv],
+    [0.025, -1.40, 0.16 + (zEnd - 0.16) * 0.55],
+    [0.0, -1.505, zEnd],
+  ];
+}, 12);
+addDyn(M.tube, 0.024, 44, (o) => {
+  const zEnd = o.l4r - 0.02 * o.sv - 0.294 * (1 + 0.10 * o.sv);
+  return [
+    [0.02, -1.245, -0.085],
+    [0.03, -1.30, -0.15 + o.l4r * 0.30 - 0.03 * o.sv],
+    [0.025, -1.40, -0.17 + (zEnd + 0.17) * 0.55],
+    [0.0, -1.505, zEnd],
+  ];
+}, 12);
+// dynamic wires — speaker (red / black)
+addDyn(M.wireRed, 0.013, 40, (o) => {
+  const zA = Z.speaker - 0.015 + o.spk;
+  return [
+    [-0.25, -0.255, zA],
+    [-0.255, -0.262, -0.168 + o.l3],
+    [-0.34, -0.30, -0.21 + o.l3 * 0.55 + o.l5 * 0.45],
+    [-0.28, 0.28, -0.19 + o.l3 * 0.12 + o.l5 * 0.88],
+    [0.0, 0.445, -0.127 + o.l5],
+  ];
+});
+addDyn(M.wireBlack, 0.013, 40, (o) => {
+  const zA = Z.speaker - 0.015 + o.spk;
+  return [
+    [-0.295, -0.205, zA],
+    [-0.275, -0.240, -0.168 + o.l3],
+    [-0.365, -0.27, -0.215 + o.l3 * 0.55 + o.l5 * 0.45],
+    [-0.31, 0.30, -0.195 + o.l3 * 0.12 + o.l5 * 0.88],
+    [-0.035, 0.465, -0.127 + o.l5],
+  ];
+});
+// dynamic wires — battery (red / black)
+addDyn(M.wireRed, 0.016, 30, (o) => {
+  const zA = Z.battery + 0.03 + o.bat;
+  return [
+    [0.27, 0.72, zA],
+    [0.29, 0.76, -0.245 + o.bat * 0.7 + o.l5 * 0.3],
+    [0.30, 0.79, -0.185 + o.bat * 0.3 + o.l5 * 0.7],
+    [0.30, 0.82, -0.127 + o.l5],
+  ];
+});
+addDyn(M.wireBlack, 0.016, 30, (o) => {
+  const zA = Z.battery + 0.03 + o.bat;
+  return [
+    [0.33, 0.72, zA],
+    [0.34, 0.76, -0.25 + o.bat * 0.7 + o.l5 * 0.3],
+    [0.345, 0.79, -0.19 + o.bat * 0.3 + o.l5 * 0.7],
+    [0.34, 0.82, -0.127 + o.l5],
+  ];
+});
+// dynamic wires — pump (yellow) / valve (blue)
+addDyn(M.wireYellow, 0.014, 30, (o) => [
+  [0.20, -1.04, -0.127 + o.l5],
+  [0.22, -1.055, -0.06 + o.l5 * 0.65],
+  [0.25, -1.12, 0.055 + o.l5 * 0.25],
+  [0.25, -1.175, 0.06],
+]);
+addDyn(M.wireBlue, 0.014, 30, (o) => [
+  [-0.18, -1.04, -0.127 + o.l5],
+  [-0.21, -1.06, -0.06 + o.l5 * 0.65],
+  [-0.28, -1.13, 0.05 + o.l5 * 0.25],
+  [-0.30, -1.19, 0.055],
+]);
+function rebuildDyn(o){
+  for (const d of DYN){
+    const pts = d.ptsFn(o).map(p => new THREE.Vector3(p[0], p[1], p[2]));
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const g = new THREE.TubeGeometry(curve, d.segs, d.radius, d.radial, false);
+    d.mesh.geometry.dispose(); d.mesh.geometry = g;
+  }
+}
+
+/* =====================================================================
+   9. X-RAY / COLORWAY / SELECTION
+   ===================================================================== */
+const XRAY_SPEC = [
+  { mat: M.fabric, op: 0.13 }, { mat: M.foam, op: 0.065 }, { mat: M.frame, op: 0.20 }, { mat: M.frameLine, op: 0.3 },
+  { mat: M.button, op: 0.26 }, { mat: M.fabricStrap, op: 0.24 }, { mat: M.tab, op: 0.26 }, { mat: M.tabDecal, op: 0.3 },
+  { mat: M.seam, op: 0.16 }, { mat: M.abs, op: 0.16 }, { mat: M.absLite, op: 0.16 }, { mat: M.plastic, op: 0.22 },
+  { mat: M.plasticRib, op: 0.18 }, { mat: M.plasticV0, op: 0.20 }, { mat: M.chamber, op: 0.22 }, { mat: M.chamberBack, op: 0.16 },
+  { mat: M.gasket, op: 0.3 }, { mat: M.tpu, op: 0.34, soft: true, base: 0.74 }, { mat: M.tpuEdge, op: 0.34, soft: true, base: 0.9 },
+];
+const SHELL_MESHES = PICKABLES.filter(m => m.userData.outer);
+
+{
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.008, 8, 96), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  ring.visible = false; ring.name = 'focusRing'; scene.add(ring); FOCUS.mesh = ring;
+}
+
+function applyColorway(i){
+  state.colorway = i;
+  const cw = COLORWAYS[i];
+  M.fabric.color.setHex(cw.fabric);
+  M.fabricStrap.color.setHex(cw.fabric);
+  M.seam.color.copy(new THREE.Color(cw.fabric).multiplyScalar(0.80));
+  M.frame.color.setHex(cw.frame);
+  M.frameLine.color.copy(new THREE.Color(cw.frame).multiplyScalar(0.62));
+  M.button.color.setHex(cw.button);
+  M.tab.color.setHex(cw.tab);
+  document.documentElement.style.setProperty('--accent', cw.css);
+  $('#cwName').textContent = cw.name;
+  document.querySelectorAll('.sw').forEach((el, k) => el.classList.toggle('on', k === i));
+  if (M.ledGlow) M.ledGlow.material.color.set(cw.ring);
+  if (LAYERS.l1.userData.rings) LAYERS.l1.userData.rings.forEach(r => r.material.color.set(cw.ring));
+  if (FOCUS.mesh) FOCUS.mesh.material.color.set(new THREE.Color(cw.ring));
+}
+function applyXray(on){
+  state.xray = on;
+  for (const s of XRAY_SPEC){
+    const mat = s.mat;
+    mat.transparent = on ? true : !!s.soft;
+    mat.opacity = on ? s.op : (s.soft ? s.base : 1.0);
+    if (!s.soft) mat.depthWrite = !on;
+    mat.needsUpdate = true;
+  }
+  SHELL_MESHES.forEach(m => { m.castShadow = !on; });
+  LAYERS.ext.renderOrder = on ? 3 : 0;
+  LAYERS.l1.renderOrder = on ? 3 : 0;
+  LAYERS.l7.userData.rearCushion.renderOrder = on ? 3 : 0;
+  LAYERS.l2.renderOrder = on ? 2 : 0;
+  LAYERS.l7.renderOrder = on ? 1 : 0;
+  LAYERS.l3.renderOrder = on ? 1 : 0;
+  $('#btnXray').setAttribute('aria-pressed', String(on));
+}
+const FOCUS_CFG = {
+  l1: [1.36, 1.70, 0.80], l2: [1.24, 1.56, 0.24], l3: [0.50, 0.50, 0.15], l4: [1.12, 1.42, 0.25],
+  l5: [1.06, 1.34, -0.185], l6: [0.60, 0.75, -0.345], l7: [1.24, 1.56, -0.32],
+};
+function selectPart(id){
+  state.selected = id;
+  document.querySelectorAll('.chip').forEach(el => el.classList.toggle('on', el.dataset.id === id));
+  const ring = FOCUS.mesh;
+  if (id && LAYERS[id] && id !== 'ext'){
+    const cfg = FOCUS_CFG[id];
+    ring.visible = true;
+    ring.geometry.dispose(); ring.geometry = new THREE.TorusGeometry(1, 0.007, 8, 160);
+    ring.scale.set(cfg[0], cfg[1], 1);
+    LAYERS[id].add(ring); ring.position.set(0, 0, cfg[2]);
+  } else if (id === 'ext'){
+    ring.visible = true;
+    ring.geometry.dispose(); ring.geometry = new THREE.TorusGeometry(1, 0.007, 8, 160);
+    ring.scale.set(1.285, 1.63, 1); LAYERS.ext.add(ring); ring.position.set(0, 0, 0.0);
+  } else {
+    ring.visible = false;
+    if (ring.parent) ring.parent.remove(ring);
+    scene.add(ring);
+  }
+  renderInfo();
+}
+
+/* =====================================================================
+   10. LABELS (exploded callouts)
+   ===================================================================== */
+const LBL_IDS = ['l1','l2','l3','l4','l5','l6','l7'];
+for (const id of LBL_IDS){
+  const p = PARTS[id];
+  const el = document.createElement('div');
+  el.className = 'lbl';
+  el.innerHTML = `<span class="dot"></span><span class="stem"></span><span class="txt"><b>${p.idx}</b><em>${p.lbl}</em></span>`;
+  labelsEl.appendChild(el);
+  lblEls[id] = el;
+}
+const LBL_DY = { l1: 0, l2: 0, l3: 0, l4: 34, l5: 34, l6: 0, l7: 34 };
+const _v = new THREE.Vector3();
+function updateLabels(){
+  const ex = state.explode;
+  const op = THREE.MathUtils.clamp((ex - 0.06) / 0.18, 0, 1) * (state.xray ? 0 : 1);
+  const W = window.innerWidth, H = window.innerHeight;
+  for (const id in lblEls){
+    const el = lblEls[id];
+    if (op <= 0.01){ el.style.opacity = '0'; el.style.display = 'none'; continue; }
+    el.style.display = 'flex'; el.style.opacity = op.toFixed(3);
+    const grp = LAYERS[id];
+    _v.copy(anchors[id]); grp.updateWorldMatrix(true, false); _v.applyMatrix4(grp.matrixWorld);
+    _v.project(camera);
+    const x = (_v.x * 0.5 + 0.5) * W, y = (-_v.y * 0.5 + 0.5) * H + LBL_DY[id];
+    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, 0)`;
+    el.classList.toggle('sel', state.selected === id);
+  }
+}
+
+/* =====================================================================
+   11. UI: chips, swatches, info, BOM
+   ===================================================================== */
+{
+  const wrap = $('#chips');
+  for (const id of CHIP_ORDER){
+    const p = PARTS[id];
+    const b = document.createElement('button');
+    b.className = 'chip'; b.dataset.id = id;
+    b.innerHTML = `<b>${p.idx}</b>${p.short}`;
+    b.addEventListener('click', () => { selectPart(id); openTab('info'); });
+    wrap.appendChild(b);
+  }
+}
+{
+  const wrap = $('#swatches');
+  COLORWAYS.forEach((cw, i) => {
+    const b = document.createElement('button');
+    b.className = 'sw'; b.dataset.i = i; b.title = cw.name; b.setAttribute('aria-label', cw.name);
+    b.innerHTML = `<span class="f" style="background:${cw.swF}"></span><span class="c" style="background:${cw.swC}"></span>`;
+    b.addEventListener('click', () => applyColorway(i));
+    wrap.appendChild(b);
+  });
+}
+
+function partCost(id, mi = state.moqIndex){
+  return BOM.filter(r => r.part === id).reduce((s, r) => s + r.cost[mi], 0);
+}
+
+function renderInfo(){
+  const id = state.selected;
+  const moq = MOQS[state.moqIndex];
+  if (!id){
+    pInfo.innerHTML = `
+      <p class="o-kicker">PROJECT 01 · TEARDOWN OVERVIEW · B-PLAN</p>
+      <div class="p-idx"><b>HUGGY</b><span>허그테라피 사운드 쿠션 · 7-LAYER</span></div>
+      <h2 class="p-name">포옹하는 소리,<br>숨 쉬는 에어블래더</h2>
+      <p class="p-en">SOUND CUSHION · AIR-BLADDER MECHANISM · CONCEPT REMAKE 2026 v2</p>
+      <p class="p-desc">Z=0 평면을 기준으로 앞·뒤 두 개의 통통한 패브릭 쿠션 쉘이 완전한 거울 대칭을 이루고, 그 사이 90% 크기의 미드프레임 링이 샌드위치 속처럼 안쪽으로 들어가 샌드위치를 이룬다. 내부는 실제 양산이 가능한 플랜 B 기구 — 2채널 TPU 에어블래더, 저소음 마이크로 에어펌프·솔레노이드 배기 밸브, Ø75mm 드라이버의 독립 밀폐 스피커 챔버, V-0 배터리 격벽 트레이, 메인 PCB·FPCB 배선으로 구성된다.</p>
+      <ul class="ovlist">
+        ${BOM_GROUPS.map(gr => `<li><b>${gr.tag}</b>${gr.name}<span>$${partCost(gr.id).toFixed(2)}</span></li>`).join('')}
+      </ul>
+      <div class="spec">
+        <div class="row"><label>SIZE</label><span>약 284 × 360 × 152 mm (추정)</span></div>
+        <div class="row"><label>WEIGHT</label><span>약 1.1 kg (추정)</span></div>
+        <div class="row"><label>MECHANISM</label><span>2채널 TPU 에어블래더 + 마이크로 다이아프램 펌프 · 솔레노이드 밸브 (B안)</span></div>
+        <div class="row"><label>SYMMETRY</label><span>Z=0 기준 앞·뒤 쿠션 100% 거울 대칭 · 미드프레임 90% 인셋 · 후면 하우징 완전 매립</span></div>
+        <div class="row"><label>COLOR</label><span id="ovCw">${COLORWAYS[state.colorway].name}</span></div>
+        <div class="row"><label>LAYERS</label><span>7계층 내부 구조 + 미드프레임·컨트롤(EXT)</span></div>
+      </div>
+      <div class="callout">부품을 클릭하거나 아래 칩을 선택하면 레이어별 재질·공정·추정 단가를 볼 수 있습니다. <b>EXPLODE</b> 슬라이더로 7계층을 분해하고, <b>X-RAY</b>로 쿠션 너머 내부를 투시하세요. <b>PULSE</b>는 두 장의 에어블래더가 번갈아 숨 쉬듯 부풀고 빠지는 포옹 모드입니다.</div>
+      <p class="fine"><b>추정 단가는 업계 평균 추정치</b>이며 실제 견적이 아닙니다. BOM·판매가 탭에서 MOQ별 원가와 손익분기를 시뮬레이션할 수 있습니다.</p>`;
+    return;
+  }
+  const p = PARTS[id];
+  const c = partCost(id);
+  pInfo.innerHTML = `
+    <p class="o-kicker">${id === 'ext' ? 'EXTERIOR' : 'LAYER ' + p.idx} / 07</p>
+    <div class="p-idx"><b>${p.idx}</b><span>${p.en}</span></div>
+    <h2 class="p-name">${p.name}</h2>
+    <p class="p-desc">${p.desc}</p>
+    <div class="spec">
+      <div class="row"><label>재질</label><span>${p.material}</span></div>
+      <div class="row"><label>공정</label><span>${p.process}</span></div>
+      <div class="row"><label>구성</label><span>${p.qty}</span></div>
+    </div>
+    <div class="costbox">
+      <label>추정 단가 · MOQ ${moq.toLocaleString('ko-KR')}대</label>
+      <strong>${fmtUSD(c)}</strong><span>≈ ${fmtKRW(c)} / 개</span>
+    </div>
+    <p class="fine">BOM 행 합산 기준의 <b>업계 평균 추정치</b>입니다. 실제 협력사 견적·환율(1,450원/$ 가정)·물량 조건에 따라 달라집니다.</p>`;
+}
+
+// ---------- BOM panel ----------
+function calcEcon(mi = state.moqIndex, price = state.price){
+  const moq = MOQS[mi];
+  const bom = BOM.reduce((s, r) => s + r.cost[mi], 0);
+  const fixed = FIXED.reduce((s, r) => s + r.cost, 0);
+  const amort = fixed / moq;
+  const labor = LABOR[mi], pack = PACK[mi];
+  const variable = bom + labor + pack;
+  const unitCost = variable + amort;
+  const profit = price - unitCost;
+  const margin = price > 0 ? profit / price * 100 : 0;
+  const contrib = price - variable;
+  const bep = contrib > 0 ? Math.ceil(fixed / contrib) : Infinity;
+  return { moq, bom, fixed, amort, labor, pack, variable, unitCost, price, profit, margin, contrib, bep };
+}
+function scenRow(label, sub, price, e, active = false){
+  const profit = price - e.unitCost;
+  const margin = profit / price * 100;
+  const contrib = price - e.variable;
+  const bep = contrib > 0 ? Math.ceil(e.fixed / contrib) : Infinity;
+  return `<tr class="${active ? 'act' : ''}"><td>${label}<small>${sub}</small></td><td>$${price}</td><td class="${margin >= 0 ? 'pos' : 'neg'}">${fmtPct(margin)}</td><td>${isFinite(bep) ? bep.toLocaleString('ko-KR') + '대' : '—'}</td></tr>`;
+}
+function renderBOM(){
+  const mi = state.moqIndex;
+  const e = calcEcon(mi, state.price);
+  const fixedTotal = e.fixed;
+  const fxGroup = (gname) => FIXED.filter(r => r.grp === gname).reduce((s, r) => s + r.cost, 0);
+  const kpi = (label, val, sub, hero = false, cls = '') => `<div class="kpi ${hero ? 'hero' : ''}"><label>${label}</label><strong class="${cls}">${val}</strong><small>${sub}</small></div>`;
+
+  let html = `
+    <div class="bom-badge"><i></i>업계 평균 추정치 · 실제 견적 아님 · FX ₩1,450/$</div>
+    <div class="seg" id="moqSeg">
+      ${MOQS.map((m, i) => `<button class="${i === mi ? 'on' : ''}" data-mi="${i}">${m.toLocaleString('ko-KR')}대</button>`).join('')}
+    </div>
+    <div class="kpis">
+      ${kpi('부품 원가 합계 (BOM)', fmtUSD(e.bom), fmtKRW(e.bom))}
+      ${kpi('금형·인증 상각 / 대', fmtUSD(e.amort), `고정비 ${fmtUSD0(fixedTotal)} ÷ ${e.moq.toLocaleString('ko-KR')}`)}
+      ${kpi('조립 · QC', fmtUSD(e.labor), '인건비 + 전수 기능·리크 검사')}
+      ${kpi('패키징', fmtUSD(e.pack), '박스·트레이·액세서리')}
+      ${kpi('대당 총원가', fmtUSD(e.unitCost), fmtKRW(e.unitCost), true)}
+      ${kpi('단위 이익', fmtUSD(e.profit), `마진율 ${fmtPct(e.margin)}`, false, e.profit >= 0 ? 'pos' : 'neg')}
+    </div>
+    <div class="pricebox">
+      <div class="prow"><label>D2C 판매가 (조정)</label><output id="priceOut">$${e.price}<small>${fmtKRW(e.price)}</small></output></div>
+      <input id="priceRange" type="range" min="89" max="249" step="1" value="${e.price}" style="--val:${((e.price - 89) / (249 - 89) * 100).toFixed(1)}%" aria-label="D2C price" />
+      <div class="presets">
+        <button data-p="169" class="${e.price === 169 ? 'on' : ''}">권장 $169</button>
+        <button data-p="119" class="${e.price === 119 ? 'on' : ''}">얼리버드 $119</button>
+        <button data-p="199" class="${e.price === 199 ? 'on' : ''}">프리미엄 $199</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi hero wrap"><label>손익분기 (BEP)</label><strong>${isFinite(e.bep) ? e.bep.toLocaleString('ko-KR') + '대' : '—'}</strong><small>매출 ${isFinite(e.bep) ? fmtUSD0(e.bep * e.price) : '—'} · 공헌이익 ${fmtUSD(e.contrib)}/대</small></div>
+      <div class="kpi wrap"><label>고정비 (NRE) 합계</label><strong>${fmtUSD0(fixedTotal)}</strong><small>금형 ${fmtUSD0(fxGroup('금형'))} · 인증 ${fmtUSD0(fxGroup('인증'))} · 기타 ${fmtUSD0(fxGroup('기타'))}</small></div>
+    </div>
+
+    <div class="sect"><h3>채널별 판매가 시나리오</h3><span>MOQ ${e.moq.toLocaleString('ko-KR')}대 기준</span></div>
+    <table class="scen">
+      <thead><tr><th>채널</th><th>가격</th><th>마진율</th><th>BEP</th></tr></thead>
+      <tbody>
+        ${scenRow('D2C 자사몰', '조정 중인 판매가', e.price, calcEcon(mi, e.price), true)}
+        ${scenRow('크라우드펀딩 얼리버드', `한정 수량 · MSRP $${PRICES.msrp} 대비 33% 할인`, PRICES.earlybird, calcEcon(mi, PRICES.earlybird))}
+        ${scenRow('리테일 도매', `MSRP $${PRICES.msrp} · 바이어 마진 54%`, PRICES.retailWholesale, calcEcon(mi, PRICES.retailWholesale))}
+      </tbody>
+    </table>
+    <p class="fine">BEP = 고정비(NRE) ÷ (판매가 − 변동비). 물류·부가세·플랫폼 수수료·반품을 제외한 <b>제조 원가 기준</b> 손익분기입니다.</p>
+
+    <div class="sect"><h3>부품 원가표 (BOM)</h3><span>단위: USD / 대</span></div>
+    <table class="bomtable">
+      <colgroup><col class="c-name"><col class="c-num"><col class="c-num"><col class="c-num"></colgroup>
+      <thead><tr><th>품목 · 사양</th><th class="${mi === 0 ? 'on' : ''}">1K</th><th class="${mi === 1 ? 'on' : ''}">3K</th><th class="${mi === 2 ? 'on' : ''}">5K</th></tr></thead>
+      <tbody>
+        ${BOM_GROUPS.map(gr => {
+          const rows = BOM.filter(r => r.part === gr.id);
+          const sub = rows.reduce((s, r) => s + r.cost[mi], 0);
+          return `<tr class="grp"><td colspan="4"><div class="gt"><span><b>${gr.tag}</b>${gr.name}</span><em>${fmtUSD(sub)}</em></div></td></tr>` +
+            rows.map(r => `<tr class="it"><td class="nm">${r.name}<span class="sp">${r.spec}</span></td>${r.cost.map((c, k) => `<td class="num ${k === mi ? 'on' : ''}">${c.toFixed(2)}</td>`).join('')}</tr>`).join('');
+        }).join('')}
+        <tr class="grp"><td colspan="4"><div class="gt"><span><b>+</b>조립 · QC · 패키징</span><em>${fmtUSD(e.labor + e.pack)}</em></div></td></tr>
+        ${LABOR_PARTS.concat(PACK_PARTS).map(r => `<tr class="it"><td class="nm">${r.name}<span class="sp">${r.spec}</span></td>${r.cost.map((c, k) => `<td class="num ${k === mi ? 'on' : ''}">${c.toFixed(2)}</td>`).join('')}</tr>`).join('')}
+        <tr class="tot"><td class="nm">변동비 합계 (BOM + 조립·QC + 패키징)</td>${[0, 1, 2].map(k => `<td class="num ${k === mi ? 'on' : ''}">${(BOM.reduce((s, r) => s + r.cost[k], 0) + LABOR[k] + PACK[k]).toFixed(2)}</td>`).join('')}</tr>
+      </tbody>
+    </table>
+
+    <details class="nre">
+      <summary><span>고정비 (NRE) 상세 · 금형·인증·기타</span><b>${fmtUSD0(fixedTotal)}</b></summary>
+      <div class="nrelist">
+        ${['금형', '인증', '기타'].map(g => `<div class="nreh">${g} · ${fmtUSD0(fxGroup(g))}</div>` + FIXED.filter(r => r.grp === g).map(r => `<div class="nrerow"><span>${r.name}</span><b>${fmtUSD0(r.cost)}</b></div>`).join('')).join('')}
+      </div>
+    </details>
+
+    <p class="fine" style="margin-top:14px"><b>가정과 한계</b> — 모든 단가는 대량 생산 기준 <b>업계 평균 추정치</b>로, 실제 부품사 견적·설계 확정·검증 결과에 따라 ±30% 이상 달라질 수 있습니다. 환율 1,450원/$, 관세·국제 물류·부가세·플랫폼 수수료·반품·마케팅비는 제외했습니다. 1,000대 이하 파일럿에서는 금형·인증 상각이 대당 원가의 73%를 차지해 판매가 마진이 5% 수준으로 급감합니다.</p>`;
+
+  pBom.innerHTML = html;
+  pBom.querySelectorAll('#moqSeg button').forEach(b => b.addEventListener('click', () => { state.moqIndex = Number(b.dataset.mi); renderBOM(); renderInfo(); }));
+  const range = $('#priceRange');
+  if (range){
+    range.addEventListener('input', (ev) => {
+      state.price = Number(ev.target.value);
+      const out = $('#priceOut');
+      if (out) out.innerHTML = `$${state.price}<small>${fmtKRW(state.price)}</small>`;
+      range.style.setProperty('--val', ((state.price - 89) / (249 - 89) * 100).toFixed(1) + '%');
+      pBom.querySelectorAll('.presets button').forEach(b => b.classList.toggle('on', Number(b.dataset.p) === state.price));
+      updateBomNumbersLive(calcEcon());
+    });
+  }
+  pBom.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => {
+    state.price = Number(b.dataset.p); renderBOM();
+  }));
+}
+function updateBomNumbersLive(e){
+  const kpis = pBom.querySelectorAll('.kpis')[0];
+  if (kpis){
+    const strongs = kpis.querySelectorAll('.kpi strong');
+    if (strongs[5]){ strongs[5].textContent = fmtUSD(e.profit); strongs[5].className = e.profit >= 0 ? 'pos' : 'neg'; }
+    const smalls = kpis.querySelectorAll('.kpi small');
+    if (smalls[5]) smalls[5].textContent = `마진율 ${fmtPct(e.margin)}`;
+  }
+  const k2 = pBom.querySelectorAll('.kpis')[1];
+  if (k2){
+    const s = k2.querySelectorAll('.kpi strong'); const sm = k2.querySelectorAll('.kpi small');
+    if (s[0]) s[0].textContent = isFinite(e.bep) ? e.bep.toLocaleString('ko-KR') + '대' : '—';
+    if (sm[0]) sm[0].textContent = `매출 ${isFinite(e.bep) ? fmtUSD0(e.bep * e.price) : '—'} · 공헌이익 ${fmtUSD(e.contrib)}/대`;
+  }
+  const scen = pBom.querySelector('.scen tbody');
+  if (scen){
+    const tr = scen.querySelector('tr');
+    if (tr){
+      const tds = tr.querySelectorAll('td');
+      tds[1].textContent = `$${e.price}`;
+      tds[2].textContent = fmtPct(e.margin); tds[2].className = e.margin >= 0 ? 'pos' : 'neg';
+      tds[3].textContent = isFinite(e.bep) ? e.bep.toLocaleString('ko-KR') + '대' : '—';
+    }
+  }
+}
+
+/* ---------- tabs ---------- */
+function openTab(tab){
+  state.tab = tab;
+  $('#tabBtnInfo').classList.toggle('active', tab === 'info');
+  $('#tabBtnBom').classList.toggle('active', tab === 'bom');
+  pInfo.hidden = tab !== 'info';
+  pBom.hidden = tab !== 'bom';
+  $('#btnBom').classList.toggle('on', tab === 'bom');
+  if (tab === 'bom') renderBOM();
+  document.body.classList.add('panel-open');
+}
+
+/* =====================================================================
+   12. CAMERA VIEWS & TWEEN
+   ===================================================================== */
+const VIEWS = {
+  hero:     { pos: [6.55, 1.95, 5.95], tgt: [0, -0.02, 0] },
+  exploded: { pos: [13.6, 3.3, 4.57], tgt: [0, -0.06, -0.55] },
+  backEdge: { pos: [-6.05, 1.58, -5.75], tgt: [0.0, 0.03, -0.03] },
+  back:     { pos: [-4.7, 1.9, -8.4], tgt: [0, 0, 0] },
+  front:    { pos: [1.15, 0.85, 9.4], tgt: [0, 0.0, 0] },
+  side:     { pos: [10.6, 0.9, 0.0], tgt: [0, 0.0, 0] },
+};
+let camTween = null;
+function setView(name, dur = 950){
+  const v = VIEWS[name]; if (!v) return;
+  camTween = { p0: camera.position.clone(), p1: new THREE.Vector3(...v.pos), t0: controls.target.clone(), t1: new THREE.Vector3(...v.tgt), start: performance.now(), dur };
+}
+controls.addEventListener('start', () => { camTween = null; });
+camera.position.set(...VIEWS.hero.pos);
+controls.target.set(...VIEWS.hero.tgt);
+controls.update();
+
+function updateViewOffset(){
+  const W = window.innerWidth, H = window.innerHeight;
+  const narrow = W <= 1020;
+  const shift = narrow ? 0 : Math.round((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--panel-w')) + 46) / 2);
+  if (shift > 0) camera.setViewOffset(W, H, shift, 0, W, H); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+
+/* =====================================================================
+   13. INTERACTION (picking)
+   ===================================================================== */
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downX = 0, downY = 0, downT = 0;
+
+function pickAt(clientX, clientY){
+  pointer.x = (clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(PICKABLES, false);
+  for (const h of hits){
+    const m = h.object;
+    if (state.xray && m.userData.outer) continue;
+    if (m.visible === false) continue;
+    if (m.material && m.material.transparent && m.material.opacity < 0.5) continue; // see-through TPU doesn't block
+    return m.userData.layerId;
+  }
+  return null;
+}
+renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; downT = performance.now(); });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (e.button !== 0) return;
+  const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+  if (dist > 6 || performance.now() - downT > 500) return;
+  const id = pickAt(e.clientX, e.clientY);
+  if (id){ selectPart(id); openTab('info'); }
+});
+let hoverT = 0;
+renderer.domElement.addEventListener('pointermove', (e) => {
+  const now = performance.now(); if (now - hoverT < 80) return; hoverT = now;
+  if (e.buttons) return;
+  renderer.domElement.style.cursor = pickAt(e.clientX, e.clientY) ? 'pointer' : 'grab';
+});
+renderer.domElement.addEventListener('dblclick', () => { setView('hero'); });
+
+/* =====================================================================
+   14. WIRING UI CONTROLS
+   ===================================================================== */
+function bindUI(){
+  const ex = $('#explode'), exv = $('#explodeVal');
+  const setEx = (v) => {
+    state.explodeTarget = v;
+    ex.value = String(Math.round(v * 100));
+    exv.textContent = Math.round(v * 100) + '%';
+    ex.style.setProperty('--val', (v * 100).toFixed(1) + '%');
+  };
+  ex.addEventListener('input', () => setEx(Number(ex.value) / 100));
+  setEx(0);
+
+  $('#btnXray').addEventListener('click', () => applyXray(!state.xray));
+  $('#btnPulse').addEventListener('click', () => {
+    state.pulse = !state.pulse;
+    $('#btnPulse').setAttribute('aria-pressed', String(state.pulse));
+  });
+  $('#btnBom').addEventListener('click', () => openTab(state.tab === 'bom' ? 'info' : 'bom'));
+  $('#tabBtnInfo').addEventListener('click', () => openTab('info'));
+  $('#tabBtnBom').addEventListener('click', () => openTab('bom'));
+}
+
+/* =====================================================================
+   15. ANIMATION LOOP
+   ===================================================================== */
+const clock = new THREE.Clock();
+let firstFrame = false;
+let lastDynKey = '';
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  state.time += dt;
+  const t = state.time;
+
+  state.explode += (state.explodeTarget - state.explode) * Math.min(1, dt * 6.5);
+  const ex = state.explode;
+  state.pulseBlend += ((state.pulse ? 1 : 0) - state.pulseBlend) * Math.min(1, dt * 3.0);
+  const pb = state.pulseBlend;
+  const sv = Math.sin(t * 1.25) * pb;            // slow breathing (~5 s cycle)
+  const breath = 0.065 * sv;
+  const squeeze = 0.010 * sv;
+
+  // L1 front cushion (mirror pair with rear cushion)
+  LAYERS.l1.position.z = ex * EX.l1 + breath;
+  LAYERS.l1.userData.coverGroup.position.z = ex * 0.36;
+  LAYERS.l1.scale.set(1 + squeeze, 1 + squeeze, 1);
+
+  LAYERS.l2.position.z = ex * EX.l2;
+
+  LAYERS.l3.position.z = ex * EX.l3;
+  const spk = LAYERS.l3.userData.spk;
+  spk.position.z = Z.speaker + ex * EX.spkSub;
+  const dc = spk.userData.dustcap;
+  dc.position.z = spk.userData.capZ + (Math.sin(t * 58) * 0.0035 + Math.sin(t * 29) * 0.0014) * pb;
+
+  // L4 air bladders inflate / deflate
+  const fg = LAYERS.l4.userData.frontG, rg = LAYERS.l4.userData.rearG;
+  fg.position.z = ex * EX.l4f + 0.02 * sv;
+  fg.scale.z = 1 + 0.10 * sv;
+  rg.position.z = ex * EX.l4r - 0.02 * sv;
+  rg.scale.z = 1 + 0.10 * sv;
+
+  LAYERS.l5.position.z = ex * EX.l5;
+  LAYERS.l6.position.z = ex * EX.l6;
+  LAYERS.l6.userData.bat.position.z = ex * EX.batSub;
+  LAYERS.l7.position.z = ex * EX.l7;
+  const rc = LAYERS.l7.userData.rearCushion;
+  rc.position.z = ex * EX.l7r - breath;
+  rc.userData.coverGroup.position.z = -ex * 0.36;
+  rc.scale.set(1 + squeeze, 1 + squeeze, 1);
+
+  // dynamic tubes / wires
+  const off = {
+    l4f: ex * EX.l4f, l4r: ex * EX.l4r, sv,
+    l3: ex * EX.l3, spk: ex * EX.l3 + ex * EX.spkSub,
+    l5: ex * EX.l5, bat: ex * EX.l6 + ex * EX.batSub,
+  };
+  const key = [ex.toFixed(4), sv.toFixed(3)].join('|');
+  if (key !== lastDynKey){ lastDynKey = key; rebuildDyn(off); }
+
+  // pulse sound rings
+  const rings = LAYERS.l1.userData.rings;
+  for (let i = 0; i < rings.length; i++){
+    const r = rings[i];
+    if (pb < 0.01){ r.visible = false; continue; }
+    r.visible = true;
+    const p = (t * 0.30 + i / rings.length) % 1;
+    const s = 0.62 + p * 2.1;
+    r.scale.set(s, s, 1);
+    r.position.z = 0.82 + p * 0.22;
+    r.material.opacity = Math.pow(1 - p, 1.8) * 0.45 * pb;
+  }
+
+  // LED breathing
+  const ledInt = 0.95 + (state.pulse ? 0.85 + 0.85 * Math.sin(t * 3.8) : 0.22 * Math.sin(t * 1.3));
+  M.led.emissiveIntensity = ledInt;
+  if (M.ledGlow){ const gs = 0.19 + 0.04 * Math.sin(t * 3.8) * pb; M.ledGlow.scale.set(gs, gs, 1); M.ledGlow.material.opacity = 0.28 + 0.25 * pb; }
+
+  if (FOCUS.mesh && FOCUS.mesh.visible) FOCUS.mesh.material.opacity = 0.55 + 0.3 * Math.sin(t * 3.0);
+
+  if (camTween){
+    const k = Math.min(1, (performance.now() - camTween.start) / camTween.dur);
+    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.position.lerpVectors(camTween.p0, camTween.p1, e);
+    controls.target.lerpVectors(camTween.t0, camTween.t1, e);
+    if (k >= 1) camTween = null;
+  }
+
+  controls.update();
+  updateLabels();
+  renderer.render(scene, camera);
+  if (!firstFrame){
+    firstFrame = true;
+    window.__ready = true;
+    const ld = $('#loader'); ld.classList.add('off'); setTimeout(() => ld.remove(), 650);
+  }
+}
+
+/* =====================================================================
+   16. INIT
+   ===================================================================== */
+function onResize(){
+  const W = window.innerWidth, H = window.innerHeight;
+  renderer.setSize(W, H);
+  camera.aspect = W / H;
+  updateViewOffset();
+}
+window.addEventListener('resize', onResize);
+onResize();
+
+applyColorway(0);
+applyXray(false);
+renderInfo();
+renderBOM();
+openTab('info');
+bindUI();
+rebuildDyn({ l4f: 0, l4r: 0, sv: 0, l3: 0, spk: 0, l5: 0, bat: 0 });
+animate();
+
+/* ---------- public API (useful for embedding / verification) ---------- */
+window.HUGGY = {
+  state,
+  setExplode: (v) => { state.explodeTarget = Math.max(0, Math.min(1, v)); const ex = $('#explode'); ex.value = String(Math.round(v * 100)); $('#explodeVal').textContent = Math.round(v * 100) + '%'; ex.style.setProperty('--val', (v * 100).toFixed(1) + '%'); },
+  setExplodeInstant: (v) => { state.explodeTarget = v; state.explode = v; const ex = $('#explode'); ex.value = String(Math.round(v * 100)); $('#explodeVal').textContent = Math.round(v * 100) + '%'; ex.style.setProperty('--val', (v * 100).toFixed(1) + '%'); },
+  setColorway: (i) => applyColorway(i),
+  setXray: (b) => applyXray(!!b),
+  setPulse: (b) => { state.pulse = !!b; $('#btnPulse').setAttribute('aria-pressed', String(!!b)); },
+  selectPart: (id) => { selectPart(id); },
+  openTab: (tab) => openTab(tab),
+  setMoq: (i) => { state.moqIndex = i; renderBOM(); renderInfo(); },
+  setPrice: (v) => { state.price = v; renderBOM(); },
+  setView: (name, dur = 950) => setView(name, dur),
+  snapView: (name) => { const v = VIEWS[name]; if (!v) return; camera.position.set(...v.pos); controls.target.set(...v.tgt); controls.update(); camTween = null; },
+  info: () => ({ ready: !!window.__ready, errors: window.__errors.slice(), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, explode: state.explode, selected: state.selected, tab: state.tab, colorway: state.colorway, xray: state.xray, pulse: state.pulse, moq: MOQS[state.moqIndex], price: state.price }),
+};
+
+</script>
+</body>
+</html>
