@@ -608,7 +608,7 @@ button,input,select,textarea{font-family:inherit}
     box-shadow:0 1px 0 var(--line),0 16px 22px -18px rgba(0,0,0,.5);
     gap:8px;
   }
-  .left > .stage-tools,.left > #saveBtn,.left > .hint.center{display:none}
+  .left > .stage-tools,.left > #saveBtn,.left > #copyLinkBtn,.left > .hint.center{display:none}
   /* 컴팩트 프리뷰에서는 프리셋 배지(좌상단)가 3:4 가이드 라벨과 겹치므로 숨김 — 프리셋 피드백은 토스트·탭 타일로 충분 */
   .badge-preset,.badge-preset.show{display:none}
   .stage{padding:6px;position:relative}
@@ -660,6 +660,7 @@ button,input,select,textarea{font-family:inherit}
   <symbol id="glyph-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5"/><path d="m7.5 9.5 4.5-4.5 4.5 4.5"/><path d="M5 19h14"/></symbol>
   <symbol id="glyph-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="glyph-guide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="2.5" stroke-dasharray="3 2.6"/></symbol>
+  <symbol id="glyph-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.3 4.3 0 0 0 6.1 0l2.9-2.9a4.3 4.3 0 0 0-6.1-6.1l-1 1"/><path d="M13.8 10.2a4.3 4.3 0 0 0-6.1 0l-2.9 2.9a4.3 4.3 0 0 0 6.1 6.1l1-1"/></symbol>
 </svg>
 
 <noscript><p style="margin:16px;text-align:center;font-weight:700">이 썸네일 메이커는 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -699,6 +700,10 @@ button,input,select,textarea{font-family:inherit}
             <svg class="q-glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
             <span id="saveQuickLabel">PNG 저장</span>
           </button>
+          <button type="button" class="quick-btn" id="copyLinkQuickBtn" aria-label="세팅 링크 복사">
+            <svg class="q-glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>
+            <span>링크 복사</span>
+          </button>
         </div>
       </div>
 
@@ -719,6 +724,10 @@ button,input,select,textarea{font-family:inherit}
       <button type="button" class="btn key big block" id="saveBtn">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
         <span id="saveLabel">PNG 저장 (1080×1920)</span>
+      </button>
+      <button type="button" class="btn block" id="copyLinkBtn" aria-label="세팅 링크 복사">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>
+        <span>세팅 링크 복사</span>
       </button>
       <p class="hint center">워터마크 없이 저장돼요 · 사진은 기기 밖으로 전송되지 않아요</p>
     </div>
@@ -1509,6 +1518,7 @@ button,input,select,textarea{font-family:inherit}
   var pickerRole = 'main', pickerCat = 'all', pickerQuery = '';
   var accentFavs = [];
   var firstRunFlag = false;
+  var presetRestoreState = 'none';
   var favLongPressTimer = 0, favLongPressFired = false;
 
   /* ───────────── fonts ───────────── */
@@ -1917,6 +1927,199 @@ button,input,select,textarea{font-family:inherit}
     t.classList.add('show');
     if(toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  }
+
+  /* ───────────── shareable setting link (#preset=...) ───────────── */
+
+  // 링크에 담는 경량 세팅값 — 사진(용량 큼)·내 폰트 base64·사진 밝기에서 나온 자동 스크림 측정값·위치 잠금은 제외한다.
+  var PRESET_HASH = '#preset=';
+  var PRESET_MAX_B64 = 8192;
+  var PRESET_TEXT_LIMITS = { hook_line1: 120, hook_line2: 120, sub_region: 120, sub_place: 120 };
+  var PRESET_KEYS = ['canvas_ratio','hook_line1','hook_line2','sub_enabled','sub_layout','sub_color','sub_region','sub_place','sub_gap',
+    'style_preset','guide_on','scrim_dy','text_shadow','shadow_strength','scrim_strength','text_align','pos_x','pos_y',
+    'main_family','main_weight','main_size','main_lh','main_track','sub_family','sub_weight','sub_size','sub_lh','sub_track',
+    'text_color','accent_color','accent_style','sub_style'];
+
+  function b64UrlFromUtf8(str){
+    var bytes = new TextEncoder().encode(String(str));
+    var bin = '', chunk = 0x8000;
+    for(var i = 0; i < bytes.length; i += chunk){
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+  function utf8FromB64Url(b64){
+    var s = String(b64).replace(/-/g, '+').replace(/_/g, '/');
+    while(s.length % 4) s += '=';
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function isBuiltinFontId(id){
+    for(var i = 0; i < FONTS.length; i++){ if(FONTS[i].id === id) return true; }
+    return false;
+  }
+
+  // 현재 state → 링크에 담을 경량 JSON. 내 폰트를 쓰는 중이면 그 폰트는 기본 폰트(Noto Sans KR)로 대신하고 따로 알린다.
+  function buildPresetPayload(){
+    var out = {}, customFont = false;
+    PRESET_KEYS.forEach(function(k){
+      var v = state[k];
+      if(v === undefined || v === null) return;
+      if(k === 'main_family' || k === 'sub_family'){
+        var f = findFont(String(v));
+        if(f && f.user){ customFont = true; out[k] = DEFAULT_FONT_ID; return; }
+        if(!isBuiltinFontId(String(v))) return;
+      }
+      out[k] = String(v);
+    });
+    return { data: out, customFont: customFont };
+  }
+
+  function presetShareUrl(){
+    var built = buildPresetPayload();
+    var enc = b64UrlFromUtf8(JSON.stringify(built.data));
+    var base = String(location.href).split('#')[0];
+    return { url: base + PRESET_HASH + enc, customFont: built.customFont };
+  }
+
+  // #preset=... 해시 → 검증된 세팅 객체(적용할 값이 하나도 없으면 null). 링크의 값은 전부 허용 목록·범위 안으로 다듬는다.
+  function decodePresetHash(hash){
+    var h = String(hash || '');
+    if(h.indexOf(PRESET_HASH) !== 0) return null;
+    var enc = h.slice(PRESET_HASH.length);
+    if(!enc || enc.length > PRESET_MAX_B64 || !/^[A-Za-z0-9\-_]+$/.test(enc)) return null;
+    var raw;
+    try{ raw = JSON.parse(utf8FromB64Url(enc)); }catch(e){ return null; }
+    return sanitizePresetPayload(raw);
+  }
+
+  function sanitizePresetPayload(raw){
+    if(!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var next = {}, applied = 0;
+    function has(k){ return Object.prototype.hasOwnProperty.call(raw, k); }
+
+    Object.keys(PRESET_TEXT_LIMITS).forEach(function(k){
+      if(!has(k) || typeof raw[k] !== 'string') return;
+      var s = raw[k].replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+      next[k] = Array.from ? Array.from(s).slice(0, PRESET_TEXT_LIMITS[k]).join('') : s.slice(0, PRESET_TEXT_LIMITS[k]);
+      applied++;
+    });
+    if(has('canvas_ratio') && CANVAS[raw.canvas_ratio]){ next.canvas_ratio = raw.canvas_ratio; applied++; }
+    if(has('sub_layout') && (raw.sub_layout === 'above' || raw.sub_layout === 'below')){ next.sub_layout = raw.sub_layout; applied++; }
+    if(has('sub_color')){
+      if(String(raw.sub_color) === ''){ next.sub_color = ''; applied++; }
+      else { var sc = normHex(raw.sub_color, ''); if(sc){ next.sub_color = sc; applied++; } }
+    }
+    if(has('sub_gap')){
+      var sg = String(raw.sub_gap).trim();
+      if(sg === ''){ next.sub_gap = ''; applied++; }
+      else { var sgn = parseFloat(sg); if(isFinite(sgn)){ next.sub_gap = String(numVal(sgn, 23, 0, 120)); applied++; } }
+    }
+    if(has('style_preset')){
+      var sp = String(raw.style_preset);
+      if(sp === 'custom' || sp === 'random' || PRESETS[sp]){ next.style_preset = sp; applied++; }
+    }
+    ['guide_on','sub_enabled','text_shadow'].forEach(function(k){
+      if(!has(k)) return;
+      next[k] = truthy(raw[k]) ? '1' : '0'; applied++;
+    });
+    ['main_size','main_track','main_lh','sub_size','sub_track','sub_lh','shadow_strength','scrim_strength','pos_x','pos_y'].forEach(function(k){
+      if(!has(k)) return;
+      var n = parseFloat(raw[k]);
+      if(!isFinite(n)) return;
+      var cfg = NUM[k];
+      next[k] = String(parseFloat(clampNum(n, cfg.min, cfg.max, cfg.def).toFixed(cfg.dec || 0)));
+      applied++;
+    });
+    if(has('scrim_dy')){
+      var sd = parseFloat(raw.scrim_dy);
+      if(isFinite(sd)){ next.scrim_dy = String(numVal(sd, SCRIM_DY_DEFAULT, SCRIM_DY_MIN, SCRIM_DY_MAX)); applied++; }
+    }
+    if(has('text_color')){ var tc = normHex(raw.text_color, ''); if(tc){ next.text_color = tc; applied++; } }
+    if(has('accent_color')){ var ac = normHex(raw.accent_color, ''); if(ac){ next.accent_color = ac; applied++; } }
+    if(has('accent_style') && (raw.accent_style === 'color' || raw.accent_style === 'marker')){ next.accent_style = raw.accent_style; applied++; }
+    if(has('sub_style') && (raw.sub_style === 'plain' || raw.sub_style === 'pill')){ next.sub_style = raw.sub_style; applied++; }
+    if(has('text_align')){
+      var ta = String(raw.text_align);
+      if(ta === 'left' || ta === 'center' || ta === 'right'){ next.text_align = ta; applied++; }
+    }
+    ['main','sub'].forEach(function(role){
+      var famKey = role + '_family', wKey = role + '_weight';
+      var fam = next[famKey] || state[famKey];
+      if(has(famKey)){
+        var id = String(raw[famKey]);
+        if(isBuiltinFontId(id)){ next[famKey] = id; fam = id; applied++; }
+      }
+      if(has(wKey)){
+        var w = parseFloat(raw[wKey]);
+        if(isFinite(w)){
+          var f = findFont(fam) || findFont(DEFAULT_FONT_ID);
+          next[wKey] = String(nearestWeight(f, numVal(w, 600, 100, 900))); applied++;
+        }
+      }
+    });
+    return applied ? next : null;
+  }
+
+  // 검증된 세팅을 state·localStorage에 반영한다 (UI 동기화는 호출한 쪽에서 syncAll·scheduleRender로)
+  function applyPresetToState(next){
+    Object.keys(next).forEach(function(k){ state[k] = next[k]; });
+    state.text_set = textSetKeyOf(state.text_color, state.accent_color);
+    persistState(state);
+    setScrimDy(state.scrim_dy);
+  }
+
+  function clearPresetHash(){
+    try{
+      if(history && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    }catch(e){}
+  }
+
+  function fallbackCopyText(text){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try{ ta.setSelectionRange(0, text.length); }catch(e){}
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+
+  function copyTextToClipboard(text){
+    return new Promise(function(resolve){
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){ resolve(true); }, function(){ resolve(fallbackCopyText(text)); });
+          return;
+        }
+      }catch(e){}
+      resolve(fallbackCopyText(text));
+    });
+  }
+
+  function copyPresetLink(){
+    var res;
+    try{ res = presetShareUrl(); }catch(e){ toast('세팅 링크를 만들지 못했어요'); return; }
+    copyTextToClipboard(res.url).then(function(ok){
+      if(ok){
+        toast(res.customFont ? '세팅 링크를 복사했어요 · 내 폰트 제외, 기본 폰트·색상·위치만 포함' : '세팅 링크를 복사했어요');
+        return;
+      }
+      try{ window.prompt('링크를 길게 눌러 복사해 주세요', res.url); }catch(e){}
+      toast(res.customFont ? '링크를 직접 복사해 주세요 · 내 폰트는 제외돼요' : '링크를 직접 복사해 주세요');
+    });
   }
 
   /* ───────────── canvas: background & photo ───────────── */
@@ -4249,6 +4452,10 @@ button,input,select,textarea{font-family:inherit}
     $('saveBtn').addEventListener('click', exportImage);
     $('saveQuickBtn').addEventListener('click', exportImage);
 
+    /* setting link copy */
+    $('copyLinkBtn').addEventListener('click', copyPresetLink);
+    $('copyLinkQuickBtn').addEventListener('click', copyPresetLink);
+
     /* mobile tabs (≤ 860px) */
     $('tabbar').addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('.tab-btn') : null;
@@ -4366,7 +4573,7 @@ button,input,select,textarea{font-family:inherit}
   function preloadInitial(){
     pendingFontLoads++;
     showVeil('기본 글꼴 준비 중…');
-    ensureFontsForCurrent().then(function(res){
+    return ensureFontsForCurrent().then(function(res){
       pendingFontLoads = Math.max(0, pendingFontLoads - 1);
       if(pendingFontLoads === 0) hideVeil();
       if(res && res.some(function(x){ return !x; })) toast('기본 글꼴을 불러오지 못했어요 — 시스템 글꼴로 표시돼요');
@@ -4385,6 +4592,23 @@ button,input,select,textarea{font-family:inherit}
     loadAccentFavs();
     injectLocalFontFaces();
     state = loadState();
+    // #preset=... 링크로 열었으면 저장된 값 위에 링크의 세팅을 적용하고, 해시는 정리한다(복사해 둔 링크는 그대로 재사용 가능)
+    presetRestoreState = 'none';
+    try{
+      var ph = String(location.hash || '');
+      if(ph.indexOf(PRESET_HASH) === 0){
+        var pnext = decodePresetHash(ph);
+        if(pnext){
+          applyPresetToState(pnext);
+          presetRestoreState = 'ok';
+          firstRunFlag = false;
+          clearPresetHash();
+        } else {
+          presetRestoreState = 'invalid';
+          firstRunFlag = false;
+        }
+      }
+    }catch(e){}
     setScrimDy(state.scrim_dy);
     initNumControls();
     syncAll();
@@ -4395,6 +4619,24 @@ button,input,select,textarea{font-family:inherit}
       try{ new ResizeObserver(function(){ resizePreview(); }).observe($('canvasBox')); }catch(e){}
     }
     window.addEventListener('resize', function(){ resizePreview(); });
+    // 같은 탭에서 링크를 붙여 열어도(해시만 바뀌는 경우) 세팅을 바로 불러온다
+    window.addEventListener('hashchange', function(){
+      var hh = '';
+      try{ hh = String(location.hash || ''); }catch(e){ return; }
+      if(hh.indexOf(PRESET_HASH) !== 0) return;
+      var pnext = decodePresetHash(hh);
+      if(!pnext){ toast('세팅 링크를 읽지 못했어요'); return; }
+      applyPresetToState(pnext);
+      syncAll();
+      resizePreview();
+      scheduleRender();
+      clearPresetHash();
+      toast('🔗 링크의 세팅을 불러왔어요');
+      loadFontWithVeil(state.main_family, numVal(state.main_weight, 800, 100, 900), mainTextForFont(), needsFontLoad(state.main_family, numVal(state.main_weight, 800, 100, 900)));
+      if(truthy(state.sub_enabled)){
+        loadFontWithVeil(state.sub_family, numVal(state.sub_weight, 600, 100, 900), subTextForFont(), needsFontLoad(state.sub_family, numVal(state.sub_weight, 600, 100, 900)));
+      }
+    });
 
     updateWide();
     if(window.matchMedia){
@@ -4406,7 +4648,10 @@ button,input,select,textarea{font-family:inherit}
     }
 
     scheduleRender();
-    preloadInitial();
+    preloadInitial().then(function(){
+      if(presetRestoreState === 'ok') toast('🔗 링크의 세팅을 불러왔어요');
+      else if(presetRestoreState === 'invalid') toast('세팅 링크를 읽지 못했어요 — 지금 세팅으로 열었어요');
+    });
     if(firstRunFlag){
       setTimeout(function(){
         toast('🎲 처음 방문이라 위치·크기·정렬·프리셋을 무작위로 섞어 두었어요 — 🎲 랜덤 배치로 다시 섞을 수 있어요');
